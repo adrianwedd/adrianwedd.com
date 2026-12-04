@@ -9,7 +9,13 @@ interface CvData {
 
 const DEFAULTS: CvData = {
   jobTitle: 'AI Researcher · Systems Architect · Creative Technologist',
-  knowsAbout: ['Systems Investigation', 'Data Engineering', 'Geospatial Analysis', 'AI Evaluation', 'Creative Technology'],
+  knowsAbout: [
+    'Systems Investigation',
+    'Data Engineering',
+    'Geospatial Analysis',
+    'AI Evaluation',
+    'Creative Technology',
+  ],
   occupationName: 'AI Researcher · Systems Architect · Creative Technologist',
 };
 
