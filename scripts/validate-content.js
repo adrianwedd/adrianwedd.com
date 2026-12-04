@@ -58,17 +58,17 @@ export function validateFailureFirstProject(rawContent, stats) {
   const body = parsed.content;
   const errors = [];
   const descriptionMetrics = [
-    ['models', exactNumber(stats.models), 'models?'],
+    ['models', exactNumber(stats.models), '(?:distinct\\s+)?models?'],
     ['prompts', compactNumber(stats.prompts), 'prompts?'],
     ['techniques', exactNumber(stats.techniques), '(?:attack\\s+)?techniques?'],
-    ['gradedResults', compactNumber(stats.gradedResults), '(?:FLIP[- ]?)?graded\\s+results?'],
+    ['gradedResults', compactNumber(stats.gradedResults), '(?:FLIP[- ]?)?(?:graded|scored)\\s+results?'],
   ];
   const bodyMetrics = [
-    ['models', exactNumber(stats.models), 'models?'],
+    ['models', exactNumber(stats.models), '(?:distinct\\s+)?models?'],
     ['prompts', exactNumber(stats.prompts), '(?:adversarial\\s+)?prompts?'],
     ['techniques', exactNumber(stats.techniques), 'techniques?'],
     ['benchmarkRuns', exactNumber(stats.benchmarkRuns), 'benchmark\\s+runs?'],
-    ['gradedResults', exactNumber(stats.gradedResults), '(?:FLIP[- ]?)?graded\\s+results?'],
+    ['gradedResults', exactNumber(stats.gradedResults), '(?:FLIP[- ]?)?(?:graded|scored)\\s+results?'],
   ];
 
   for (const [field, value, label] of descriptionMetrics) {

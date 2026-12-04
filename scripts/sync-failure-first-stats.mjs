@@ -3,8 +3,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { compareFailureFirstStats } from './validate-content.js';
 
-const REPOSITORY = 'adrianwedd/failure-first';
-const ARTIFACT = 'MANIFEST.json';
+const REPOSITORY = 'failurefirst/failure-first';
 const STATS_ARTIFACT = 'site/src/data/stats.ts';
 const LOCAL_PATH = new URL('../src/data/failure-first-stats.json', import.meta.url);
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -52,31 +51,36 @@ function readStat(statsSource, field) {
  * are only guaranteed coherent at the pinned pair.
  */
 export async function fetchUpstreamAt({ commit, statsCommit }) {
-  if (!commit) throw new Error('no upstream MANIFEST.json commit pinned');
-  if (!statsCommit) throw new Error(`no upstream ${STATS_ARTIFACT} commit pinned`);
+  const pinnedCommit = statsCommit || commit;
+  if (!pinnedCommit) throw new Error(`no upstream ${STATS_ARTIFACT} commit pinned`);
 
-  const [manifestCommit, manifest, statsSource] = await Promise.all([
-    fetchJson(`https://api.github.com/repos/${REPOSITORY}/commits/${commit}`),
-    fetchJson(`https://raw.githubusercontent.com/${REPOSITORY}/${commit}/${ARTIFACT}`),
-    fetchText(`https://raw.githubusercontent.com/${REPOSITORY}/${statsCommit}/${STATS_ARTIFACT}`),
+  const [metadata, statsSource] = await Promise.all([
+    fetchJson(`https://api.github.com/repos/${REPOSITORY}/commits/${pinnedCommit}`),
+    fetchText(`https://raw.githubusercontent.com/${REPOSITORY}/${pinnedCommit}/${STATS_ARTIFACT}`),
   ]);
+  const statsTotals = Object.fromEntries(
+    ['models', 'prompts', 'techniques', 'runs', 'results'].map((key) => [key, readStat(statsSource, key)]),
+  );
 
   return {
-    commit,
-    committedAt: manifestCommit.commit.committer.date,
-    artifact: `${REPOSITORY}:${ARTIFACT}`,
-    totals: manifest.totals,
-    statsCommit,
+    commit: pinnedCommit,
+    committedAt: metadata.commit.committer.date,
+    artifact: `${REPOSITORY}:${STATS_ARTIFACT}`,
+    totals: {
+      models_evaluated: statsTotals.models,
+      prompts: statsTotals.prompts,
+      techniques: statsTotals.techniques,
+      results: statsTotals.results,
+    },
+    statsCommit: pinnedCommit,
     statsArtifact: `${REPOSITORY}:${STATS_ARTIFACT}`,
-    statsTotals: Object.fromEntries(
-      ['models', 'prompts', 'techniques', 'runs', 'results'].map((key) => [key, readStat(statsSource, key)]),
-    ),
+    statsTotals,
   };
 }
 
 export async function fetchUpstreamHead() {
-  const [commit, statsCommit] = await Promise.all([latestCommit(ARTIFACT), latestCommit(STATS_ARTIFACT)]);
-  return fetchUpstreamAt({ commit, statsCommit });
+  const statsCommit = await latestCommit(STATS_ARTIFACT);
+  return fetchUpstreamAt({ statsCommit });
 }
 
 export function syncedStats(upstream) {
@@ -95,15 +99,15 @@ export function syncedStats(upstream) {
 }
 
 function revisionLabel(upstream) {
-  return `${ARTIFACT}@${upstream.commit} (${upstream.committedAt}); ${STATS_ARTIFACT}@${upstream.statsCommit}`;
+  return `${STATS_ARTIFACT}@${upstream.statsCommit} (${upstream.committedAt})`;
 }
 
 /** Non-fatal: report that upstream has moved past the pinned snapshot. */
 async function reportStaleness(local) {
   try {
-    const [commit, statsCommit] = await Promise.all([latestCommit(ARTIFACT), latestCommit(STATS_ARTIFACT)]);
+    const statsCommit = await latestCommit(STATS_ARTIFACT);
     const moved = [];
-    if (commit !== local.upstreamCommit) moved.push(`${ARTIFACT} → ${commit}`);
+    if (statsCommit !== local.upstreamCommit) moved.push(`${STATS_ARTIFACT} authority → ${statsCommit}`);
     if (statsCommit !== local.benchmarkRunsCommit) moved.push(`${STATS_ARTIFACT} → ${statsCommit}`);
     if (moved.length > 0) {
       console.log(`Note: upstream has advanced since this snapshot (${moved.join('; ')}).`);
@@ -117,13 +121,9 @@ async function reportStaleness(local) {
 async function sync() {
   const upstream = await fetchUpstreamHead();
   const next = syncedStats(upstream);
-  // The two artifacts are published independently and can disagree mid-flight.
-  // Writing a snapshot mixed from divergent revisions would publish figures no
-  // single upstream revision supports — and would fail --check immediately.
   const errors = compareFailureFirstStats(next, upstream);
   if (errors.length > 0) {
-    console.error(`Upstream artifacts disagree at ${revisionLabel(upstream)} — refusing to write a mixed snapshot.`);
-    console.error('("local" below is the candidate snapshot built from MANIFEST.json.)');
+    console.error(`Upstream public stats disagree at ${revisionLabel(upstream)} — refusing to write the snapshot.`);
     for (const error of errors) console.error(`- ${error}`);
     console.error('Wait for upstream to republish MANIFEST.json and site/src/data/stats.ts from the same corpus.');
     process.exitCode = 1;
