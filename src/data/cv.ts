@@ -8,9 +8,9 @@ interface CvData {
 }
 
 const DEFAULTS: CvData = {
-  jobTitle: 'Systems Builder & AI Safety Researcher',
-  knowsAbout: ['AI Safety', 'Systems Analysis', 'Cybersecurity', 'Multi-agent Systems', 'Infrastructure Management'],
-  occupationName: 'Systems Builder & AI Safety Researcher',
+  jobTitle: 'AI Researcher · Systems Architect · Creative Technologist',
+  knowsAbout: ['Systems Investigation', 'Data Engineering', 'Geospatial Analysis', 'AI Evaluation', 'Creative Technology'],
+  occupationName: 'AI Researcher · Systems Architect · Creative Technologist',
 };
 
 function loadCvData(): CvData {
