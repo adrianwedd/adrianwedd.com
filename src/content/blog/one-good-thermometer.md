@@ -4,6 +4,7 @@ description: 'A job description, eighty-two years of ocean data, a swarm of argu
 date: 2026-12-05
 tags: ['data', 'visualisation', 'ai', 'research', 'tasmania', 'marine']
 draft: false
+ogImage: '/og/blog/one-good-thermometer.png'
 ---
 
 Yesterday a recruiter sent me a position description for a Data Engineer role with Australia's Integrated Marine Observing System.
