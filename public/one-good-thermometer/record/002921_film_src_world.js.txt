@@ -1,0 +1,104 @@
+// The record as a place. One row per year, a column per day of the year, height = temperature (or its
+// departure from the published long-term mean for that date). The geometry is the website's "terrain"
+// (site/js/terrain.js) extended back to 1944, so the bottle years are in the same space as the mooring.
+//
+// Rule of the film: every light is one observed value read from site/data/story.json. Lines and sheets are
+// things people computed from them. Nothing is drawn where nothing was measured.
+import * as THREE from "three";
+import { utc, yearFrac, doy, DAY } from "./core.js";
+
+export const Y0 = 1944, Y1 = 2026, NY = Y1 - Y0 + 1, ND = 366;
+export const WIDTH = 9.0, ROW = 0.42;
+export const X = (d) => (d / (ND - 1) - 0.5) * WIDTH;
+export const Z = (year) => -(year - Y0) * ROW;            // time runs away from the camera, into the picture
+export const HT = (T) => (T - 13.6) * 0.42;                // temperature mode
+export const HA = (a) => a * 0.62;                         // anomaly mode
+export const FLOOR_T = HT(9.6), FLOOR_A = HA(-2.4);
+
+const POINT_VS = `
+attribute float aYf; attribute float aYa; attribute float aSize; attribute float aTint; attribute float aAbove0; attribute float aAbove1; attribute float aWin;
+uniform float uNow, uMorph, uPx, uFlashRate, uGain, uJudge, uMix, uWinOnly, uFlashGain, uNear, uFar;
+varying float vA; varying float vTint; varying float vAbove; varying float vFlash;
+void main() {
+  vec3 p = position; p.y = mix(position.y, aYa, uMorph);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float age = uNow - aYf;
+  float vis = step(0.0, age);
+  float flash = exp(-max(age, 0.0) * uFlashRate) * uFlashGain;
+  float dist = -mv.z;
+  float fade = 1.0 - smoothstep(uNear, uFar, dist);
+  gl_PointSize = max(1.5, aSize * (1.0 + 2.2 * flash) * uPx / dist);
+  float win = mix(1.0, mix(0.16, 1.0, aWin), uWinOnly);
+  vA = vis * uGain * (0.55 + 1.6 * flash) * mix(0.22, 1.0, fade) * win;
+  vTint = aTint; vFlash = flash;
+  vAbove = mix(aAbove0, aAbove1, uMix) * uJudge;
+}`;
+const POINT_FS = `
+precision highp float;
+uniform vec3 uBottle, uMoor, uHot;
+varying float vA; varying float vTint; varying float vAbove; varying float vFlash;
+void main() {
+  vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0;
+  float core = exp(-d * d * 9.0), halo = exp(-d * d * 2.2) * 0.35;
+  float a = (core + halo) * vA * (1.0 - smoothstep(0.92, 1.0, d));
+  vec3 c = mix(uBottle, uMoor, vTint);
+  c = mix(c, uHot, clamp(vAbove, 0.0, 1.0));
+  c = mix(c, vec3(1.0), 0.5 * vFlash * core);
+  gl_FragColor = vec4(c * a, a);
+}`;
+
+export function buildWorld(story) {
+  const s = story.series, r = story.record;
+  const scene = new THREE.Scene();
+
+  // published long-term mean by calendar day, read off the series the page already carries
+  const clim = new Map();
+  for (let i = 0; i < s.days; i++) { const d = s.date(i); clim.set(d.getUTCMonth() * 31 + d.getUTCDate(), s.clim_mean[i]); }
+  const climAt = (d) => clim.get(d.getUTCMonth() * 31 + d.getUTCDate());
+
+  // ---- every observed value as one point
+  const obs = [];
+  for (const [ds, v] of r.bottle) { const d = utc(ds); if (ds >= s.start) continue; obs.push({ d, v, yf: yearFrac(d), kind: 0, a: v - climAt(d), idx: -1 }); }
+  const nBottle = obs.length;
+  for (let i = 0; i < s.days; i++) if (s.t20[i] != null) { const d = s.date(i); obs.push({ d, v: s.t20[i], yf: yearFrac(d), kind: 1, a: s.anom[i], idx: i }); }
+  const n = obs.length;
+  const pos = new Float32Array(n * 3), ya = new Float32Array(n), yf = new Float32Array(n), size = new Float32Array(n), tint = new Float32Array(n);
+  const above0 = new Float32Array(n), above1 = new Float32Array(n), win = new Float32Array(n);
+  obs.forEach((o, k) => {
+    const y = o.d.getUTCFullYear();
+    pos.set([X(doy(o.d)), HT(o.v), Z(y)], k * 3);
+    ya[k] = HA(o.a); yf[k] = o.yf; size[k] = o.kind ? 0.05 : 0.105; tint[k] = o.kind;
+    win[k] = o.idx >= s.w0 ? 1 : 0;
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  for (const [name, arr] of [["aYa", ya], ["aYf", yf], ["aSize", size], ["aTint", tint], ["aAbove0", above0], ["aAbove1", above1], ["aWin", win]]) geo.setAttribute(name, new THREE.BufferAttribute(arr, 1));
+  const U = {
+    uNow: { value: 1944 }, uMorph: { value: 0 }, uPx: { value: 1080 }, uFlashRate: { value: 3.0 }, uFlashGain: { value: 1 }, uGain: { value: 1 },
+    uJudge: { value: 0 }, uMix: { value: 0 }, uWinOnly: { value: 0 }, uNear: { value: 6 }, uFar: { value: 46 },
+    uBottle: { value: new THREE.Color("#f3efe2") }, uMoor: { value: new THREE.Color("#58b9cc") }, uHot: { value: new THREE.Color("#ff4d7c") },
+  };
+  const points = new THREE.Points(geo, new THREE.ShaderMaterial({ vertexShader: POINT_VS, fragmentShader: POINT_FS, uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  points.frustumCulled = false;
+  scene.add(points);
+
+  /** Mark each moored day above a threshold. `slot` 0 or 1; the shader cross-fades between them. */
+  function judge(slot, id) {
+    const arr = slot ? above1 : above0, thr = id ? s.thresholds[id] : null;
+    for (let k = nBottle; k < n; k++) { const i = obs[k].idx; arr[k] = thr && thr[i] != null && s.t20[i] > thr[i] ? 1 : 0; }
+    geo.attributes[slot ? "aAbove1" : "aAbove0"].needsUpdate = true;
+  }
+
+  // ---- floor: month ticks along the near edge, a rule per decade
+  const floor = new THREE.Group(); scene.add(floor);
+  const fl = [];
+  const x0 = X(0), x1 = X(ND - 1);
+  for (let y = 1950; y <= 2020; y += 10) fl.push(x0, 0, Z(y), x1, 0, Z(y));
+  fl.push(x0, 0, Z(Y0), x0, 0, Z(Y1), x1, 0, Z(Y0), x1, 0, Z(Y1));
+  const fgeo = new THREE.BufferGeometry(); fgeo.setAttribute("position", new THREE.Float32BufferAttribute(fl, 3));
+  const floorMat = new THREE.LineBasicMaterial({ color: "#3b545b", transparent: true, opacity: 0.5 });
+  const floorLines = new THREE.LineSegments(fgeo, floorMat); floor.add(floorLines);
+
+  return { scene, points, U, obs, nBottle, judge, floor, floorMat, climAt, geo };
+}

@@ -1,0 +1,41 @@
+"""Objective description of a narration take. This is measurement, not listening: it cannot judge beauty."""
+import sys, wave
+import numpy as np
+
+
+def load(p):
+    w = wave.open(p)
+    sr = w.getframerate()
+    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    if w.getnchannels() > 1:
+        x = x.reshape(-1, w.getnchannels()).mean(1)
+    return sr, x
+
+
+def f0_track(x, sr, fmin=55, fmax=400):
+    hop, win, out = int(sr * 0.02), int(sr * 0.04), []
+    lo, hi = int(sr / fmax), int(sr / fmin)
+    for i in range(0, len(x) - win, hop):
+        f = x[i:i + win]
+        if np.sqrt((f ** 2).mean()) < 0.02:
+            out.append(0); continue
+        f = f - f.mean()
+        spec = np.fft.rfft(f, 2 * win)
+        ac = np.fft.irfft(np.abs(spec) ** 2)[:win]
+        ac /= ac[0] + 1e-9
+        k = lo + np.argmax(ac[lo:hi])
+        out.append(sr / k if ac[k] > 0.45 else 0)
+    return np.array(out)
+
+
+if __name__ == "__main__":
+    for p in sys.argv[1:]:
+        sr, x = load(p)
+        f = f0_track(x, sr); v = f[f > 0]
+        hop = int(sr * 0.01)
+        rms = np.sqrt((x[: len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1))
+        db = 20 * np.log10(rms + 1e-9)
+        X = np.abs(np.fft.rfft(x)); fr = np.fft.rfftfreq(len(x), 1 / sr)
+        print(f"{p.split('/')[-1]:16s} dur {len(x)/sr:5.1f}s  f0 med {np.median(v):4.0f} Hz  p10-p90 {np.percentile(v,10):4.0f}-{np.percentile(v,90):4.0f}"
+              f"  range {12*np.log2(np.percentile(v,90)/np.percentile(v,10)):4.1f} st  speech {(db>-40).mean()*100:3.0f}%  peak {20*np.log10(np.abs(x).max()):5.1f} dB"
+              f"  floor {np.percentile(db,3):4.0f} dB  centroid {(X*fr).sum()/X.sum():5.0f} Hz")

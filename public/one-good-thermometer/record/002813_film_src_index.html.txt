@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Good Thermometer — film stage</title>
+<link rel="stylesheet" href="film.css">
+<script type="importmap">{ "imports": { "three": "/site/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <canvas id="flat"></canvas>
+  <div id="labels"></div>
+  <div id="titles"></div>
+  <div id="vignette"></div>
+</div>
+<script type="module" src="film.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+// The film. Every keyframe is placed relative to a narration line (timing.json), so re-recording the voice
+// re-times the picture. Numbers shown on screen are read from story.json at render time, never typed here,
+// except where a comment says the text is a quotation from the page.
+import { clamp, lerp, ramp, kf, spline, window_, fmtDate, ease, easeOut, smooth, utc, DAY, yearFrac, MONTHS } from "./core.js";
+import { X, Z, HT, HA, Y0, Y1, ROW, ND, FLOOR_T, FLOOR_A } from "./world.js";
+
+export default function build({ story, timing, grid, stages, camera, THREE, post }) {
+  const { record: world, map, column, pair } = stages;
+  const { U, obs, nBottle } = world, s = story.series, mx = story.mx;
+  const S = timing.scenes, L = (id) => timing.lines[id].start, E = (id) => timing.lines[id].end;
+  const cues = [], labels = [];
+  const cue = (a, b, cls, html, extra = {}) => cues.push({ a, b, cls, html, ...extra });
+  const label = (stage, pos, html, o, extra = {}) => labels.push({ stage, pos, html, o, ...extra });
+  const pct = (v) => Math.round(v * 100), int = (v) => Math.round(v).toLocaleString("en-AU");
+  const f2 = (v) => v.toFixed(2).replace("-", "−"), sg = (v, n = 2) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(n);
+  const first = obs[0], vAdd = (a, b) => a.map((v, i) => v + b[i]), mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+  const P0 = [world.pos[0], world.pos[1], world.pos[2]];              // the first observation, in the record's space
+
+  // ------------------------------------------------------------------ time cursors
+  const tCut = L("a3") - 0.7;                                        // map -> record match cut on the single light
+  const tMoor = L("b5") + 0.9;                                       // the mooring arrives under the words
+  const tBack0 = L("h7") - 0.5, tBack1 = L("h8") - 0.3;              // the closing run back to 1944
+  const nowKeys = [[0, 1944.80], [L("a3") + 1.2, 1944.80], [E("a3") + 0.5, 1944.95], [S.A.end, 1946.0],
+    [L("b4"), 1989], [tMoor, 2008.25], [E("b6"), 2021.5], [S.B.end - 0.8, 2026.32], [tBack0, 2026.32], [tBack1, 1944.80]];
+  const now = (t) => (t >= tBack0 && t <= tBack1) ? lerp(2026.32, 1944.80, Math.pow(smooth(clamp((t - tBack0) / (tBack1 - tBack0))), 0.8)) : (t > tBack1 ? 1944.80 : kf(t, nowKeys, (k) => k));
+  const yfs = obs.map((o) => o.yf);
+  const countAt = (yf) => { let lo = 0, hi = yfs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (yfs[m] <= yf) lo = m + 1; else hi = m; } return lo; };
+
+  // ------------------------------------------------------------------ A · one bottle
+  cue(L("a2") - 0.2, L("a4") - 0.8, "lower mono", `<b>${fmtDate(first.d)}</b> &nbsp;·&nbsp; ${first.v.toFixed(2)} °C &nbsp;·&nbsp; sampling bottle, near 20 m`);
+  cue(L("a4") - 0.1, E("a4") + 1.6, "centre serif", `Every point of light is a measurement.<br><span class="dim">Nothing has been added to fill the dark.</span>`, { style: "font-size:52px", fi: 1.2 });
+  cue(E("a4") + 2.6, S.A.end - 0.4, "centre", `<div class="eyebrow" style="margin-bottom:26px">Maria Island National Reference Station · 42.6° S 148.2° E · 20 m down</div><div class="display" style="font-size:168px">One good thermometer</div>`, { fi: 1.6, fo: 1.2 });
+  const mapO = (t) => ramp(t, L("a1") + 1.6, L("a1") + 4.2) * (1 - ramp(t, L("a2") - 0.4, L("a2") + 1.6));
+  label("map", map.P(147.42, -42.42), "TASMANIA", mapO, { cls: "big" });
+  label("map", map.P(148.07, -42.66), "Maria Island", mapO, { ax: "-100%", dx: -16 });
+  label("map", map.P(147.33, -42.88), "Hobart", mapO, { dy: -18 });
+  label("map", [0, 0, 0], "the station · 90 m of water", mapO, { ax: "0%", dx: 30 });
+
+  // ------------------------------------------------------------------ B · the record
+  const bIn = S.B.start + 0.6, bOut = S.B.end - 0.6;
+  cue(bIn, bOut, "upper", (t) => { const n = now(t), c = countAt(n); return `<div class="eyebrow">near 20 m · every reading</div><div class="display num" style="font-size:132px;margin-top:6px">${Math.floor(n)}</div><div class="mono" style="margin-top:14px"><b>${int(c)}</b> ${c === 1 ? "reading" : "readings"} so far${n >= 2008.3 ? ` &nbsp;·&nbsp; <span class="cool">mooring, daily means</span>` : ` &nbsp;·&nbsp; by bottle`}</div>`; });
+  cue(L("b3") - 0.2, E("b3") + 2.5, "lower mono", `sound &nbsp;·&nbsp; one note per reading &nbsp;·&nbsp; pitch follows temperature &nbsp;·&nbsp; left to right follows the calendar`);
+  cue(L("b6") - 0.3, E("b6") + 2.2, "lower mono", `2008 &nbsp;·&nbsp; from a bottle about every 22 days &nbsp;→&nbsp; a moored sensor every hour, with gaps`);
+  const rowZ = (t) => Z(Math.floor(now(t))), monO = (t) => window_(t, L("b2") - 0.4, E("b2") + 2.0, 0.8);
+  MONTHS.forEach((m, i) => label("record", (t) => [X(i * 30.5 + 15), FLOOR_T + 0.05, rowZ(t) - ROW * 2], m.slice(0, 3).toUpperCase(), monO));
+
+  // ------------------------------------------------------------------ C · the lean
+  const tr = story.record.trend.whole_record;
+  const cO = (t) => window_(t, L("c2") + 0.2, S.C.end - 0.3, 1.2, 0.8), sideX = world.xe;
+  for (let y = 1950; y <= 2020; y += 10) label("record", [sideX, HA(-3.0), Z(y)], String(y), cO, { cls: "yr" });
+  for (const a of [-2, 0, 2]) label("record", [sideX, HA(a), Z(1943.2)], a ? `${sg(a, 0)} °C` : "0", cO, { ax: "-100%" });
+  label("record", [sideX, HA(world.trendY(1968)) + 0.75, Z(1968)], `<span class="hot">${sg(tr.slope_c_per_decade)} °C per decade</span>`, (t) => window_(t, L("c2") + 1.4, S.C.end - 0.3, 0.8), { cls: "big" });
+  label("record", [sideX, HA(world.trendY(1968)) + 0.38, Z(1968)], `95% interval ${f2(tr.ci95_ar1[0])} to ${f2(tr.ci95_ar1[1])}`, (t) => window_(t, L("c2") + 3.6, S.C.end - 0.3, 0.8));
+  const dO = (t) => window_(t, L("c3") + 0.4, S.C.end - 0.3, 0.8);
+  label("record", [sideX, HA(world.dec[1950].mean) - 0.3, Z(1955)], "1950s mean", dO);
+  label("record", [sideX, HA(world.dec[2020].mean) + 0.32, Z(2023)], "2020s so far", dO);
+  label("record", [sideX, HA(world.dec[2020].mean) + 0.75, Z(2021)], `<span class="num">${sg(story.record.change_1950s_to_2020s_c, 1)} °C</span>`, (t) => window_(t, L("c3") + 2.6, S.C.end - 0.3, 0.8), { cls: "big" });
+  cue(L("c2") + 0.6, S.C.end - 0.3, "lower legend", `<div><i style="background:#f3efe2"></i>bottle &nbsp; <i style="background:#58b9cc;margin-left:14px"></i>mooring &nbsp;·&nbsp; each reading minus the published long-term mean for its date</div><div><i style="background:#ff4d7c;border-radius:0;height:3px;vertical-align:5px"></i>the reviewed trend, fitted to monthly anomalies, with its 95% band</div>`);
+
+  // ------------------------------------------------------------------ D · above what?
+  const NAME = { pub: "the published climatology, 1944–2023", f9120: "1991–2020, each year weighted equally", mov20: "the twenty years before each year", detr: "1991–2020, with a straight eighty-year trend removed", s0923: "the mooring's own years, 2009–2023" };
+  const tJ = E("d4") - 1.3;                                          // the first judgement lands on "forty-four"
+  const seq = [[L("d3") - 0.2, "pub"], [E("d5") - 1.5, "f9120"], [E("d6") - 1.6, "mov20"], [E("d7") - 1.5, "detr"],
+    [L("d8") + 0.1, "pub"], [L("d8") + 1.5, "f9120"], [L("d8") + 2.9, "mov20"], [L("d8") + 4.3, "detr"], [L("d10") - 0.6, "pub"],
+    [S.G.start, "s0923"]];
+  const XF = 1.0;
+  const segAt = (t) => { let i = 0; while (i < seq.length - 1 && t >= seq[i + 1][0]) i++; return i; };
+  const shareAt = (t) => { const i = segAt(t), k = i ? ease(clamp((t - seq[i][0]) / XF)) : 1; return lerp(mx[seq[Math.max(0, i - 1)][1]].share, mx[seq[i][1]].share, k); };
+  for (const id of ["pub", "f9120", "mov20", "detr", "s0923"]) if (world.countAbove(id) !== mx[id].days) throw new Error(`film classification of ${id} disagrees with the reviewed matrix`);
+  cue(L("d1") + 3.0, S.D.end - 0.4, "upper", `<div class="eyebrow">the window &nbsp;·&nbsp; ${story.meta.window_days} days &nbsp;·&nbsp; 19 Nov 2023 – 20 Apr 2026</div>`);
+  cue(L("d3") + 0.3, tJ - 0.2, "upper mono", `<span class="kind">drawn, not measured</span> &nbsp; a threshold: the 90th percentile for each day of the year`, { style: "top:150px" });
+  cue(tJ, L("d9") - 0.4, "upper", (t) => { const i = segAt(t), id = seq[i][1], m = mx[id]; return `<div class="display num hot" style="font-size:230px;line-height:0.9">${pct(shareAt(t))}<span style="font-size:96px">%</span></div><div class="mono" style="margin-top:18px"><b>${m.days}</b> of ${story.meta.window_days} days above the line</div><div class="serif" style="font-size:34px;margin-top:10px;max-width:760px">judged against ${NAME[id]}</div>`; }, { style: "top:150px" });
+  const four = ["pub", "f9120", "mov20", "detr"];
+  cue(L("d9") - 0.2, S.D.end - 0.4, "lower", (t) => `<div style="display:flex;gap:70px;align-items:flex-end">${four.map((id, j) => { const m = mx[id], ci = ramp(t, L("d10") + 4.5 + j * 0.25, L("d10") + 5.6 + j * 0.25); return `<div style="width:400px"><div class="display num ${j ? "" : "hot"}" style="font-size:150px;line-height:0.95;opacity:${1 - j * 0.18}">${pct(m.share)}<span style="font-size:64px">%</span></div><div class="mono" style="font-size:19px;margin-top:10px;height:56px;line-height:1.45">${NAME[id]}</div><div style="position:relative;height:30px;margin-top:10px;opacity:${ci.toFixed(3)}"><div style="position:absolute;left:0;right:0;top:9px;height:1px;background:#2a3d43"></div><div style="position:absolute;left:${m.ci95[0] * 100}%;width:${(m.ci95[1] - m.ci95[0]) * 100}%;top:6px;height:7px;background:#8fa3a7;border-radius:4px"></div><div style="position:absolute;left:calc(${m.share * 100}% - 5px);top:3px;width:10px;height:13px;background:${j ? "#dfe7e4" : "#ff4d7c"};border-radius:2px"></div><div class="mono" style="position:absolute;top:22px;left:0;font-size:16px">95% interval ${pct(m.ci95[0])}–${pct(m.ci95[1])}%</div></div></div>`; }).join("")}</div>`, { style: "bottom:110px" });
+  const monD = (t) => window_(t, L("d1") + 3.0, L("e1") + 0.5, 1.0);
+  MONTHS.forEach((m, i) => label("record", [X(i * 30.5 + 15), FLOOR_A - 0.12, Z(2026) - ROW * 2.2], m[0], monD));
+  for (const y of [2009, 2014, 2019, 2024]) label("record", [X(0) - 0.45, FLOOR_A, Z(y)], String(y), monD, { cls: "yr" });
+
+  // ------------------------------------------------------------------ E · the dark between
+  const tE = L("e2") - 1.4;                                          // record -> column
+  const cg = column.group;
+  const depO = (t) => window_(t, tE + 0.8, L("e7") - 0.5, 1.0);
+  label("column", [column.X(column.D0) - 0.25, column.Y(0), 0], "surface", depO, { ax: "-100%" });
+  label("column", [column.X(column.D0) - 0.25, column.Y(20), 0], "≈ 20 m", depO, { ax: "-100%" });
+  label("column", [column.X(column.D0) - 0.25, column.Y(85), 0], "≈ 85 m", depO, { ax: "-100%" });
+  label("column", [column.X(column.D0) - 0.25, column.Y(90) - 0.16, 0], "seabed, 90 m", depO, { ax: "-100%" });
+  for (let y = 2009; y <= 2025; y += 2) label("column", [column.X(column.dayOf(`${y}-01-01`)), column.Y(96) - 0.1, 0], String(y), depO, { cls: "yr" });
+  label("column", [0, column.Y(52), 0], `<span class="serif" style="font-size:38px">64 metres &nbsp;·&nbsp; no temperature sensor</span>`, (t) => window_(t, L("e3") + 0.3, L("e4") + 0.5, 0.9));
+  cue(L("e4") + 1.0, L("e6") - 0.3, "upper mono", `<span class="kind flag">computed</span> &nbsp; IMOS gridded temperature product &nbsp;·&nbsp; target depths every 10 m, 0–80 m`);
+  const gr = story.post.gridding_replay;
+  cue(L("e5") - 0.2, L("e6") - 0.3, "upper", (t) => { const k = ramp(t, L("e5") + 3.6, L("e5") + 5.4, easeOut); return `<div class="display num flag" style="font-size:150px;line-height:1">${int(k * gr.hours_filled_in_product)}</div><div class="mono" style="margin-top:8px">of <b>${int(gr.hours)}</b> hours hold a value &nbsp;·&nbsp; ${(100 - story.depth.gridded.fraction_with_any_value * 100).toFixed(1)}% empty</div>`; }, { style: "top:150px" });
+  cue(L("e6") - 0.1, L("e7") - 0.5, "upper", `<div class="mono" style="font-size:30px;color:#dfe7e4">max_separation = ${story.depth.gridded.max_separation_default_m} <span class="dimmer"># metres · aodntools 1.6.5</span></div><div class="mono" style="margin-top:16px">closest pair of sensors here, typically: <b>${Math.round(story.depth.gridded.median_ctd_separation_m)} m</b> &nbsp;·&nbsp; replaying the rule reproduces all <b>${int(gr.cells)}</b> cells</div>`);
+  const fh = gr.filled_hours;
+  cue(L("e7") + 0.5, S.E.end - 0.4, "upper mono", `<b>${fh.upper_sensor_pushed_below_30_m}</b> filled hours: upper sensor below 30 m &nbsp;·&nbsp; <b>263</b> more: 24 Dec 2011 – 4 Jan 2012, shown here`, { style: "font-size:21px" });
+  const zoomDay = column.dayOf("2011-12-30");
+  const zO = (t) => window_(t, L("e7") + 2.2, S.E.end - 0.4, 0.8);
+  label("column", [column.X(zoomDay), column.Y(1.5) + 0.2, 0], "upper sensor ≈ 1.5 m below the surface", zO, { local: cg, dy: -18 });
+  label("column", [column.X(zoomDay), column.Y(57) - 0.1, 0], "lower sensor, 44–68 m", zO, { local: cg, dy: 40 });
+  label("column", [column.X(zoomDay + 16), column.Y(30), 0], `<span class="flag">the product's filled cells</span>`, zO, { local: cg, ax: "0%" });
+  label("column", [column.X(zoomDay - 24), column.Y(20) - 0.1, 0], "usual depth, ≈ 20 m", zO, { local: cg, dy: 34 });
+
+  // ------------------------------------------------------------------ F · flagged good
+  const tF = S.F.start + 0.5, qa = story.qc.file_audit, qs = story.qc.summary, wd = qs.worst_deployment, od = qs.all_other_deployments;
+  const hDiv = pair.hourOf(wd.sustained_divergence_from);
+  const pairHour = (t) => kf(t, [[tF, pair.H0], [L("f3") + 1.6, hDiv - 30], [L("f4") - 0.6, pair.H1 + 1]], (k) => k);
+  const pO = (t) => window_(t, tF + 0.8, L("f7") - 0.6, 1.0);
+  for (const T of [10, 20, 30]) label("pair", [pair.X(pair.H0) - 0.3, pair.Y(T), 0], `${T} °C`, pO, { ax: "-100%" });
+  ["2024-12-01", "2025-02-01", "2025-04-01", "2025-06-01"].forEach((d) => label("pair", [pair.X(pair.hourOf(d)), pair.Y(6.3), 0], `${MONTHS[utc(d).getUTCMonth()].slice(0, 3)} ${utc(d).getUTCFullYear()}`, pO, { cls: "yr" }));
+  cue(tF + 1.0, L("f7") - 0.6, "upper legend", `<div><i style="background:#58b9cc"></i>precision sensor, a few metres above the seabed</div><div><i style="background:#f3efe2"></i>current profiler's own thermometer, on the seabed &nbsp;·&nbsp; deployment ${wd.deployment}</div>`);
+  cue(L("f2") - 0.1, L("f3") - 0.4, "lower mono", `<b>${int(od.paired_hours)}</b> shared hours in 28 other deployments &nbsp;·&nbsp; mean difference <b>${od.pooled_bias_c.toFixed(3).replace("-", "−")} °C</b> &nbsp;·&nbsp; spread ${od.pooled_sd_c.toFixed(2)} °C`);
+  const hMax = pair.iMax, hMin = pair.iMin, pv = story.qc.pair;
+  label("pair", [pair.X(hMax), pair.Y(pv.adcp[hMax]) + 0.22, 0], `<span class="num">${pv.adcp[hMax].toFixed(1)} °C</span>`, (t) => window_(t, Math.max(L("f4") - 0.4, 0), L("f7") - 0.6, 0.5), { cls: "big" });
+  label("pair", [pair.X(hMin), pair.Y(pv.adcp[hMin]) - 0.22, 0], `${pv.adcp[hMin].toFixed(1)} °C`, (t) => window_(t, L("f4") + 1.2, L("f7") - 0.6, 0.6));
+  label("pair", [pair.X(hMax) - 2.6, pair.Y(13.2) - 0.3, 0], `<span class="cool">its neighbour stays near 13 °C</span>`, (t) => window_(t, L("f4") + 2.2, L("f6") - 0.3, 0.6));
+  cue(L("f5") - 0.1, L("f6") - 0.3, "lower mono", `pressure ${qa.in_water_hourly_range ? "89.0–90.7 dbar" : ""} &nbsp;·&nbsp; tilt under 1.1° &nbsp;·&nbsp; all <b>${int(qa.temp_samples_flagged_good)}</b> in-water samples: <span class="kind" style="color:#dfe7e4">flag 1 · good</span>`);
+  const gO = (t) => window_(t, L("f6") + 0.6, L("f7") - 0.6, 0.8);
+  label("pair", [pair.X(pair.H0) + 0.2, pair.Y(pair.hi) + 0.2, 0], `<span class="flag">automatic range test · upper limit ${pair.hi.toFixed(0)} °C</span>`, gO, { ax: "0%" });
+  label("pair", [pair.X(pair.H0) + 0.2, pair.Y(pair.lo) - 0.2, 0], `<span class="flag">lower limit ${String(pair.lo).replace("-", "−")} °C</span>`, gO, { ax: "0%" });
+  cue(L("f7") - 0.2, L("f8") - 0.5, "centre serif", `Every light is a measurement.<br><span class="dim">Not every measurement is true.</span>`, { style: "font-size:52px", fi: 1.0 });
+  // wording of the four rows below is quoted from the page's audit trail (site/index.html, section 5)
+  cue(L("f8") - 0.2, S.F.end - 0.4, "lower mono", `<div style="line-height:1.9"><span class="kind dim">not inspected</span> &nbsp; raw instrument file &nbsp;·&nbsp; deployment and recovery logs<br><span class="kind" style="color:#dfe7e4">inspected</span> &nbsp; quality-controlled deployment file &nbsp;·&nbsp; hourly aggregated product<br><span class="kind flag">no public evidence</span> &nbsp; of a manual review — absence of evidence, not evidence of absence</div>`);
+
+  // ------------------------------------------------------------------ G · the correction
+  const tG = S.G.start + 0.5, tG2 = L("g4") - 1.0, ns = story.post.upper_sensor_near_surface;      // column again, then record at tG2
+  cue(L("g2") + 2.0, tG2 - 0.5, "upper mono", `<span class="kind flag">kept by mistake</span> &nbsp; <b>${ns.days}</b> days, 25 Dec 2011 – 4 Jan 2012 &nbsp;·&nbsp; mean ${ns.mean_temp_c.toFixed(1)} °C &nbsp;·&nbsp; the week before: ${ns.mean_temp_week_before_c.toFixed(1)} °C`);
+  const gO2 = (t) => window_(t, L("g2") + 1.0, tG2 - 0.5, 0.8);
+  label("column", [column.X(zoomDay), column.Y(1.5) + 0.2, 0], `<span class="flag">≈ 1.5 m below the surface · counted as “20 m”</span>`, gO2, { local: cg, dy: -18 });
+  label("column", [column.X(zoomDay - 24), column.Y(20) - 0.1, 0], "usual depth, ≈ 20 m", gO2, { local: cg, dy: 34 });
+  const n0 = mx.s0923.days, n1 = ns.window_days_if_dropped.short_2009_2023, tFlip = E("g5") - 3.4;
+  cue(tG2 + 0.8, L("g6b") - 0.6, "upper", (t) => `<div class="eyebrow">judged against ${NAME.s0923}</div><div class="display num hot" style="font-size:230px;line-height:0.95;margin-top:14px">${Math.round(lerp(n0, n1, ramp(t, tFlip, tFlip + 1.6)))}</div><div class="mono" style="margin-top:10px">days above the line, of ${story.meta.window_days}${t > tFlip + 1.4 ? " &nbsp;·&nbsp; thresholds refitted without the eleven days" : " &nbsp;·&nbsp; as first reported"}</div>`);
+  const exO = (t) => window_(t, tFlip + 0.6, L("g6b") - 0.6, 0.6);
+  for (const k of obs.keys()) { const o = obs[k]; if (o.kind && ns.mooring_era_days_reclassified.includes(o.d.toISOString().slice(0, 10))) label("record", [world.pos[k * 3], world.ya[k] + 0.28, world.pos[k * 3 + 2]], `${o.d.getUTCDate()} ${MONTHS[o.d.getUTCMonth()].slice(0, 3)} ${o.d.getUTCFullYear()}`, exO); }
+  cue(tFlip + 2.0, L("g6b") - 0.6, "lower mono", `the refitted line is not drawn: its values are not in the reviewed export. The three days are.`);
+  // ledger: wording quoted from the page's section 7
+  const HOLDS = ["The water near 20 m has warmed by about 0.2 °C a decade since 1944.", "386 of 884 days since November 2023 exceed the published threshold.", "That share falls to 25–30% against baselines that include the recent warm years, and 17% with a straight-line trend removed.", "No true 30-year daily baseline can be built at this depth.", "Winter warm events reach the deep sensor at 85 m.", "Inshore reef sites share the station's slow temperature swings.", "The gridded product is empty wherever no bracketing pair of sensors is within 50 m.", "On average, the mooring agrees with ship casts of the same years.", "One seabed instrument disagreed with the sensor beside it for 50 days, and the values are flagged good in public files."];
+  const SUGG = ["Heatwaves are longer since late 2023.", "2023–24 was the warmest year on the mooring.", "Summer events stay in the upper layer."];
+  const NOT = ["Any ecological effect of any warm period.", "That the sea has become more variable.", "That water, heat or anything else travels from the station to the estuaries.", "That the 50 m gridding limit is a defect.", "That the instrument fault escaped everyone's notice.", "That no estuarine record exists; only that none was found.", "A cause for the instrument failure."];
+  const col = (title, cls, items, t, t0, mark = -1) => `<div style="width:520px"><div class="eyebrow ${cls}" style="margin-bottom:6px">${title}</div>${items.map((x, i) => `<div class="serif" style="font-size:23px;line-height:1.3;padding:9px 0;border-top:1px solid #1d2c31;opacity:${ramp(t, t0 + i * 0.12, t0 + 0.6 + i * 0.12).toFixed(3)};${i === mark ? "color:#ff4d7c" : ""}">${x}</div>`).join("")}</div>`;
+  cue(L("g6b") - 0.3, L("g7") - 0.6, "centre", (t) => `<div class="eyebrow" style="margin-bottom:26px">claimed in the first draft of the page</div><div class="serif" style="font-size:60px;display:inline-block;position:relative">“This sea has become more variable.”<div style="position:absolute;left:-12px;top:54%;height:3px;background:#ff4d7c;width:${(ramp(t, E("g6b") - 1.6, E("g6b") - 0.6) * 103).toFixed(1)}%"></div></div><div class="mono" style="margin-top:34px;opacity:${ramp(t, E("g6b") - 0.8, E("g6b")).toFixed(3)}">withdrawn &nbsp;·&nbsp; what detrending leaves behind depends on the trend removed: ${story.post.detrending.share_range.map((v) => pct(v)).join("–")}%</div>`);
+  cue(L("g7") - 0.3, S.G.end - 0.5, "centre", (t) => `<div style="display:flex;gap:64px;justify-content:center;text-align:left;align-items:flex-start">${col("Holds · reproduced, tested, survived review", "cool", HOLDS, t, L("g7"))}${col("Suggested · not established", "flag", SUGG, t, L("g7") + 1.2)}${col("Not claimed · deliberately left unsaid", "hot", NOT, t, L("g7") + 1.8, 1)}</div>`, { style: "transform:translateY(-50%)" });
+
+  // ------------------------------------------------------------------ H · what holds
+  const tH4 = L("h4") - 0.9, tH5 = L("h5") + 1.0;                  // record -> map -> record
+  const hl = (id, html, top) => cue(L(id) + 0.3, tH4 - 0.3, "upper serif", html, { style: `top:${top}px;font-size:40px` });
+  hl("h2", `It has warmed. <span class="dim">${sg(tr.slope_c_per_decade)} °C per decade, since 1944.</span>`, 110);
+  hl("h3", `“Unusual” needs a baseline. <span class="dim">${four.map((id) => pct(mx[id].share)).join(" · ")} percent.</span>`, 172);
+  const rs = map.sites.map((x) => x.monthly_anomaly_correlation);
+  cue(tH4 + 1.0, tH5 - 0.4, "upper", `<div class="eyebrow">eight reef loggers &nbsp;·&nbsp; correlation of monthly anomalies with the station</div><div class="serif" style="font-size:40px;margin-top:10px">${Math.min(...rs).toFixed(2)} to ${Math.max(...rs).toFixed(2)}</div><div class="mono" style="margin-top:10px;font-size:19px">light area: variance shared &nbsp;·&nbsp; two thermometers moving together is not water travelling between them</div>`);
+  const mO = (t) => window_(t, tH4 + 0.8, tH5 - 0.4, 0.8);
+  map.sites.forEach((x) => label("map", x.p, `${x.name} <b style="color:#dfe7e4">${x.monthly_anomaly_correlation.toFixed(2)}</b>`, mO, { ax: x.longitude > 147.9 ? "0%" : "-100%", dx: x.longitude > 147.9 ? 22 : -22 }));
+  map.est.forEach((e) => label("map", e.p, `<span class="flag">□ estuary mooring · began ${fmtDate(utc(e.first.slice(0, 10)))}</span>`, mO, { ax: "-100%", dx: -10 }));
+  label("map", [0, 0, 0], "the station", mO, { ax: "0%", dx: 26 });
+  cue(L("h5") + 1.6, L("h7") - 1.2, "upper serif", `A record of temperature, not of harm.`, { style: "top:110px;font-size:40px" });
+  cue(L("h6") + 0.3, L("h7") - 1.2, "upper", `<div class="mono">not yet asked of the people who look after this data &nbsp;·&nbsp; as of December 2026</div><div class="serif" style="font-size:30px;margin-top:10px;max-width:1200px">Is a near-empty gridded product the intended result for a mooring whose two sensors are 64 metres apart?<br>Is the temperature fault in deployment ${wd.deployment} already known?</div>`, { style: "top:176px" });
+  cue(L("h8") - 0.2, L("h9") - 0.5, "centre serif", `<em>How warm are you?</em>`, { style: "font-size:64px;top:66%" });
+  cue(L("h10") - 0.2, S.H.end - 2.4, "centre serif", `The closer you look, the less the ocean<br>resembles a single number.`, { style: "font-size:46px;top:68%", fi: 1.2, fo: 1.5 });
+
+  // ------------------------------------------------------------------ credits (acknowledgement wording as IMOS requires; see site/index.html)
+  const K = timing.credits, kd = (K.end - K.start) / 3;
+  cue(K.start + 0.4, K.start + kd, "centre", `<div class="display" style="font-size:96px">One good thermometer</div><div class="mono" style="margin-top:30px">a film from the analysis at thermometer.wedd.au &nbsp;·&nbsp; station record to 20 April 2026</div><div class="serif" style="font-size:30px;margin-top:38px">Analysis and website: Adrian Wedd<br><span class="dim">Film, sound and edit: Claude (Fable 5.2), working from the reviewed results</span></div>`, { fo: 0.6 });
+  cue(K.start + kd + 0.1, K.start + 2 * kd, "centre", `<div class="serif" style="font-size:27px;line-height:1.5;max-width:1500px;margin:0 auto"><span class="eyebrow">data</span><br>Data was sourced from Australia's Integrated Marine Observing System (IMOS).<br>IMOS is enabled by the National Collaborative Research Infrastructure Strategy (NCRIS).<br><span class="dim">Mooring files: IMOS ANMN National Reference Station Maria Island, CC BY 4.0.<br>Long record and thresholds: Hemming et al. (2024), AMDOT-EXT, Earth System Science Data 16, 887–901.<br>Reef loggers: IMAS inshore water temperature loggers. Coastline: the LIST, © State of Tasmania, CC BY 3.0 AU.<br>Heatwave definition: Hobday et al. (2016); reference implementation by E. C. J. Oliver.</span></div>`, { fi: 0.6, fo: 0.6 });
+  cue(K.start + 2 * kd + 0.1, K.end - 0.3, "centre", `<div class="serif" style="font-size:27px;line-height:1.5;max-width:1500px;margin:0 auto"><span class="eyebrow">how it was made</span><br>Every light is a value from the reviewed data export. Every number on screen is read from it at render time.<br>The music is the record: one note for each reading, pitched by its temperature.<br>Narration: a synthetic voice with no human original (Afterwords).<br><span class="dim">Independent work. Not affiliated with or endorsed by IMOS, AODN, IMAS or the University of Tasmania.<br>Not peer reviewed. Nothing here measures ecological effects.</span></div>`, { fi: 0.6, fo: 1.2 });
+
+  // ------------------------------------------------------------------ per-frame state
+  const fadeDips = [tE, tF, tG, tG2, tH4, tH5];
+  const fade = (t) => { let f = ramp(t, 0.4, 2.0); for (const d of fadeDips) f *= clamp(Math.abs(t - d) / 0.55); f *= 1 - ramp(t, S.H.end - 2.2, S.H.end - 0.2); if (t >= S.H.end - 0.2) f = 0; return f; };
+  const stageAt = (t) => (t < tCut ? "map" : t < tE ? "record" : t < tF ? "column" : t < tG ? "pair" : t < tG2 ? "column" : t < tH4 ? "record" : t < tH5 ? "map" : "record");
+  const setCam = (p, l, up) => { camera.up.set(...(up || [0, 1, 0])); camera.position.set(...p); camera.lookAt(...l); };
+
+  const SIDE = [[36, 1.0, Z(1985.5)], [0, 0.15, Z(1985.5)]];
+  const QTR = [[7.6, 4.7, Z(2026.3) - 7.2], [0.2, 0.2, Z(2022.6)]];
+  const WIDE = [[-13, 8.5, Z(1944) + 9], [0, 0, Z(1994)]];
+  const rig = (t) => { const zc = Z(now(t)); return [[0.5 * Math.sin(t * 0.07), 2.7, zc + 9.5], [0, 0.3, zc - 4]]; };
+
+  function updateRecord(t) {
+    U.uNow.value = now(t);
+    const inG = t >= tG2 && t < S.H.start, inH = t >= S.H.start;
+    U.uMorph.value = inH ? 1 - ramp(t, S.H.start, S.H.start + 3) : ramp(t, L("c1") - 0.6, L("c1") + 3.4, ease);
+    U.uFlashGain.value = t < S.C.start ? 1 : (t >= tBack0 ? 0.0 : 0);
+    // judgement and sheets
+    const i = segAt(t), k = i ? clamp((t - seq[i][0]) / XF) : 1;
+    world.baseline(0, seq[k < 1 ? i - 1 : i][1]); world.baseline(1, seq[i][1]); U.uMix.value = k < 1 ? ease(k) : 0;
+    const sheetOn = window_(t, L("d3") - 0.2, L("e1") + 0.8, 1.2) + (inG ? window_(t, tG2, L("g6b") - 0.4, 0.8) : 0);
+    world.SU.uOpacity.value = 0.035 * sheetOn; world.SLU.uOpacity.value = 0.3 * sheetOn;
+    U.uJudge.value = ramp(t, tJ, tJ + 1.0) * (1 - ramp(t, tE - 0.2, tE)) + (inG ? 1 : 0);
+    U.uWinOnly.value = ramp(t, L("d1") + 2.6, L("d1") + 4.4) * (t < tE ? 1 : 0) + (inG ? 1 : 0);
+    U.uExtra.value = inG ? ramp(t, tFlip, tFlip + 0.5) : 0;
+    U.uFlag.value = 0; U.uSolo.value = t > tBack1 ? 1 : 0;
+    // overlays that belong to the trend scene
+    const trO = window_(t, L("c2") + 0.2, S.D.start + 0.6, 1.2);
+    world.trendMat.opacity = 0.95 * trO; world.bandMat.opacity = 0.16 * trO; world.zeroMat.opacity = 0.4 * trO;
+    world.decMat.opacity = 0.9 * window_(t, L("c3") + 0.2, S.D.start + 0.4, 0.8);
+    world.floorMat.opacity = 0.32 * ramp(t, E("a4"), S.A.end) * (1 - ramp(t, L("c1"), L("c1") + 2));
+    const ridge = ramp(t, tMoor - 1, tMoor + 2) * (t > tBack0 ? 1 - ramp(t, tBack0, tBack0 + 1.5) : 1);
+    world.RU.uOpacity.value = 0.42 * ridge * (1 - 0.55 * ramp(t, L("c1"), L("c2"))); world.LU.uOpacity.value = 0.85 * ridge * (1 - 0.5 * ramp(t, L("c1"), L("c2")));
+    const side = ramp(t, L("c1") + 0.8, L("c2") + 0.2) * (1 - ramp(t, S.D.start + 0.4, L("d1") + 2.4));
+    U.uNear.value = lerp(6, 70, side); U.uFar.value = lerp(46, 120, side);
+    U.uGain.value = 1 + 0.5 * side; U.uBottleGain.value = 1; U.uMoorGain.value = 1 - 0.55 * side;
+    // camera
+    let p, l;
+    if (t < S.B.start) {                                            // close on the first light, drifting back
+      const k2 = ramp(t, tCut, S.A.end + 2, smooth), r = rig(S.B.start + 2);
+      p = mix3(vAdd(P0, [0.0, 0.0, 5.25]), r[0], Math.pow(k2, 1.6)); l = mix3(P0, r[1], Math.pow(k2, 1.3));
+    } else if (t < S.C.start) {
+      const r = rig(Math.max(t, S.B.start + 2)), w = ramp(t, E("b5") + 0.5, S.B.end - 0.8, ease);
+      const endP = [-6.5, 4.4, Z(2026.3) + 9], endL = [0, 0.2, Z(2018)];
+      if (t < S.B.start + 2) { const r0 = rig(S.B.start + 2), k2 = ramp(S.B.start + 2 - (S.B.start + 2 - t), tCut, S.A.end + 2, smooth); p = mix3(vAdd(P0, [0, 0, 5.25]), r0[0], Math.pow(k2, 1.6)); l = mix3(P0, r0[1], Math.pow(k2, 1.3)); }
+      else { p = mix3(r[0], endP, w); l = mix3(r[1], endL, w); }
+    } else if (t < S.D.start + 0.4) {
+      const w = ramp(t, S.C.start, L("c2") + 0.4, ease);
+      p = mix3([-6.5, 4.4, Z(2026.3) + 9], SIDE[0], w); l = mix3([0, 0.2, Z(2018)], SIDE[1], w);
+      p[0] += 0; p[2] += lerp(0, -1.2, ramp(t, L("c2"), S.D.start));       // a slow drift along the years
+      l[2] = p[2] - (SIDE[0][2] - SIDE[1][2]);
+      if (w < 1) l[2] = lerp(Z(2018), p[2], w);
+    } else if (t < tE) {
+      const w = ramp(t, S.D.start + 0.4, L("d1") + 3.2, ease), a = [SIDE[0][0], SIDE[0][1], SIDE[0][2] - 1.2], b = [SIDE[1][0], SIDE[1][1], SIDE[1][2] - 1.2];
+      const orbit = (t - L("d1")) * 0.012, q = [QTR[0][0] + Math.sin(orbit) * 1.2, QTR[0][1], QTR[0][2] + (1 - Math.cos(orbit)) * 1.0];
+      p = mix3(a, q, w); l = mix3(b, QTR[1], w);
+      const down = ramp(t, L("e1") - 0.2, tE, ease);                  // "now, look down"
+      p = mix3(p, [q[0] * 0.6, 1.2, q[2] + 2.5], down); l = mix3(l, [0, -6, Z(2022)], down);
+    } else if (t < S.H.start) {                                      // the correction, back at the window
+      const orbit = (t - tG2) * 0.012;
+      p = [QTR[0][0] - 1.4 + Math.sin(orbit) * 0.8, QTR[0][1] - 1.1, QTR[0][2] + 1.6]; l = [X(366) - 1.6, 0.15, Z(2024.6)];
+    } else if (t < tBack0) {
+      const k2 = (t - S.H.start) / (tBack0 - S.H.start);
+      p = vAdd(WIDE[0], [k2 * 3.0, k2 * -1.0, k2 * -2.0]); l = vAdd(WIDE[1], [0, 0, k2 * 3]);
+    } else {
+      const k2 = ramp(t, tBack0, tBack1 + 1.5, ease), a = vAdd(WIDE[0], [3.0, -1.0, -2.0]);
+      p = mix3(a, vAdd(P0, [0.0, 0.0, 5.25]), k2); l = mix3(vAdd(WIDE[1], [0, 0, 3]), P0, Math.pow(k2, 0.7));
+      p[2] += lerp(0, 1.2, ramp(t, tBack1 + 1.5, S.H.end, (k3) => k3));   // the faintest drift away from the last light
+    }
+    setCam(p, l);
+  }
+
+  function updateMap(t) {
+    const st = map.station.U, opening = t < tCut;
+    if (opening) {
+      st.uNow.value = t; st.uFlashGain.value = 1; st.uFlashRate.value = 0.9;
+      st.uGain.value = ramp(t, 1.5, 1.9);
+      map.station.geometry.attributes.aRev.array[0] = 1.5; map.station.geometry.attributes.aRev.needsUpdate = true;
+      map.coastLines.material.opacity = 0.8 * mapO(t); map.reefs.U.uGain.value = 0;
+      const h = kf(t, [[0, 6.5], [L("a1"), 8], [L("a1") + 5, 17], [tCut, 17]]);
+      setCam([0, h, 0.001], [0, 0, 0], [0, 0, -1]);
+    } else {
+      st.uNow.value = 1e9; st.uFlashGain.value = 0; st.uGain.value = 1;
+      map.coastLines.material.opacity = 0.75; map.reefs.U.uGain.value = ramp(t, tH4 + 0.6, tH4 + 2.0);
+      const k = ramp(t, tH4, tH5, (x) => x);
+      setCam([-4.4 + k * 0.5, 27, 4.6], [-4.4 + k * 0.5, 0, 4.6 - 0.001], [0, 0, -1]);
+    }
+  }
+
+  function updateColumn(t) {
+    const g = t >= tG;                                              // second visit: the eleven days
+    const su = column.sensors.U;
+    su.uNow.value = g ? 1e9 : kf(t, [[tE + 0.3, column.D0 - 1], [E("e2") - 0.5, column.D1 + 1]], (k) => k);
+    su.uFlashGain.value = g ? 0 : 0.8; su.uFlashRate.value = 0.02;
+    column.rungs.material.opacity = (g ? 0.1 : 0.3 * ramp(t, L("e4") + 0.6, L("e4") + 2.2));
+    const fu = column.filled.U;
+    fu.uGain.value = g ? 0.5 : ramp(t, L("e5") + 3.4, L("e5") + 3.6) * 1.6;
+    fu.uNow.value = g ? 1e9 : kf(t, [[L("e5") + 3.5, column.D0 - 1], [L("e5") + 5.6, column.D1 + 1]], (k) => k); fu.uFlashGain.value = g ? 0 : 1.2; fu.uFlashRate.value = 0.004;
+    column.gap.material.opacity = 0.6 * window_(t, L("e3") + 0.2, L("e4") + 0.5, 0.8);
+    // time-axis zoom onto the new year of 2012: the stage is stretched in x about that day, as a chart is zoomed
+    const z = g ? kf(t, [[tG, 1], [L("g2") + 0.5, 34]], ease) : kf(t, [[L("e7") - 0.4, 1], [L("e7") + 2.6, 34]], ease);
+    const sx = z, fx = column.X(zoomDay);
+    cg.scale.x = sx; cg.position.x = -fx * sx * ramp(sx, 1, 6);
+    column.flagged.U.uGain.value = g ? ramp(t, L("g2") + 1.0, L("g2") + 2.2) * 1.5 : 0;
+    const zy = ramp(z, 1, 34);
+    setCam([0, lerp(-0.15, 0.75, zy), lerp(15.5, 10.5, zy)], [0, lerp(-0.15, 0.75, zy), 0]);
+  }
+
+  function updatePair(t) {
+    const u = pair.pts.U; u.uNow.value = pairHour(t); u.uFlashGain.value = 0.9; u.uFlashRate.value = 0.012;
+    pair.gates.material.opacity = 0.75 * window_(t, L("f6") + 0.4, L("f7") - 0.4, 0.8);
+    u.uGain.value = 1 - 0.75 * ramp(t, L("f7") - 0.6, L("f7") + 0.4) * 1;
+    const h = pairHour(t), close = 1 - ramp(t, L("f3") + 0.2, L("f3") + 3.2, ease), gate = ramp(t, L("f6") - 0.2, L("f6") + 2.0, ease);
+    const cx = lerp(0, clamp(pair.X(h) - 1.5, -5.5, 5.5), close), cy = lerp(lerp(pair.Y(21.5), pair.Y(19), gate), pair.Y(15.2), close), cz = lerp(lerp(15.5, 23.5, gate), 6.2, close);
+    setCam([cx, cy, cz], [cx, cy, 0]);
+  }
+
+  const curves = { now: [], pairHour: [], stage: [] };
+  for (let t = 0; t <= timing.duration; t += 0.05) { curves.now.push([+t.toFixed(2), +now(t).toFixed(5)]); curves.pairHour.push([+t.toFixed(2), +pairHour(t).toFixed(2)]); }
+  curves.marks = { tCut, tMoor, tJ, tE, tF, tG, tG2, tH4, tH5, tBack0, tBack1, tFlip, seq, H0: pair.H0, H1: pair.H1, hDiv, e5: L("e5") + 3.5, colD0: column.D0, colD1: column.D1 };
+
+  return {
+    duration: timing.duration, cues, labels, curves,
+    update(t) {
+      const stage = stageAt(t);
+      post.uniforms.uFade.value = fade(t);
+      post.uniforms.uBloom.value = stage === "record" ? 0.55 : 0.7;
+      if (stage === "record") updateRecord(t); else if (stage === "map") updateMap(t); else if (stage === "column") updateColumn(t); else updatePair(t);
+      // dim the picture behind the ledger so the text is the picture
+      if (t > L("g6b") - 0.6 && t < S.G.end) post.uniforms.uFade.value *= lerp(1, 0.16, ramp(t, L("g6b") - 0.6, L("g6b") + 0.4));
+      if (t >= S.H.start && t < S.H.start + 1) post.uniforms.uFade.value *= ramp(t, S.H.start, S.H.start + 1);
+      return stage;
+    },
+  };
+}

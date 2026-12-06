@@ -1,0 +1,87 @@
+# Film provenance
+
+The research provenance is in the repository's top-level `PROVENANCE.md`, `research/marine/frontier/REVIEW.md`
+and `POST_REVIEW.md`. This file covers only what the film adds, and what it does not.
+
+## Scientific content
+
+**The film does no analysis.** Every quantity it shows or speaks is read from `site/data/story.json`,
+the export the website itself draws from, which was produced and reviewed by the research pipeline.
+
+| In the film | Source | Kind |
+|---|---|---|
+| Bottle readings 1944–2008 (739 lights), mooring daily means (6,057 lights) | `story.json` `obs`, `series.t20` | observation |
+| Seasonal position and height of each light | date and temperature of that reading | observation |
+| Trend +0.21 °C/decade, interval 0.16–0.26; "2020s about 1.4 °C warmer than 1950s" | `story.json` trend and decade means | fitted model |
+| Threshold sheets; 44 / 30 / 25 / 17 % and their day counts and intervals | `story.json` `matrix` (pub, f9120, mov20, detr) | classification |
+| 222 → 225 days against the mooring's own years | `story.json` `matrix.s0923`, `post.upper_sensor_near_surface` | classification, corrected |
+| Eleven near-surface days, their dates, 1.5 m, 17.6 vs 15.6 °C | `story.json` `post.upper_sensor_near_surface` | observation, reclassified |
+| Sensor depths through time | `story.json` `series.depth20`, `depth85` | observation |
+| Gridded product: 707 of 154,994 hours filled; the 50 m rule; 1,394,946 cells replayed | `story.json` `post.gridding_replay`, `depth.gridded` | published product, audited |
+| Which cells are filled (amber) | `src/data/gridded_filled.json`, see below | published product |
+| Instrument pair, 35.9 °C, flags, range test −2.5 to 40 °C, 115,264 shared hours | `story.json` `qc.pair`, `qc.file_audit` | observation, flagged good in public files |
+| Reef correlations 0.66–0.90, estuary mooring start dates | `story.json` `inshore` | observation / statistic |
+| The three-column ledger and the withdrawn claim | wording follows the site's findings ledger and `POST_REVIEW.md` | interpretation |
+
+Safeguards in the code:
+
+- `src/timeline.js` counts, from its own geometry, the days above each threshold and **refuses to render** if any
+  count differs from the reviewed matrix (386, 268, 218, 151, 222).
+- `src/layers.js` refuses to render if the near-surface days found in the series differ from the post-review export.
+- `tools/export_film_data.py` reads the pinned gridded netCDF (sha256 in the output file) and asserts 3,731 filled
+  cells in 707 hours, matching the reviewed replay, before writing anything.
+- The percentage readout never shows an interpolated value; it switches between reviewed numbers.
+
+### Known simplifications — please read
+
+1. **Bottle heights in the "lean" scene.** Each light is drawn at (reading − published climatological mean for its
+   date). The trend line was fitted by the research to monthly anomalies, a slightly different baseline (mean offset
+   about −0.12 °C for the bottle readings). The line is the reviewed one; the lights are an honest but not identical
+   view of the same data. The caption says "each reading minus the published long-term mean for its date".
+2. **The refitted threshold is not drawn.** The 225-day figure uses thresholds refitted without the eleven days;
+   those threshold values are not in the reviewed export, so the film shows the original sheet and says so on screen.
+   The three added days are therefore stated, not shown.
+3. **Vertical exaggeration** changes between shots (stated here, not on screen). No axis is used to compare
+   magnitudes across scenes.
+4. **"Someone lowers a sampling bottle"** — the record identifies the 1944 reading as a bottle sample near 20 m.
+   The film shows no boat, person or instrument, and invents no detail of how it was done.
+5. The narration rounds: "about a fifth of a degree", "a hundred and fifteen thousand", "a tenth of a degree",
+   "thirty-six degrees" (35.9), "ten point nine" (10.88), "730 readings in 64 years" (bottle readings from the
+   start of the daily series window; 739 bottle lights are drawn in total).
+6. The credit line "every number on screen is read from [the export] at render time" is true of data values.
+   Fixed descriptive text (names of baselines, dates in captions) is typed in `src/timeline.js`.
+
+## Assets
+
+| Asset | Origin | Licence / note |
+|---|---|---|
+| Station and mooring data | IMOS ANMN NRS Maria Island via AODN | CC BY 4.0; acknowledgement wording as IMOS requires, in the credits |
+| Long record, thresholds | Hemming et al. (2024) AMDOT-EXT | as cited on the site |
+| Reef loggers | IMAS inshore temperature loggers | as cited on the site |
+| Coastline | `site/data/coast.json`, from the LIST | © State of Tasmania, CC BY 3.0 AU |
+| Typefaces | `site/fonts`: Archivo, Newsreader, IBM Plex Mono | SIL Open Font Licence |
+| three.js | `site/vendor` | MIT |
+| Narration voice | `cast-elspeth`, an Afterwords gallery voice whose reference clip is itself synthetic ("original-synthetic", unconditioned generation, seed 105). Synthesised locally with Qwen3-TTS 0.6B (MLX). | No human speaker was recorded or imitated. Reference and profile copied to `audio/voices`, `audio/gallery`. |
+| Music and sound | `tools/score.py`, numpy synthesis | no samples, no third-party audio |
+| Picture | `src/`, rendered in headless Chromium | no stock footage, no generated imagery |
+
+No paid services were used. Speech synthesis ran on this machine through a separate, temporary Afterwords
+server process using an isolated copy of the voice gallery; the [shared] GPU and the long-running Afterwords
+service were not used.
+
+## What was checked, and how
+
+Made by Claude (Fable 5.2). I can look at rendered frames. **I cannot hear.** So:
+
+- **Picture — looked at:** contact sheets of the whole film at one frame every 3–5 seconds, plus the frame under
+  the end of every one of the 57 narration lines, plus single stills of each scene during composition.
+  I have not watched it in motion at speed; camera moves and fades were judged from frame sequences.
+- **Narration — measured, not heard:** every take was transcribed with Whisper (large-v3-turbo). All 57 chosen takes
+  match the script word for word apart from number formatting and one homophone ("rode/road"). The finished mix
+  was transcribed again, with music, and still matches. That establishes the words are intelligible to a machine.
+  It says nothing about tone, pacing, mispronunciation that happens to transcribe correctly, or whether the voice
+  is pleasant. **A person should listen before this is shown to anyone.**
+- **Music — measured, not heard:** level, peak, and band balance in 15–30 s windows (`tools/audio_report.py`);
+  integrated loudness normalised to −16 LUFS, true peak −1.5 dB. Whether it is musical is unverified.
+- **Not done:** no review by the mooring's operators or by anyone outside this session; no captions file;
+  no colour check on a calibrated display.
