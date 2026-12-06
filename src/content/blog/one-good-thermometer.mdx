@@ -13,6 +13,7 @@ import Frame from '../../components/one-good-thermometer/Frame.astro';
 import Clock from '../../components/one-good-thermometer/Clock.astro';
 import ScriptDraft from '../../components/one-good-thermometer/ScriptDraft.astro';
 import Compare from '../../components/one-good-thermometer/Compare.astro';
+import BlindAudioCompare from '../../components/one-good-thermometer/BlindAudioCompare.astro';
 import Commission from '../../components/one-good-thermometer/Commission.astro';
 import Verdicts from '../../components/one-good-thermometer/Verdicts.astro';
 import OgtSonification from '../../components/islands/OgtSonification';
@@ -294,6 +295,12 @@ More awkwardly, the route was documented inside Afterwords, the repository Fable
 I can't tell whether it forgot, failed to notice or simply never reconsidered the category it had put Afterwords in. Its reasoning is encrypted. The trace establishes the useful part: the listening route was present, documented and adjacent to tools already in the production, and it never entered the plan.
 
 So, after finding it, I tried it. I gave Agy the first and final mixes of the bottle years under neutral names and asked it to listen blind. It heard both, found every word intelligible, and preferred the **first** mix: the one in which Fable's measurement put the voice level with the music or below it. The measurement was real—my independent calculation agreed with Fable's—but _a listener would probably have struggled_ was still a claim. More clearance did not automatically make the experienced mix better.
+
+<BlindAudioCompare
+  sampleA="mix-bottle-years-after.m4a"
+  sampleB="mix-bottle-years-before.m4a"
+  reveal="<strong>Sample A is the final mix; Sample B is the first.</strong> Agy preferred B. Fable’s measurement and my reconstruction show substantially more voice-over-music clearance in A."
+/>
 
 On the whole film, Agy found no material audio defect and two possible polish points: a high pulse competing slightly with _707 of them hold a value_, and a question delivered too flatly. In a separate blind pass it recovered several relationships from the sound alone: hand samples becoming the dense mooring record, the seasonal oscillation dropping away, the sparse stretch of unmeasured water and the sensor departing towards 36 degrees. It also ran its timestamps past the end of the film and inferred things the audio could not establish.
 

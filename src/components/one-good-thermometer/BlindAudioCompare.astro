@@ -1,0 +1,35 @@
+---
+/** Two neutral audio players with the identity hidden until the listener chooses to reveal it. */
+import '../../styles/one-good-thermometer.css';
+import { ogtMedia } from '../../lib/ogt-media';
+interface Props {
+  sampleA: string;
+  sampleB: string;
+  reveal: string;
+}
+const { sampleA, sampleB, reveal } = Astro.props;
+---
+
+<figure class="ogt ogt-fig not-prose" aria-labelledby="blind-listen-title">
+  <p id="blind-listen-title" class="text-text mb-4 leading-relaxed">
+    Listen before opening the answer. Which mix makes the words easiest to follow? Which sounds better?
+  </p>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="ogt-card">
+      <p class="ogt-kicker m-0 mb-2">Sample A</p>
+      <audio controls preload="none" class="w-full" src={ogtMedia(sampleA)}></audio>
+    </div>
+    <div class="ogt-card">
+      <p class="ogt-kicker m-0 mb-2">Sample B</p>
+      <audio controls preload="none" class="w-full" src={ogtMedia(sampleB)}></audio>
+    </div>
+  </div>
+  <details class="ogt-card mt-4">
+    <summary class="ogt-kicker cursor-pointer">Reveal the mixes and Agy's choice</summary>
+    <p class="text-text-muted mt-3 mb-0 text-sm leading-relaxed" set:html={reveal} />
+  </details>
+  <figcaption>
+    The same 39 seconds, presented in the same blind order Agy received. Your judgement is another observation, not the
+    answer key.
+  </figcaption>
+</figure>
