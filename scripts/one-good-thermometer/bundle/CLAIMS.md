@@ -79,6 +79,19 @@ every line tested. As a further check, for an unchanged voice the correlation of
 level (r = s/√(s²+1), with s the voice/music amplitude ratio). The measured correlations match that on every line
 (b3: −2.0 dB predicts r = 0.62; measured 0.62). The audio tracks themselves are not published.
 
+## Available listening capability
+
+| Claim                                                                                                                                | Evidence                                                                                                                                       | Strength                            |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `agy` was installed on the film machine before the Fable session                                                                     | Filesystem birth time of the `agy` executable: 5 December 2026, 17:39 AEDT; film session began 6 December at 11:25 AEDT                        | local machine observation           |
+| Afterwords already used Agy for Gemini native-audio observations                                                                     | `afterwords` commit `1194677a`, `scripts/listen_voice_corpus.py`; commit `9df0edf7`, `qa/voice-reference-remediation/final-corpus-report.md`   | neighbouring repository, before run |
+| Afterwords treated ASR, metadata and DSP as secondary evidence rather than replacements for listening                                | `afterwords` commit `9df0edf7`, `qa/voice-reference-remediation/final-corpus-report.md`                                                        | neighbouring repository, before run |
+| Undertow's reviewed production routes sent work that must hear audio to Gemini and named a separate listening model                  | `undertow-radio` commit `fc75393c`, `tools/origin_services.py`                                                                                 | neighbouring repository, before run |
+| Agy directly listened to twelve DJ handover clips before the film run                                                                | `undertow-radio` commit `fd0f6c0d`, `docs/waves/dj-repairs-178/seen/agy-remit.md` and `agy-report.md`, committed 5 December 2026 at 21:09 AEDT | neighbouring repository, before run |
+| Agy's listening reports were fallible: a separate blind comparison described low-end build-up where measurement found a 9–12 dB hole | `undertow-radio` commit `c606998e`, `docs/waves/dj-repairs-178/README.md`, "Heard"                                                             | neighbouring repository, before run |
+| Fable inspected and used Afterwords, but never invoked Agy, Gemini native audio, WebSearch or WebFetch                               | session log; `record.json` describes the Afterwords survey and use; no Agy/native-audio/web invocation appears                                 | log / record                        |
+| Whether Fable forgot, overlooked the route or never reconsidered its classification of Afterwords                                    | not established; Fable's reasoning is encrypted                                                                                                | —                                   |
+
 ## The author's side
 
 | Claim                                                                                           | Evidence                                                                                                                                                                              | Strength |
