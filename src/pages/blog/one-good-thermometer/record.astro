@@ -10,6 +10,7 @@ import Commission from '../../../components/one-good-thermometer/Commission.astr
 import EvidenceDownload from '../../../components/one-good-thermometer/EvidenceDownload.astro';
 import { Picture } from 'astro:assets';
 import record from '../../../data/one-good-thermometer/record.json';
+import { aedt } from '../../../lib/ogt-time';
 import '../../../styles/one-good-thermometer.css';
 
 type R = {
@@ -89,9 +90,11 @@ const finals = [
       <p class="ogt-kicker m-0">One Good Thermometer</p>
       <h1 class="text-text mt-2">The production record</h1>
       <p class="text-text-muted mt-4 text-lg leading-relaxed">
-        How the film was made, as it happened: 6 December 2026, from 00:25 to 04:10 UTC, in one Claude Code session with
-        Fable 5.2. This is evidence for <a href="/blog/one-good-thermometer/" class="text-accent">the essay</a>,
-        published so you don't have to take the essay's word for anything.
+        How the film was made, as it happened: 6 December 2026, from 11:25 am to 3:10 pm Hobart time (AEDT), in one
+        Claude Code session with Fable 5.2. This is evidence for <a
+          href="/blog/one-good-thermometer/"
+          class="text-accent">the essay</a
+        >, published so you don't have to take the essay's word for anything.
       </p>
     </header>
 
@@ -124,8 +127,9 @@ const finals = [
           from each scouting agent's brief, and two from the summary written when the conversation was compacted.
         </li>
         <li>
-          <strong>Times</strong> are UTC (Hobart was 11 hours ahead). “T+” is elapsed time from the commission at 00:25:27.
-          Every entry has a link you can share.
+          <strong>Times</strong> are Hobart time, AEDT (UTC+11). “T+” is elapsed time from the commission at 11:25:27 am.
+          The downloadable data and the links keep UTC: an entry at 1:31:03 pm is <code>#t023103</code>. Every entry has
+          a link you can share.
         </li>
       </ul>
       <p class="text-text-muted text-sm">
@@ -171,7 +175,7 @@ const finals = [
               {b.head.kind === 'fable' && (
                 <div id={b.head.id} class="ogt-entry scroll-mt-32" data-kind="fable">
                   <a href={`#${b.head.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
-                    T+{b.head.tp} · {b.head.t}
+                    T+{b.head.tp} · {aedt(b.head.t)}
                   </a>
                   <span class="ogt-label ogt-label--read ml-2">Fable</span>
                   <div class="text-text mt-1 leading-relaxed" set:html={md(b.head.text ?? '')} />
@@ -185,7 +189,7 @@ const finals = [
                   style="border-color:var(--color-status-experiment)"
                 >
                   <a href={`#${b.head.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
-                    T+{b.head.tp} · {b.head.t}
+                    T+{b.head.tp} · {aedt(b.head.t)}
                   </a>
                   <span class="ogt-label ogt-label--guess ml-2">goal evaluator · not met</span>
                   <p class="text-text mt-2 mb-0 text-sm leading-relaxed">{b.head.text}</p>
@@ -197,8 +201,8 @@ const finals = [
                   class="ogt-entry ogt-mono text-text-muted border-border scroll-mt-32 border-y border-dashed py-2 text-center"
                   data-kind="compact"
                 >
-                  T+{b.head.tp} · {b.head.t} · context compacted: the conversation is summarised to fit, and earlier
-                  detail leaves it
+                  T+{b.head.tp} · {aedt(b.head.t)} · context compacted: the conversation is summarised to fit, and
+                  earlier detail leaves it
                   {b.head.excerpt && (
                     <span class="mt-2 block text-left normal-case">
                       Two passages from the summary, which is otherwise withheld:
@@ -224,7 +228,7 @@ const finals = [
                   ].map((r) => (
                     <li id={r.id} class="ogt-entry scroll-mt-32 text-sm" data-kind={r.kind}>
                       <a href={`#${r.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
-                        {r.t}
+                        {aedt(r.t)}
                       </a>{' '}
                       {r.kind === 'tool' && (
                         <span class="text-text-muted">
@@ -257,7 +261,7 @@ const finals = [
                             >
                               <Picture
                                 src={frameOf(r.frame)}
-                                alt={`${r.text}: the image Fable inspected at ${r.t} UTC`}
+                                alt={`${r.text}: the image Fable inspected at ${aedt(r.t)}`}
                                 widths={[480, 768]}
                                 sizes="(max-width: 767px) calc(100vw - 3rem), 680px"
                                 formats={['avif', 'webp']}
@@ -277,7 +281,7 @@ const finals = [
         }
       </ol>
       <p class="text-text-muted mt-10 text-sm">
-        At 04:10:36 UTC, after a hook had stopped the turn from ending nine times in a row, Claude Code overrode it and
+        At 3:10:36 pm, after a hook had stopped the turn from ending nine times in a row, Claude Code overrode it and
         paused the goal, unmet. Nobody wrote to the session again. Captions for the film were made afterwards in a
         separate session, with a different model (Opus 5.5), which also added their entries to the final README; that
         session is not part of this record.

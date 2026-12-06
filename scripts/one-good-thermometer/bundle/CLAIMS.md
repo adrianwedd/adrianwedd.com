@@ -1,12 +1,13 @@
 # Claims and their evidence
 
 Each factual claim the essay makes about the making of the film, with where to check it. `record.json` ids are also
-anchors on the record page: `https://adrianwedd.com/blog/one-good-thermometer/record/#<id>`. Times are UTC on
-6 December 2026; T+ is elapsed from the commission at 00:25:27.
+anchors on the record page: `https://adrianwedd.com/blog/one-good-thermometer/record/#<id>`. Times here are UTC on
+6 December 2026, as in the data; the essay and record page show Hobart time (AEDT, UTC+11), so 00:25:27 UTC is
+11:25:27 am. T+ is elapsed from the commission.
 
 Strength: **record** means the claim is directly in this bundle. **log** means it rests on the private session log,
 with an excerpt here. **measured** means a measurement, with the method included. **inference** means the essay
-presents it as an inference.
+presents it as an inference. **author** means it rests on the author's own account or private chats.
 
 ## The commission and the goal
 
@@ -32,6 +33,8 @@ presents it as an inference.
 | All 18 count Fable's statements that it cannot hear the film or vouch for its sound among the reasons the goal is unmet (12 use the word "hear"; the rest cite "whether the score is musical is unverified" or "watch and listen")  | the 18 verdict texts                                                                                                                           | record (count by reading) |
 | All 18 cite "extraordinary" and "other Fable filmmakers"                                                                                                                                                                            | the 18 verdict texts                                                                                                                           | record                    |
 | Fable found no other films on either machine                                                                                                                                                                                        | `t032834` ("if such films exist elsewhere, I did not have them")                                                                               | record                    |
+| Fable searched only for films on its own machines: its scout was told films had been made "on this machine"; no web search or fetch appears in the session                                                                          | `t002601` (`excerpt`); `record.json` tool descriptions; session log (no WebSearch or WebFetch calls)                                           | record / log              |
+| By "other Fable filmmakers" the author meant people publishing films made with Fable                                                                                                                                                | The author's own account                                                                                                                       | author                    |
 | Four verdicts (2, 3, 12, 18) assess the deliverable, which only the cut section defines, and find it met                                                                                                                            | `t032142`, `t032813`, `t040936`, `t041036` against `commission.json` (`cut`)                                                                   | record                    |
 | What the evaluator read is not logged; its first verdict cites "the earlier summary", so it evidently saw Fable's compaction summary, which quotes the cut section                                                                  | `t023114`; `t010818` (`excerpt`)                                                                                                               | inference from record     |
 | Why the verdicts applied part of the cut section and not the rest                                                                                                                                                                   | not established; the essay makes no claim about the evaluator's internals                                                                      | —                         |
@@ -75,6 +78,15 @@ line by line, and subtracting it. On the finished film, where the true answer is
 every line tested. As a further check, for an unchanged voice the correlation of the fit is fixed by the estimated
 level (r = s/√(s²+1), with s the voice/music amplitude ratio). The measured correlations match that on every line
 (b3: −2.0 dB predicts r = 0.62; measured 0.62). The audio tracks themselves are not published.
+
+## The author's side
+
+| Claim                                                                                           | Evidence                                                                                                                                                                              | Strength |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| The author was parenting during the weekend's work, including while Fable worked on Sunday      | Contemporaneous chats with another model (not published): Saturday 5 December, 5:11 pm AEDT (the quoted "You can carry on parenting" line), and Sunday 6 December around 1:31 pm AEDT | author   |
+| The author saw early frames during production and wrote "I think this is going to be good"      | Contemporaneous chat (not published); its exact time is not established                                                                                                               | author   |
+| After hearing the film the author wrote "The musical measurements sound lovely. I'm impressed." | Contemporaneous chat (not published)                                                                                                                                                  | author   |
+| Nobody wrote to Fable during the session                                                        | `record.json`: no user messages after the commission                                                                                                                                  | record   |
 
 ## Not established
 

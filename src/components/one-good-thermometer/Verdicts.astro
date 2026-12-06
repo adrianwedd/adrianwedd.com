@@ -2,6 +2,7 @@
 /** The eighteen "not met" verdicts, what Fable said next, and whether the film changed. */
 import '../../styles/one-good-thermometer.css';
 import record from '../../data/one-good-thermometer/record.json';
+import { aedt } from '../../lib/ogt-time';
 type R = { t: string; tp: string; id: string; kind: string; text?: string };
 const rec = record as R[];
 const outcomes: Record<number, { changed: boolean; what: string }> = {
@@ -62,7 +63,7 @@ const clip = (s: string, k = 260) => (s.length > k ? s.slice(0, s.lastIndexOf(' 
             <details class="ogt-card" style="padding:0.75rem 1rem">
               <summary class="cursor-pointer">
                 <span class="ogt-mono text-text-muted">
-                  #{x.n} · T+{x.r.tp} ({x.r.t} UTC)
+                  #{x.n} · T+{x.r.tp} ({aedt(x.r.t)})
                 </span>{' '}
                 {x.out ? (
                   <span class="text-text">
@@ -119,7 +120,7 @@ const clip = (s: string, k = 260) => (s.length > k ? s.slice(0, s.lastIndexOf(' 
                   <details class="ogt-card" style="padding:0.75rem 1rem">
                     <summary class="cursor-pointer">
                       <span class="ogt-mono text-text-muted">
-                        #{x.n} · T+{x.r.tp} ({x.r.t} UTC)
+                        #{x.n} · T+{x.r.tp} ({aedt(x.r.t)})
                       </span>{' '}
                       {x.out ? (
                         <span class="text-text">
@@ -172,7 +173,7 @@ const clip = (s: string, k = 260) => (s.length > k ? s.slice(0, s.lastIndexOf(' 
             <details class="ogt-card" style="padding:0.75rem 1rem">
               <summary class="cursor-pointer">
                 <span class="ogt-mono text-text-muted">
-                  #{x.n} · T+{x.r.tp} ({x.r.t} UTC)
+                  #{x.n} · T+{x.r.tp} ({aedt(x.r.t)})
                 </span>{' '}
                 {x.out ? (
                   <span class="text-text">

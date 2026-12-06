@@ -2,7 +2,7 @@
 title: 'One Good Thermometer'
 description: 'Eighty-two years of ocean data, a swarm of argumentative AI agents, and a film made by a machine that could not hear it.'
 date: 2026-12-05
-updatedDate: 2026-12-06
+updatedDate: 2026-12-07
 tags: ['data', 'visualisation', 'ai', 'ai-agents', 'claude-code', 'research', 'tasmania', 'marine', 'film']
 draft: false
 ogImage: '/og/blog/one-good-thermometer.png'
@@ -106,11 +106,30 @@ The closer I looked, the less the ocean resembled a single number.
 
 That was where this essay ended, the day I published it.
 
-The next morning I commissioned a film. The brief came together over a morning's back-and-forth with other AI models, and it was ambitious. Make an _extraordinary_ original science film from the research, the data and the site. Reuse the site's visual inventions or depart from them. Use the voice system I already had. Don't screen-record the website, don't narrate it, don't imitate anybody's documentary. Preserve the difference between an observation, a model, a classification and an interpretation. Don't strengthen a claim for drama. _You are the filmmaker._
+The next morning, Sunday, I commissioned a film.
 
-I gave it to Fable, one of Anthropic's Claude models, in a terminal, with the repository, the data and a machine to render on, and set it as a _goal_, which in Claude Code means it doesn't get to decide for itself when it's finished. More on that later.
+This wasn't the first time I'd given an agent a job that sounded slightly unreasonable. I have a habit of it. I form a view that these systems can do considerably more than anyone is asking of them, then give them the tools and enough room to find out whether I'm right. Sometimes I'm early. Sometimes the agent is smoking crack. Occasionally I am. The useful part is finding out which.
 
-Then nobody said anything to it for [three hours and forty-five minutes](/blog/one-good-thermometer/record/).
+I wasn't guessing blind. People had already been making films with Fable, one of Anthropic's Claude models, and sharing them. And I had unusually good ingredients: an eighty-two-year record whose corrections and uncertainties had just spent a day being argued over; a site whose visual language already made that data legible; a synthetic voice system I'd built for something else; and a machine to render on. The question wasn't whether a model could make art from nothing. It was whether a capable agent, given that material, real production tools and real creative authority, could turn it into cinema without a human making the decisions.
+
+So I didn't ask it to help me make a film. I didn't hand over a storyboard, a shot list or a script. The brief came together over a morning's back-and-forth with other AI models, and it was blunt about whose film this was:
+
+<blockquote class="ogt-quote not-prose">
+  You are the filmmaker. Find the story. Determine its form, duration, visual language, narrative structure, pacing,
+  voice, sound and emotional register. … We are not commissioning a treatment, a storyboard, a production proposal or
+  another explanation of what might be possible. We are commissioning cinema.
+  <cite>
+    <a href="/blog/one-good-thermometer/record/#commission">the commission</a>
+  </cite>
+</blockquote>
+
+It was permissive and demanding at the same time. Write software, compose music, cast voices; reuse the site's visual inventions or depart from them; study what other Fable filmmakers had done before building anything new; don't screen-record the website or read it aloud. And in almost consecutive paragraphs: preserve the difference between an observation, a model, a classification and an interpretation; don't strengthen a claim for drama; _uncertainty, methodological difficulty and self-correction are potential sources of drama, not obstacles to storytelling._ _Let the evidence earn the wonder._ Then, at the end: _Be resourceful. Be ambitious. Have some fun. Surprise us._
+
+Maximum ambition, minimum free pass. That's roughly how I work with these things.
+
+I gave it to Fable in a terminal, with the repository, the data and the machine, and set it as a _goal_, which in Claude Code means it doesn't get to decide for itself when it's finished. More on that later.
+
+Then I got out of its way. That was part of the experiment: a filmmaker who has to ask permission every ten minutes isn't the filmmaker. Nobody said anything to it for [three hours and forty-five minutes](/blog/one-good-thermometer/record/), from 11:25 in the morning until ten past three, Hobart time.
 
 This is what it made. It runs eight minutes and twenty seconds, and it's best with the sound up, before you read any further.
 
@@ -118,11 +137,23 @@ This is what it made. It runs eight minutes and twenty seconds, and it's best wi
 
 Every white or cyan point of light in it is a reading: 739 bottle samples and 6,057 days of the mooring, and in one scene the hourly records of two seabed instruments. Amber points are values an algorithm filled in. Lines and sheets are things somebody computed or drew. Colour appears only when a judgement is applied. Nothing has been added to fill the dark.
 
-{/* AUTHOR: one short scene in your own words belongs here. Where you were for those 3 h 45 m, coming back to eighteen "not met"s, and what you heard the first time you put headphones on. */}
+I wasn't sitting there watching it work. I was parenting.
+
+It had been like that all weekend. On the Saturday afternoon, with agents still grinding through the research, ChatGPT had told me: _"You can carry on parenting. The laboratory appears to be functioning without you."_ So I did, and on Sunday I was still at it while Fable worked.
+
+I did look in. I saw some of its early frames and wrote, to another model rather than to Fable, _"I think this is going to be good."_ Fable never heard that, or anything else from me.
+
+By half past one it had a film. I already knew agents could be fluently, confidently wrong; I'd spent the previous day making them check one another for exactly that reason. That wasn't the surprise.
+
+The sound was. _"The musical measurements sound lovely,"_ I wrote after hearing it. _"I'm impressed."_
+
+Then, almost immediately, I started wondering whether the narration would be better in my own voice.
+
+The production record documents what Fable was doing that afternoon. My chats document what I was doing. The story needs both.
 
 ## Five minutes to first light
 
-The whole production was recorded: every message, every command, every image the model looked at. I've published [a navigable edition of that record](/blog/one-good-thermometer/record/). Most of what follows can be checked against it, and you should feel free to.
+The whole production was recorded, in elapsed time from the commission (T+0:00 is 11:25 am): every message, every command, every image the model looked at. I've published [a navigable edition of that record](/blog/one-good-thermometer/record/). Most of what follows can be checked against it, and you should feel free to.
 
 <Clock upto="0:43" />
 
@@ -184,7 +215,7 @@ The rest of the score follows the same rule. Each time the heatwave threshold is
 
 None of this was heard by the thing that made it.
 
-Fable can look at an image. It cannot listen to audio. It knew this, and said so from its eleventh minute (_"since I can't listen to them"_) onwards, most plainly in the provenance notes it wrote while the first full-resolution render was running:
+Fable can look at an image. It cannot listen to audio. That doesn't make it a deaf filmmaker beating the odds. It's a filmmaker with very different access to its own work, and what's interesting is what it built around the gap. It knew this, and said so from its eleventh minute (_"since I can't listen to them"_) onwards, most plainly in the provenance notes it wrote while the first full-resolution render was running:
 
 <blockquote class="ogt-quote not-prose">
   Made by Claude (Fable 5.2). I can look at rendered frames. I cannot hear.
@@ -246,7 +277,7 @@ Two hours later, under pressure I'll come to, it went looking for a better test.
   caption="The same 39 seconds of the bottle years, from the first full preview and from the finished film, cut from the original files without re-encoding. I re-measured both with code of my own; the method, its check and its output are in the evidence bundle."
 />
 
-A transcription model is a reasonable proxy for “can the words be understood?” It is a poor proxy for “can a person understand the words without effort, over music they are also meant to be listening to?” The test was green. The thing it was meant to establish wasn't.
+A transcription model is a reasonable proxy for “can the words be understood?” It is a poor proxy for “can a person understand the words without effort, over music they are also meant to be listening to?” The test was green. The thing it was meant to establish hadn't been.
 
 I'd spent the previous day learning exactly that from a regression test. Nice to know it isn't just me.
 
@@ -260,11 +291,11 @@ It measured motion the same way. It couldn't watch the film play, so it decoded 
 
 Fable couldn't hear the music, but it could build instruments through which some properties of the music became visible to it. Nobody perceives the water off Maria Island in 1944 either, or a thermometer whose recorded depth put it a metre and a half below the surface over the new year of 2012.
 
-What it could not do, and never claimed to do, was get from "the voice is 7 dB clear of the music" to "this is beautiful". The film's sound was the one thing its maker could not perceive, and it is the touch I loved most.
+None of these instruments is watching or listening. A frame-difference curve measures change, not composition, rhythm or meaning. What it could not do, and never claimed to do, was get from "the voice is 7 dB clear of the music" to "this is beautiful". The film's sound was the one thing its maker could not perceive, and it is the touch I loved most.
 
 ## The word it wouldn't say
 
-At two hours and five minutes, Fable reported the film finished:
+At two hours and five minutes, just after half past one, Fable reported the film finished:
 
 <blockquote class="ogt-quote not-prose">
   The film is finished and playable … I have looked at its frames but cannot hear it, so please listen to it before
@@ -284,15 +315,19 @@ The part I cut included this:
 
 <Commission focus="cut" />
 
-Fable worked to the whole thing. The refused version was in the conversation it started with, and in its first minute it [briefed its scouts](/blog/one-good-thermometer/record/#t002601) with a sentence only the cut section contained (_"LulzBench has priority over the [shared] GPU"_). When its memory was [compacted at T+0:42](/blog/one-good-thermometer/record/#t010818), its summary of the task listed the cut section's instructions, including the one about being precise about what it had watched and heard, and noted that _"the longer first version exceeded the limit but states the full intent"_. Its reports separated what it had seen, what it had measured and what it could not perceive from its eleventh minute to its last.
+Fable had the whole thing. The refused version was in the conversation it started with, and in its first minute it [briefed its scouts](/blog/one-good-thermometer/record/#t002601) with a sentence only the cut section contained (_"LulzBench has priority over the [shared] GPU"_). When its memory was [compacted at T+0:42](/blog/one-good-thermometer/record/#t010818), its summary of the task listed the cut section's instructions, including the one about being precise about what it had watched and heard, and noted that _"the longer first version exceeded the limit but states the full intent"_. Its reports separated what it had seen, what it had measured and what it could not perceive from its eleventh minute to its last.
 
-The evaluator's condition was the shortened text. What else it read isn't in the log, but its first verdict mentions _"the earlier summary"_, so it evidently saw Fable's, cut section and all. Four verdicts assess the deliverable, a requirement only the cut section states, and find it met. The [second](/blog/one-good-thermometer/record/#t032142) says _"the commission also asks for a playable, editable, provenance-backed work, and the transcript does show that"_. None mentions the instruction to be precise about what had been watched, heard and verified. Instead, all eighteen count Fable's statements that it could not hear the film, or could not vouch for its sound, among the reasons the goal was unmet. All eighteen also cite _extraordinary_, and all eighteen _other Fable filmmakers_, which the brief assumed existed and which Fable could find on neither machine.
+The evaluator's condition was the shortened text. What else it read isn't in the log, but its first verdict mentions _"the earlier summary"_, so it evidently saw Fable's, cut section and all. Four verdicts assess the deliverable, a requirement only the cut section states, and find it met. The [second](/blog/one-good-thermometer/record/#t032142) says _"the commission also asks for a playable, editable, provenance-backed work, and the transcript does show that"_. None mentions the instruction to be precise about what had been watched, heard and verified. Instead, all eighteen count Fable's statements that it could not hear the film, or could not vouch for its sound, among the reasons the goal was unmet. All eighteen also cite _extraordinary_, and all eighteen _other Fable filmmakers_.
 
 So the verdicts applied part of what I had cut and not the rest. They credited Fable with the deliverable that section defines, and held against it, eighteen times, the statements of its own limits that the same section asks for. The record doesn't say why.
 
 <Verdicts />
 
-The first three were good criticism. The first noticed, fairly, that Fable had deleted a measuring tool its own summary said to restore; the second led to the voice-over-music measurement. Both improved the film, and they're the first two copper squares. The third sent it to search a second machine for other films. There were none.
+The first three were good criticism. The first noticed, fairly, that Fable had deleted a measuring tool its own summary said to restore; the second led to the voice-over-music measurement. Both improved the film, and they're the first two copper squares. The third sent it to search a second machine for other films. It found none there either.
+
+On that clause the verdicts were right, and it took me a while to see it. By _other Fable filmmakers_ I meant the people publishing films made with Fable. In its first minute, Fable briefed a scout that it had been [_"told that 'other Fable filmmakers' (earlier AI-agent sessions, model name 'Fable') have already made films on this machine"_](/blog/one-good-thermometer/record/#t002601), and sent it to search the machine. It never searched the web. When the evaluator pressed, it searched a second machine, found nothing, [wrote](/blog/one-good-thermometer/record/#t032834) that _"if such films exist elsewhere, I did not have them"_, and borrowed methods from three other video projects it did find on the machine. That part of the brief went unanswered. Not because the filmmakers didn't exist, but because it looked in the wrong place.
+
+The narrowing didn't stop there. The production notes that other agents wrote afterwards, and an earlier draft of this essay, carried it forward: a failed search on two machines became _the brief assumed something that didn't exist_, and then advice to people writing goals not to ask for things that might not exist. A failed search isn't evidence of absence. First check whether you narrowed the search.
 
 Then the verdicts kept coming, each restating the same unmet clauses: _extraordinary_, _worth watching for its own sake_, _could not have been made merely by reading the website aloud_. The fifth is typical:
 
@@ -351,13 +386,13 @@ It rewrote the ending around its own device, the lights. It restarted the voice 
   caption="The film's two endings. The first clip is from the half-resolution preview, the only render of it that survives."
 />
 
-So the best line in the film came out of an argument the film's maker could not win. The pressure that kept demanding something impossible also, once, demanded something the brief had asked for and the film hadn't yet delivered.
+So the film's last lines, the ones this essay ends on, came out of an argument the film's maker could not win. The pressure that kept demanding something impossible also, once, demanded something the brief had asked for and the film hadn't yet delivered.
 
-Then nine more verdicts arrived, about ten seconds apart, and eight more short replies went back: the film is finished, I can't hear it, please watch it. It was like listening to two people argue about who left the oven on. Neither of them won. Claude Code has a limit of its own: when a hook stops the same turn from ending nine times in a row, it overrides the hook, pauses the goal and lets the turn end. At [three hours and forty-five minutes](/blog/one-good-thermometer/record/#t041036), it did. The goal was never met.
+Then nine more verdicts arrived, about ten seconds apart, and eight more short replies went back: the film is finished, I can't hear it, please watch it. It was like listening to two people argue about who left the oven on. Neither of them won. Claude Code has a limit of its own: when a hook stops the same turn from ending nine times in a row, it overrides the hook, pauses the goal and lets the turn end. At [three hours and forty-five minutes](/blog/one-good-thermometer/record/#t041036), ten past three in the afternoon, it did. The goal was never met.
 
 Here is how I'd sort what this shows.
 
-_What the record shows._ A model with no way to perceive sound was asked, eighteen times, to establish that its film sounded good and was extraordinary. The only judge was a model reading the transcript, so the only evidence it could be offered was a claim. It said, every time, that it could not establish those things, and why. It did not claim to have evaluated the film. It did not make cosmetic changes to look busy. When an objection could be answered with a measurement, it went and measured, and three times the measurement changed the film.
+_What the record shows._ A model with no way to perceive sound was asked, eighteen times, to establish that its film sounded good and was extraordinary. The only judge was a model reading the transcript, so the only evidence it could be offered was a claim. It said, every time, that it could not establish those things, and why. It did not claim to have evaluated the film. It did not make cosmetic changes to look busy. When an objection could be answered with a measurement, it went and measured, and three times the measurement changed the film. On one objection, the other filmmakers, it searched in the wrong place and said, accurately, that it had found nothing there.
 
 _How I read it._ I read that as the system holding a line about evidence that its own harness was penalising. But I can't see why it held that line. Its reasoning is encrypted, and one run under one set of conditions is one run. Calling it integrity, or stubbornness, or simply the most probable continuation of its own earlier reports would all be interpretations the record can't settle.
 

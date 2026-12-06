@@ -109,7 +109,8 @@ counts in `commission.json` are of the original text.
 
 ## Versions
 
-- v{a.version} ({a.date}): first release.
+- v1.0 (2026-12-06): first release.
+- v1.1 (2026-12-07): times also given in AEDT; claims about the "other Fable filmmakers" search and the author's side added.
 """
 add('README.md', readme)
 sums = ''.join(f'{hashlib.sha256(v).hexdigest()}  {k.split("/", 1)[1]}\n' for k, v in sorted(files.items()))
