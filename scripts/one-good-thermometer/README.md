@@ -16,7 +16,7 @@ Both scripts need the film's source repository (private), which holds the sessio
 ```sh
 python3 -I scripts/one-good-thermometer/prepare.py --src <film repo>               # data, media, frames
 python3 -I scripts/one-good-thermometer/prepare.py --src <film repo> --skip-media  # data only
-python3 -I scripts/one-good-thermometer/bundle.py  --src <film repo> --version 1.4 --date 2026-12-07
+python3 -I scripts/one-good-thermometer/bundle.py  --src <film repo> --version 1.5 --date 2026-12-07
 ```
 
 `prepare.py` asserts the reading counts (739 bottles, 6,057 mooring days) and that no redacted term survives in the
