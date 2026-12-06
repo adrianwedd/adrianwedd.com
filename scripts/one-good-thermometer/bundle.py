@@ -46,6 +46,8 @@ add('acoustics/verify_masking.py', red.redact(open(f'{MO}/tools/verify_masking.p
 add('acoustics/verify_masking.out.txt', red.redact(open(f'{MO}/verify_masking.out.txt').read()))
 add('acoustics/masking_report.py', red.redact(open(f'{SRC}/film/tools/masking_report.py').read()))
 add('CLAIMS.md', open(f'{HERE}/bundle/CLAIMS.md', 'rb').read())
+for f in sorted(os.listdir(f'{HERE}/listening')):
+    add(f'listening/{f}', open(f'{HERE}/listening/{f}', 'rb').read())
 
 rec = json.load(open(f'{D}/record.json'))
 readme = f"""# One Good Thermometer: production evidence, v{a.version} ({a.date})
@@ -86,6 +88,7 @@ This is a selection from the production record, sanitised for publication. It is
 - `captions/`: the film's captions (made afterwards by a separate Claude session, then positioned clear of the
   film's on-screen text) and chapters.
 - `acoustics/`: Fable's voice-over-music measurement, and an independent re-measurement with its output.
+- `listening/`: three post-publication blind Agy/Gemini listening reports, their exact prompts, input hashes and adjudication limits.
 - `SHA256SUMS`: a hash of every file above.
 
 ## Omitted
@@ -112,6 +115,10 @@ counts in `commission.json` are of the original text.
 - v1.0 (2026-12-06): first release.
 - v1.1 (2026-12-07): times also given in AEDT; claims about the "other Fable filmmakers" search and the author's side added.
 - v1.2 (2026-12-07): corrected the review-status claim to distinguish the author's review from independent external review.
+- v1.3 (2026-12-07): added the pre-existing Agy/Gemini native-audio listening capability and corrected the stopping claim.
+- v1.4 (2026-12-07): same capability correction, with the claims table normalised after pre-publication QA.
+- v1.5 (2026-12-07): added three blind Agy listening tests and their disagreement with the mix-clearance metric.
+- v1.6 (2026-12-07): same listening evidence, with raw report Markdown normalised after pre-publication QA.
 """
 add('README.md', readme)
 sums = ''.join(f'{hashlib.sha256(v).hexdigest()}  {k.split("/", 1)[1]}\n' for k, v in sorted(files.items()))

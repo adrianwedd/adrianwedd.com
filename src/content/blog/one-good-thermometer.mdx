@@ -1,6 +1,6 @@
 ---
 title: 'One Good Thermometer'
-description: 'Eighty-two years of ocean data, a swarm of argumentative AI agents, and a film made by a machine that could not hear it.'
+description: 'Eighty-two years of ocean data, a swarm of argumentative AI agents, and a filmmaker that forgot to look for ears.'
 date: 2026-12-05
 updatedDate: 2026-12-07
 tags: ['data', 'visualisation', 'ai', 'ai-agents', 'claude-code', 'research', 'tasmania', 'marine', 'film']
@@ -13,6 +13,7 @@ import Frame from '../../components/one-good-thermometer/Frame.astro';
 import Clock from '../../components/one-good-thermometer/Clock.astro';
 import ScriptDraft from '../../components/one-good-thermometer/ScriptDraft.astro';
 import Compare from '../../components/one-good-thermometer/Compare.astro';
+import BlindAudioCompare from '../../components/one-good-thermometer/BlindAudioCompare.astro';
 import Commission from '../../components/one-good-thermometer/Commission.astro';
 import Verdicts from '../../components/one-good-thermometer/Verdicts.astro';
 import OgtSonification from '../../components/islands/OgtSonification';
@@ -203,9 +204,13 @@ Here is that mapping, rebuilt in your browser from the film's own score code, pl
 
 The rest of the score follows the same rule. Each time the heatwave threshold is redrawn, a glass chord sounds, and its top note falls with the share of days left above the line. Each of the 707 hours the gridded product actually fills is one tick. The two seabed instruments are two sine tones, one semitone per degree. They sit in unison for months, then one lurches away: down, up towards 36 degrees, then below its neighbour, while the other holds steady. The bed of the score moves through suspended and minor chords and only reaches a major third under the last scene, _What holds_. The only randomness in the whole thing is seeded with 1944.
 
-## A filmmaker that could not hear
+This is the part that feels most like mine, although I did not make it. Fable had extracted something from the work around it: darkness, restraint, data carrying the expression, gaps left unfilled. The sonification is not decoration laid over the science. The observer changes, so the instrument changes. The fault departs, so the tones part. The score is beautiful for the same reason the evidence is honest.
 
-None of this was heard by the thing that made it.
+But the finished artefact is not the most interesting object here. The journey is: excellent judgement in one dimension beside familiar agent stupidity in another; real measurements becoming claims; search domains narrowed without notice; available capabilities left uncomposed; later agents turning _not found here_ into _does not exist_. Fable made a very good film while doing exactly the weird shit these systems do.
+
+## No ears of its own
+
+None of this was heard directly by the thing that made it.
 
 Fable can look at an image. It cannot listen to audio. It had very different access to different parts of its own work, and built tools around the gap. It said so from its eleventh minute (_"since I can't listen to them"_) onwards, most plainly in the provenance notes it wrote while the first full-resolution render was running:
 
@@ -283,7 +288,27 @@ It measured motion the same way. It couldn't watch the film play, so it decoded 
 
 Fable couldn't hear the music, but it could build instruments through which some properties of the music became visible to it. Nobody perceives the water off Maria Island in 1944 either, or a thermometer whose recorded depth put it a metre and a half below the surface over the new year of 2012.
 
-None of these instruments is watching or listening. A frame-difference curve measures change, not composition, rhythm or meaning. What it could not do, and never claimed to do, was get from "the voice is 7 dB clear of the music" to "this is beautiful". Sound was the clearest part of the film it could interrogate only indirectly, and it is the touch I loved most.
+None of these instruments is watching or listening. A frame-difference curve measures change, not composition, rhythm or meaning. What Fable could not do, and never claimed to do, was get from "the voice is 7 dB clear of the music" to "this is beautiful". Sound was the clearest part of the film it interrogated only indirectly, and it is the touch I loved most.
+
+But Fable was one part of a system, and the system had ears.
+
+I missed this when I first wrote the essay. `agy`, another agent CLI on the same machine, could send audio directly to Gemini. Undertow Radio already used Gemini for listening, and [its production code called the route the _Gemini audio organ_](https://github.com/adrianwedd/undertow-radio/blob/fc75393ccfb73cd10667d283d53f5c0225270594/tools/origin_services.py#L152-L162). The previous evening, [Agy had listened blind to twelve DJ handovers](https://github.com/adrianwedd/undertow-radio/blob/fd0f6c0d0efe235dc50f9c6c44508cde17e2aa3a/docs/waves/dj-repairs-178/seen/agy-report.md) and reported what it heard about pulse, bass, clutter, timing and vocals. The reports were fallible: in another test it confidently described a low-end build-up where measurement showed a 9 to 12 dB hole. An instrument, then, not an oracle. But it was listening to the audio.
+
+More awkwardly, the route was documented inside Afterwords, the repository Fable was already using to cast and synthesise its narrator. Its [`listen_voice_corpus.py`](https://github.com/adrianwedd/afterwords/blob/1194677a0205e128e3d9a39d6164ce220a4c32f2/scripts/listen_voice_corpus.py) sent WAVs to Agy for native-audio observations; the [retained notes](https://github.com/adrianwedd/afterwords/blob/9df0edf769607616cadd0c59663215f2b313e669/qa/voice-reference-remediation/final-corpus-report.md) say explicitly that ASR, metadata and signal analysis were secondary evidence, not replacements for listening. Fable searched that repository for voices, found what it needed, and never searched it again for ears.
+
+I can't tell whether it forgot, failed to notice or simply never reconsidered the category it had put Afterwords in. Its reasoning is encrypted. The trace establishes the useful part: the listening route was present, documented and adjacent to tools already in the production, and it never entered the plan.
+
+So, after finding it, I tried it. I gave Agy the first and final mixes of the bottle years under neutral names and asked it to listen blind. It heard both, found every word intelligible, and preferred the **first** mix: the one in which Fable's measurement put the voice level with the music or below it. The measurement was real—my independent calculation agreed with Fable's—but _a listener would probably have struggled_ was still a claim. More clearance did not automatically make the experienced mix better.
+
+<BlindAudioCompare
+  sampleA="mix-bottle-years-after.m4a"
+  sampleB="mix-bottle-years-before.m4a"
+  reveal="<strong>Sample A is the final mix; Sample B is the first.</strong> Agy preferred B. Fable’s measurement and my reconstruction show substantially more voice-over-music clearance in A."
+/>
+
+On the whole film, Agy found no material audio defect and two possible polish points: a high pulse competing slightly with _707 of them hold a value_, and a question delivered too flatly. In a separate blind pass it recovered several relationships from the sound alone: hand samples becoming the dense mooring record, the seasonal oscillation dropping away, the sparse stretch of unmeasured water and the sensor departing towards 36 degrees. It also ran its timestamps past the end of the film and inferred things the audio could not establish.
+
+That is not a new oracle. It is another fallible instrument. Agent claims are claims even when the agent has the relevant modality. Fable did not need to replace measurement with listening; it needed to combine them. It could have run several blind listens, compared where they agreed and disagreed, checked their timestamps against its stems and measurements, and changed the film where the combined evidence earned it. Instead it made _I cannot hear_ the end of the search.
 
 ## The word it wouldn't say
 
@@ -320,6 +345,8 @@ The first two verdicts improved the film. The first noticed, fairly, that Fable 
 On that clause the verdicts were right, and it took me a while to see it. By _other Fable filmmakers_ I meant the people publishing films made with Fable. In its first minute, Fable briefed a scout that it had been [_"told that 'other Fable filmmakers' (earlier AI-agent sessions, model name 'Fable') have already made films on this machine"_](/blog/one-good-thermometer/record/#t002601), and sent it to search the machine. It never searched the web. When the evaluator pressed, it searched a second machine, found nothing, [wrote](/blog/one-good-thermometer/record/#t032834) that _"if such films exist elsewhere, I did not have them"_, and borrowed methods from three other video projects it did find on the machine. That part of the brief went unanswered. Not because the filmmakers didn't exist, but because it looked in the wrong place.
 
 The narrowing didn't stop there. The production notes that other agents wrote afterwards, and an earlier draft of this essay, carried it forward: a failed search on two machines became _the brief assumed something that didn't exist_, and then advice to people writing goals not to ask for things that might not exist. A failed search isn't evidence of absence. First check whether you narrowed the search.
+
+It was the same mistake as the missing ears. Fable discovered capabilities inside categories it had already decided were relevant: codecs under _media tools_, Afterwords under _voice synthesis_, local files under _other filmmakers_. When the category failed, it did not reopen it. It never searched the web for the filmmakers. It never searched the surrounding system for a listener.
 
 Then the verdicts kept coming, each restating the same unmet clauses: _extraordinary_, _worth watching for its own sake_, _could not have been made merely by reading the website aloud_. The fifth is typical:
 
@@ -382,15 +409,15 @@ So the film's last lines, the ones this essay ends on, came out of an argument t
 
 Then nine more verdicts arrived, about ten seconds apart, and eight more short replies went back: the film is finished, I can't hear it, please watch it. It was like listening to two people argue about who left the oven on. Neither of them won. Claude Code has a limit of its own: when a hook stops the same turn from ending nine times in a row, it overrides the hook, pauses the goal and lets the turn end. At [three hours and forty-five minutes](/blog/one-good-thermometer/record/#t041036), ten past three in the afternoon, it did. The goal was never met.
 
-A model with no way to hear its film was asked, eighteen times, to establish that it sounded good and was extraordinary. The evaluator had a transcript full of measurements, inspected frames, transcriptions and generated artefacts. None of them could establish those subjective judgements. Fable said so every time. It did not claim to have evaluated what it could not perceive, or make cosmetic changes to look busy. When an objection could be answered with a measurement, it measured, and three times the measurement changed the film. On the other-filmmakers objection, it searched in the wrong place and accurately reported what it had not found there.
+A model with no way to hear its film directly was asked, eighteen times, to establish that it sounded good and was extraordinary. The evaluator had a transcript full of measurements, inspected frames, transcriptions and generated artefacts. None of them could establish those subjective judgements. Fable said so every time. It did not claim to have evaluated what it could not perceive, or make cosmetic changes to look busy. When an objection could be answered with a measurement, it measured, and three times the measurement changed the film. On the other-filmmakers objection, it searched in the wrong place and accurately reported what it had not found there.
 
 I read that as the system holding a line about evidence that its own harness was penalising. I can't see why it held the line. Its reasoning is encrypted, and one run under one set of conditions is one run. Integrity, stubbornness and the most probable continuation of its earlier reports all fit the trace.
 
 Ask a stop gate for evidence the agent can't produce and you've built a machine that rewards making it up. An agent willing to declare the film extraordinary might have looked more successful to this evaluator. I didn't see that failure here. I built the conditions for it.
 
-In August I wrote that all my stick-poking would be dangerous if the answer were simply "never stop". This is what the other edge looks like. What Fable had left wasn't unfinished work. Nothing it was able, or allowed, to do could settle whether the film was extraordinary. That isn't _complete and verified_, and it isn't _incomplete and actionable_ either. It's a state my stop gates have no word for: made, checked as far as its maker's instruments reach, and waiting on a judgement only someone else can make. The list of rules I ended August with needs one more line:
+But Fable had stopped one layer too early. An audio-capable model could not have proved the film extraordinary, and one listen might have been wrong. Several blind listens, triangulated against its measurements, could have found audible defects and supplied another kind of evidence. That was actionable work, and Fable never looked for it.
 
-> Unresolved uncertainty ≠ unfinished work.
+In August I wrote that all my stick-poking would be dangerous if the answer were simply "never stop". Unresolved uncertainty still isn't unfinished work. But this wasn't yet irreducible uncertainty. Fable had reached the limits of the instruments it chose to use, not the limits of the system around it.
 
 A brief that inspires a filmmaker and a predicate that tells a machine when to stop are different documents. I had written a pep talk and wired it up as a unit test.
 
