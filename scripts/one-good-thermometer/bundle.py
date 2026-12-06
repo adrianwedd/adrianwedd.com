@@ -54,7 +54,7 @@ The evidence behind the essay at https://adrianwedd.com/blog/one-good-thermomete
 https://adrianwedd.com/blog/one-good-thermometer/record/. The film was made on 6 December 2026 by Claude (Fable 5.2)
 in one Claude Code session, from 00:25 to 04:14 UTC.
 
-## What this is, and what it is not
+## About this bundle
 
 This is a selection from the production record, sanitised for publication. It is not the raw session log.
 
@@ -111,6 +111,7 @@ counts in `commission.json` are of the original text.
 
 - v1.0 (2026-12-06): first release.
 - v1.1 (2026-12-07): times also given in AEDT; claims about the "other Fable filmmakers" search and the author's side added.
+- v1.2 (2026-12-07): corrected the review-status claim to distinguish the author's review from independent external review.
 """
 add('README.md', readme)
 sums = ''.join(f'{hashlib.sha256(v).hexdigest()}  {k.split("/", 1)[1]}\n' for k, v in sorted(files.items()))

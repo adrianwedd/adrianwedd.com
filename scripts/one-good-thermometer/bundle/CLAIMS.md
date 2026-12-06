@@ -90,7 +90,7 @@ level (r = s/√(s²+1), with s the voice/music amplitude ratio). The measured c
 
 ## Not established
 
-- Whether the film is good. Nobody outside the session has reviewed it.
+- Whether the film is good beyond the author's judgement. The author watched and listened to it; nobody from IMOS or any independent external reviewer has reviewed it.
 - Why the verdicts applied part of the cut section and not the rest. The evaluator's input and reasoning are not in the log.
 - Why Fable held its position. Its reasoning was stored encrypted and is not available.
 - Whether this behaviour is typical. This is one run.
