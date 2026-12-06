@@ -1,0 +1,148 @@
+# Film provenance
+
+The research provenance is in the repository's top-level `PROVENANCE.md`, `research/marine/frontier/REVIEW.md`
+and `POST_REVIEW.md`. This file covers only what the film adds, and what it does not.
+
+## Scientific content
+
+**The film does no analysis.** Every quantity it shows or speaks is read from `site/data/story.json`,
+the export the website itself draws from, which was produced and reviewed by the research pipeline.
+
+| In the film | Source | Kind |
+|---|---|---|
+| Bottle readings 1944–2008 (739 lights), mooring daily means (6,057 lights) | `story.json` `record.bottle`, `series.t20` | observation |
+| Seasonal position and height of each light | date and temperature of that reading | observation |
+| Trend +0.21 °C/decade, interval 0.16–0.26; "2020s about 1.4 °C warmer than 1950s" | `story.json` `record.trend`, `record.change_1950s_to_2020s_c` | fitted model |
+| Threshold sheets; 44 / 30 / 25 / 17 % and their day counts and intervals | `story.json` `matrix` (pub, f9120, mov20, detr) | classification |
+| 222 → 225 days against the mooring's own years | `story.json` `matrix.s0923`, `post.upper_sensor_near_surface` | classification, corrected |
+| Eleven near-surface days, their dates, 1.5 m, 17.6 vs 15.6 °C | `story.json` `post.upper_sensor_near_surface` | observation, reclassified |
+| Sensor depths through time | `story.json` `series.depth20`, `depth85` | observation |
+| Gridded product: 707 of 154,994 hours filled; the 50 m rule; 1,394,946 cells replayed | `story.json` `post.gridding_replay`, `depth.gridded` | published product, audited |
+| Which cells are filled (amber) | `src/data/gridded_filled.json`, see below | published product |
+| Instrument pair, 35.9 °C, flags, range test −2.5 to 40 °C, 115,264 shared hours | `story.json` `qc.pair`, `qc.file_audit` | observation, flagged good in public files |
+| Reef correlations 0.66–0.90, estuary mooring start dates | `story.json` `inshore` | observation / statistic |
+| The three-column ledger and the withdrawn claim | wording follows the site's findings ledger and `POST_REVIEW.md` | interpretation |
+
+Safeguards in the code:
+
+- `src/timeline.js` counts, from its own geometry, the days above each threshold and **refuses to render** if any
+  count differs from the reviewed matrix (386, 268, 218, 151, 222).
+- `src/layers.js` refuses to render if the near-surface days found in the series differ from the post-review export.
+- `tools/export_film_data.py` reads the pinned gridded netCDF (sha256 in the output file) and asserts 3,731 filled
+  cells in 707 hours, matching the reviewed replay, before writing anything.
+- The percentage readout never shows an interpolated value; it switches between reviewed numbers.
+
+### Known simplifications — please read
+
+1. **Bottle heights in the "lean" scene.** Each light is drawn at (reading − published climatological mean for its
+   date). The trend line was fitted by the research to monthly anomalies, a slightly different baseline (mean offset
+   about −0.12 °C for the bottle readings). The line is the reviewed one; the lights are an honest but not identical
+   view of the same data. The caption says "each reading minus the published long-term mean for its date".
+2. **The refitted threshold is not drawn.** The 225-day figure uses thresholds refitted without the eleven days;
+   those threshold values are not in the reviewed export, so the film shows the original sheet and says so on screen.
+   The three added days are therefore stated, not shown.
+3. **Vertical exaggeration** changes between shots (stated here, not on screen). No axis is used to compare
+   magnitudes across scenes.
+4. **"Someone lowers a sampling bottle"** — the record identifies the 1944 reading as a bottle sample near 20 m.
+   The film shows no boat, person or instrument, and invents no detail of how it was done.
+5. The narration rounds: "about a fifth of a degree", "a hundred and fifteen thousand", "a tenth of a degree",
+   "thirty-six degrees" (35.9), "ten point nine" (10.88), "730 readings in 64 years" is `record.threshold_audit.observed_days_before_2008`
+   (days with a reading, 1944–2007); 739 bottle lights are drawn because bottle sampling ran on into early 2008,
+   until the mooring series begins. "About once every three weeks" is the median gap of 22 days from the same audit.
+6. The credit line "every number on screen is read from [the export] at render time" is true of data values.
+   Fixed descriptive text (names of baselines, dates in captions) is typed in `src/timeline.js`.
+
+## Words taken from the website
+
+`tools/site_overlap.py` lists every run of five or more narration words that also appears on the site.
+About 14% of the narration (138 of 990 words) is the site's own wording. It is kept where rewording would risk
+changing a reviewed claim: the definition of a heatwave threshold, "a record of temperature, not of harm",
+"why the mooring rode so high is not known", "the test did what it was built to do", and a few descriptive phrases.
+The site's author is credited for analysis and website in the film's credits.
+
+An earlier cut also closed on the site's own last lines ("For eighty-two years, people have asked one small patch
+of ocean the same question… The closer you look, the less the ocean resembles a single number."). Those were
+replaced with an ending that belongs to the film's own device: "Nearly seven thousand lights. Not one of them
+explains itself." (6,796 lights are drawn in the main record: 739 bottle readings and 6,057 mooring days.)
+
+## Assets
+
+| Asset | Origin | Licence / note |
+|---|---|---|
+| Station and mooring data | IMOS ANMN NRS Maria Island via AODN | CC BY 4.0; acknowledgement wording as IMOS requires, in the credits |
+| Long record, thresholds | Hemming et al. (2024) AMDOT-EXT | as cited on the site |
+| Reef loggers | IMAS inshore temperature loggers | as cited on the site |
+| Coastline | `site/data/coast.json`, from the LIST | © State of Tasmania, CC BY 3.0 AU |
+| Typefaces | `site/fonts`: Archivo, Newsreader, IBM Plex Mono | SIL Open Font Licence |
+| three.js | `site/vendor` | MIT |
+| Narration voice | `cast-elspeth`, an Afterwords gallery voice whose reference clip is itself synthetic ("original-synthetic", unconditioned generation, seed 105). Synthesised locally with Qwen3-TTS 0.6B (MLX). | No human speaker was recorded or imitated. Reference and profile copied to `audio/voices`, `audio/gallery`. |
+| Music and sound | `tools/score.py`, numpy synthesis | no samples, no third-party audio |
+| Picture | `src/`, rendered in headless Chromium | no stock footage, no generated imagery |
+
+No paid services were used. Speech synthesis ran on this machine through a separate, temporary Afterwords
+server process using an isolated copy of the voice gallery; the [shared] GPU and the long-running Afterwords
+service were not used.
+
+## What was learned from earlier productions on this machine
+
+Before building anything, the existing film and video work here was surveyed (read-only). No earlier
+narrated science film was found; three bodies of work were, and their written-down methods were adopted
+rather than reinvented:
+
+| Earlier work | What this film took from it |
+|---|---|
+| Undertow "listener" films ([private repository]) | A frame is a pure function of time, so runs are repeatable and segments render in parallel; frames are piped straight to ffmpeg rather than dumped to disk; the maker reviews its own work with contact sheets, stills at chosen times, and a measurement of picture change against sound. Those films drive picture from audio analysis; this one instead drives both picture and sound from the same data and the same reveal curves. |
+| NotebookLM videos on adrianwedd.com | The finishing checks: `freezedetect`, a full decode, Whisper on the finished audio, tiled frame sheets. |
+| Undertow product walkthrough | Headless Chromium via Playwright as the camera; keeping an evidence trail of what was verified. |
+| SimViz (three.js) | Camera and scene state computed from playback time only; deep-linking an exact frame (`?t=`). |
+| Afterwords | Used as the voice system as it stands: its server, its gallery format, its rights-clean synthetic cast. Ten cast voices were auditioned on the same paragraph, measured and transcribed before `cast-elspeth` was chosen. |
+
+The [second machine] was also searched (read-only listing of its repositories and film-named files): it holds the same
+Undertow and Afterwords work and no other film. So "other Fable filmmakers' techniques" could only be answered from
+the projects in the table; if such films exist elsewhere, they were not available to this production.
+
+Departures: the renderer is the website's own three.js and typefaces rather than a canvas library, because the
+site's visual language was the starting material; and there is no pre-existing music, because the score is the data.
+
+## What was checked, and how
+
+Made by Claude (Fable 5.2). I can look at rendered frames. **I cannot hear.** So:
+
+- **Picture — looked at:** contact sheets of the whole film at one frame every 3–5 seconds, plus the frame under
+  the end of every one of the 57 narration lines, plus single stills of each scene during composition.
+  I cannot watch playback; camera moves and fades were judged from frame sequences and the motion measurement below.
+- **Narration — measured, not heard:** every take was transcribed with Whisper (large-v3-turbo). All 57 chosen takes
+  match the script word for word apart from number formatting and one homophone ("rode/road"). The finished mix
+  was transcribed again, with music, and still matches. That establishes the words are intelligible to a machine.
+  It says nothing about tone, pacing, mispronunciation that happens to transcribe correctly, or whether the voice
+  is pleasant. **A person should listen before this is shown to anyone.**
+- **Music — measured, not heard:** level, peak, and band balance in 15–30 s windows (`tools/audio_report.py`);
+  integrated loudness normalised to −16 LUFS, true peak −1.5 dB. Whether it is musical is unverified.
+- **Motion — measured across every frame:** `tools/motion_report.py` decodes every frame (14,982 in the final cut) and measures
+  frame-to-frame change. It found no unintended jumps. It did find the picture nearly still for 3–7 seconds at
+  a time in the two mooring scenes; slow camera pushes were added and that half of the film re-rendered. Re-measured on the final cut: no frame-identical stretch longer than 2 s, no jumps at the splice points, and two remaining near-still holds of about 3 s (around 4:26 and 5:14).
+  This is the nearest I can get to watching it play; it is not the same thing.
+- **Voice consistency — measured:** pitch and level of all 57 chosen takes (`tools/voice_stats.py`). Median pitch
+  166–195 Hz for every line except "How warm are you?" (247 Hz), which is high in all three takes of that line,
+  consistent with a question; it was left as is.
+- **Score structure — looked at:** a spectrogram of the score shows what was written: discrete pitched notes for
+  the bottle years, four descending chords for the four baselines, two tones parting for the instrument pair,
+  a burst of ticks for the 707 filled hours, the reprise before the end. That confirms the score does what the
+  code says. It does not tell anyone whether it sounds good.
+- **Voice against music — measured, and it mattered:** `tools/masking_report.py` compares the voice and music stems
+  in the speech band (300–3400 Hz) for every line. The first mix passed the transcription test but had the voice
+  at or below the music throughout the bottle-years scene (−1.7 to +1.4 dB; elsewhere about +17 dB). The bottle
+  notes were lowered and the ducking made to deepen where the music is loud. Final: median +18 dB, lowest
+  whole line +6.3 dB ("What you are hearing is the record itself…", where the notes are meant to be heard).
+  Machine transcription alone would not have caught this.
+- **Captions:** `script/captions.json` gives each line as it should be read (figures as numerals, matching
+  narration.json), plus five sound descriptions placed only where nothing is spoken (the bell, the bottle
+  notes, the mooring's patter, the two instrument tones, the closing bell). `tools/captions.py` times them from
+  `src/timing.json` and splits long lines between words timed by whisper on the selected take. Checked: the
+  caption words against the recognised speech (differences are only number formatting and "rode/road"); a fresh
+  transcription of the finished web file, in which every caption starts within 0.55 s of its first heard word
+  (median 0.25 s; the largest are whisper placing a word early after silence) and no heard word falls outside a
+  caption; at most 2 rows of 42 characters. Some captions run at up to 25 characters a second, because the
+  narration does; nobody has yet watched the film with them on.
+- **Not done:** no review by the mooring's operators or by anyone outside this session;
+  no colour check on a calibrated display.

@@ -1,0 +1,17 @@
+---
+/** The versioned evidence bundle (scripts/one-good-thermometer/bundle.py), served from the media CDN. */
+import bundle from '../../data/one-good-thermometer/bundle.json';
+import { ogtMedia } from '../../lib/ogt-media';
+const mb = (bundle.bytes / 1e6).toFixed(1);
+---
+
+<p class="ogt-card text-sm leading-relaxed">
+  <a href={ogtMedia(bundle.file)} class="text-accent font-semibold" download>
+    Download the evidence bundle, v{bundle.version}
+  </a>
+  <span class="text-text-muted">
+    (ZIP, {mb} MB, {bundle.date}). The record's data and files, the frames, the captions, the acoustic checks, and
+    <code>CLAIMS.md</code>, which maps each claim in the essay to its evidence. SHA-256
+    <code class="break-all">{bundle.sha256}</code>.
+  </span>
+</p>

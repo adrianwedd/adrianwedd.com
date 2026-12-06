@@ -1,0 +1,41 @@
+/* Film stage. Typefaces and palette are the website's own (site/css/site.css), used on its dark "deep water" ground. */
+@font-face { font-family: "Archivo"; src: url("/site/fonts/archivo-latin-standard-normal.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "Newsreader"; src: url("/site/fonts/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: "Newsreader"; src: url("/site/fonts/newsreader-latin-opsz-italic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: "Plex Mono"; src: url("/site/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex Mono"; src: url("/site/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+
+:root {
+  --hot: #ff4d7c; --cool: #58b9cc; --ink: #dfe7e4; --ink-2: #8fa3a7; --ink-3: #4f6469; --flag: #e0a440;
+  --deep: #050b0e;
+  --display: "Archivo", sans-serif; --body: "Newsreader", serif; --mono: "Plex Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+#stage { position: relative; width: 1920px; height: 1080px; background: var(--deep); overflow: hidden; transform-origin: 0 0; color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+#stage > * { position: absolute; inset: 0; }
+#gl, #flat { width: 1920px; height: 1080px; display: block; }
+#vignette { background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.5) 100%); pointer-events: none; }
+
+/* labels projected from the 3D scene */
+.axl { position: absolute; transform: translate(-50%, -50%); font-family: var(--mono); font-size: 17px; letter-spacing: 0.06em; color: var(--ink-2); white-space: nowrap; }
+.axl.yr { font-size: 19px; color: var(--ink-2); }
+.axl.big { font-family: var(--display); font-stretch: 84%; font-weight: 640; font-size: 30px; color: var(--ink); letter-spacing: 0; }
+
+/* titles and captions */
+.cue { position: absolute; opacity: 0; will-change: opacity; }
+.eyebrow { font-family: var(--mono); font-size: 21px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.display { font-family: var(--display); font-weight: 700; font-stretch: 84%; line-height: 1.0; letter-spacing: -0.012em; color: var(--ink); }
+.serif { font-family: var(--body); font-size: 40px; line-height: 1.28; color: var(--ink); font-optical-sizing: auto; }
+.serif em { font-style: italic; }
+.mono { font-family: var(--mono); font-size: 22px; letter-spacing: 0.05em; color: var(--ink-2); }
+.mono b { color: var(--ink); font-weight: 500; }
+.num { font-family: var(--display); font-weight: 640; font-stretch: 88%; font-variant-numeric: tabular-nums; }
+.hot { color: var(--hot); } .cool { color: var(--cool); } .dim { color: var(--ink-2); } .dimmer { color: var(--ink-3); } .flag { color: var(--flag); }
+.lower { left: 120px; bottom: 96px; }
+.upper { left: 120px; top: 92px; }
+.centre { left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; }
+.right { right: 120px; text-align: right; }
+.legend { font-family: var(--mono); font-size: 19px; letter-spacing: 0.05em; color: var(--ink-2); line-height: 1.7; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 12px; vertical-align: 1px; }
+.kind { font-family: var(--mono); font-size: 17px; letter-spacing: 0.14em; text-transform: uppercase; padding: 5px 12px 4px; border: 1px solid currentColor; border-radius: 3px; display: inline-block; }

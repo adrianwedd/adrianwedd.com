@@ -1,0 +1,204 @@
+"""The soundtrack, synthesised from the record. Nothing here is recorded sound and nothing is random without a seed.
+
+  ../.venv/bin/python tools/score.py            # writes build/score.wav (music + effects) and build/mix.wav (with narration)
+
+Mappings (all read from site/data/story.json and the picture's own time curves, build/curves.json):
+  - one note per reading; pitch rises with temperature (quantised to a scale); pan follows the calendar
+  - bottle readings ring; the mooring's daily means are short grains, so 2008 is heard as a change of texture
+  - the instrument pair are two sine tones tuned by temperature, one semitone per degree: unison while they agree
+  - each cell the gridded product fills is one tick
+"""
+import json, os, sys, wave, datetime as dt
+import numpy as np
+from scipy import signal
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SR = 48000
+story = json.load(open(os.path.join(ROOT, "../site/data/story.json")))
+timing = json.load(open(os.path.join(ROOT, "src/timing.json")))
+curves = json.load(open(os.path.join(ROOT, "build/curves.json")))
+grid = json.load(open(os.path.join(ROOT, "src/data/gridded_filled.json")))
+M = curves["marks"]; S = timing["scenes"]; LN = timing["lines"]
+L = lambda i: LN[i]["start"]; E = lambda i: LN[i]["end"]
+DUR = timing["duration"]; N = int(DUR * SR) + SR
+rng = np.random.default_rng(1944)
+t_axis = np.arange(N) / SR
+
+def year_frac(d):
+    a = dt.datetime(d.year, 1, 1); b = dt.datetime(d.year + 1, 1, 1)
+    return d.year + (d - a) / (b - a)
+
+def env_points(pts):
+    """Piecewise-linear automation [(t, value), ...] sampled at audio rate."""
+    tt, vv = zip(*pts); return np.interp(t_axis, tt, vv)
+
+def add(buf, start, sig, pan=0.0):
+    i = int(start * SR)
+    if i >= N or i + len(sig) <= 0: return
+    sig = sig[: max(0, N - i)]
+    l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
+    buf[0, i:i + len(sig)] += sig * l; buf[1, i:i + len(sig)] += sig * r
+
+# ---- scale: D dorian without the sixth, three and a half octaves. Warmer is never lower.
+DEG = [0, 2, 3, 5, 7, 10]
+SCALE = np.array([38 + 12 * o + d for o in range(4) for d in DEG][:22])     # MIDI, from D2
+midi_hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+def temp_to_hz(T, lo=9.5, hi=20.5):
+    k = np.clip((T - lo) / (hi - lo), 0, 1)
+    return midi_hz(SCALE[int(round(k * (len(SCALE) - 1)))] + 12)
+
+def bell(f, dur=4.0, tau=1.1, amp=1.0):
+    t = np.arange(int(dur * SR)) / SR
+    x = np.sin(2 * np.pi * f * t) + 0.32 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t / (tau * 0.5)) + 0.12 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t / (tau * 0.22))
+    return amp * x * np.exp(-t / tau) * np.minimum(1, t / 0.004)
+
+def grain(f, tau=0.11, amp=1.0):
+    t = np.arange(int(tau * 6 * SR)) / SR
+    return amp * (np.sin(2 * np.pi * f * t) + 0.2 * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t / tau) * np.minimum(1, t / 0.003)
+
+# ---- film time of each reading: invert the picture's date cursor (monotonic until the closing run back)
+now = np.array(curves["now"]); fwd = now[now[:, 0] <= M["tBack0"]]
+ft, fy = fwd[:, 0], fwd[:, 1]
+keep = np.concatenate([[True], np.diff(fy) > 0]); ft, fy = ft[keep], fy[keep]
+def film_time(yf): return float(np.interp(yf, fy, ft))
+
+notes = np.zeros((2, N)); grains = np.zeros((2, N)); fx = np.zeros((2, N))
+s = story["series"]; d0 = dt.datetime.strptime(s["start"], "%Y-%m-%d")
+first = True; nb = nm = 0
+for ds, v in story["record"]["bottle"]:
+    if ds >= s["start"]: continue
+    d = dt.datetime.strptime(ds, "%Y-%m-%d"); yf = year_frac(d)
+    t = 1.5 if first else film_time(yf)
+    pan = (d.timetuple().tm_yday / 366 - 0.5) * 1.5
+    add(notes, t, bell(temp_to_hz(v), amp=0.34 if first else 0.044, tau=2.2 if first else 1.1, dur=8 if first else 4), 0.0 if first else pan)
+    first_v = v if first else first_v; first = False; nb += 1
+for i, v in enumerate(s["t20"]):
+    if v is None: continue
+    d = d0 + dt.timedelta(days=i); t = film_time(year_frac(d))
+    pan = (d.timetuple().tm_yday / 366 - 0.5) * 1.5
+    add(grains, t, grain(temp_to_hz(v), amp=0.028), pan); nm += 1
+print("notes:", nb, "bottle,", nm, "mooring")
+
+# closing: the run back to 1944 is heard as the bottle notes thinning out, then the first note alone
+back = now[(now[:, 0] >= M["tBack0"]) & (now[:, 0] <= M["tBack1"])]
+bt, by = back[::-1, 0], back[::-1, 1]
+for ds, v in story["record"]["bottle"][1:]:
+    if ds >= s["start"]: continue
+    d = dt.datetime.strptime(ds, "%Y-%m-%d"); t = float(np.interp(year_frac(d), by, bt))
+    add(notes, t, bell(temp_to_hz(v), amp=0.028, tau=0.5, dur=2.5), (d.timetuple().tm_yday / 366 - 0.5) * 1.5)
+add(notes, L("h8") - 1.6, bell(temp_to_hz(first_v), amp=0.3, tau=2.6, dur=10), 0.0)
+add(notes, E("h10") + 1.4, bell(temp_to_hz(first_v), amp=0.26, tau=3.0, dur=12), 0.0)
+
+# ---- thresholds: a glass chord each time the line is redrawn; its top note falls with the share it leaves above
+mx = {m["id"]: m for m in story["matrix"]}
+def glass(share, dur=5.0, amp=0.16):
+    t = np.arange(int(dur * SR)) / SR; top = 62 + int(round(share * 24))
+    x = sum(np.sin(2 * np.pi * midi_hz(m) * t + ph) * a for m, a, ph in [(50, 0.5, 0), (57, 0.4, 1), (top, 0.7, 2), (top + 12, 0.18, 3)])
+    return amp * x * np.minimum(1, t / 0.35) * np.exp(-t / 1.8)
+for tt, bid in M["seq"]:
+    if bid in mx and tt > M["tJ"] - 5 and tt < S["E"]["start"]: add(fx, max(tt, M["tJ"]) if tt < M["tJ"] else tt, glass(mx[bid]["share"]), 0.0)
+for k in range(3): add(fx, M["tFlip"] + 0.15 + k * 0.42, bell(midi_hz(86 + k * 2), amp=0.16, tau=0.9, dur=4), [-0.5, -0.35, 0.6][k])
+
+# ---- gridded product: one tick per filled hour, swept in the order the picture reveals them
+cells = np.array(grid["cells"]); hours = np.unique(cells[:, 0])
+for day in hours:
+    t = M["e5"] + (day - M["colD0"]) / (M["colD1"] - M["colD0"]) * 2.1
+    add(fx, t + rng.uniform(0, 0.02), grain(3200 + rng.uniform(-300, 300), tau=0.012, amp=0.028), (day - M["colD0"]) / (M["colD1"] - M["colD0"]) * 1.6 - 0.8)
+print("ticks:", len(hours))
+
+# ---- the instrument pair: two tones, one semitone per degree Celsius, read along the picture's own cursor
+ph = np.array(curves["pairHour"]); hour = np.interp(t_axis, ph[:, 0], ph[:, 1])
+pair = story["qc"]["pair"]
+def series(key):
+    v = np.array([np.nan if x is None else x for x in pair[key]], float); idx = np.arange(len(v)); ok = ~np.isnan(v)
+    return np.interp(np.clip(hour, 0, len(v) - 1), idx[ok], v[ok])
+pair_env = env_points([(0, 0), (M["tF"] + 0.4, 0), (M["tF"] + 2.5, 1), (L("f4") + 1.0, 1), (L("f5") - 0.2, 0.0), (DUR + 1, 0)])
+tones = np.zeros((2, N))
+for key, pan, amp in [("ctd", -0.35, 0.085), ("adcp", 0.35, 0.085)]:
+    T = signal.lfilter(*signal.butter(1, 12 / (SR / 2)), series(key))            # smooth hourly steps into a glide
+    f = 196.0 * 2 ** ((T - 13.0) / 12.0)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.25 * np.sin(4 * np.pi * np.cumsum(f) / SR)
+    x *= pair_env * amp
+    tones[0] += x * np.cos((pan + 1) * np.pi / 4); tones[1] += x * np.sin((pan + 1) * np.pi / 4)
+
+# ---- bed: low drone and slow pads, one root per scene; a little filtered noise for water
+def pad(root_midi, chord, a, b, amp=0.05, attack=4.0, release=5.0):
+    i0, i1 = int(max(0, a - 0.5) * SR), int(min(DUR, b + release) * SR); t = np.arange(i1 - i0) / SR
+    env = np.minimum(1, t / attack) * np.minimum(1, np.maximum(0, (len(t) / SR - t)) / release)
+    out = np.zeros((2, len(t)))
+    for j, iv in enumerate(chord):
+        f = midi_hz(root_midi + iv)
+        for det, pan in [(-0.11, -0.6), (0.07, 0.6), (0.0, 0.0)]:
+            lfo = 1 + 0.25 * np.sin(2 * np.pi * (0.03 + 0.011 * j) * t + j + det * 9)
+            x = np.sin(2 * np.pi * (f + det) * t + j) * lfo / (1 + 0.6 * j)
+            out[0] += x * np.cos((pan + 1) * np.pi / 4); out[1] += x * np.sin((pan + 1) * np.pi / 4)
+    sub = np.sin(2 * np.pi * midi_hz(root_midi - 12) * t) * 0.5
+    out[0] += sub; out[1] += sub
+    return i0, out * env * amp / 3 * 1.5
+bed = np.zeros((2, N))
+def put(root, chord, a, b, **kw):
+    i0, x = pad(root, chord, a, b, **kw); bed[:, i0:i0 + x.shape[1]] += x[:, : N - i0]
+D1 = 38        # D2; a sub-octave is added below at low level
+put(D1, [0, 12, 19], 0.5, S["B"]["start"], amp=0.07)                         # A: one low note and its fifth
+put(D1, [0, 12, 19, 24, 27], S["B"]["start"] - 2, M["tMoor"], amp=0.07)      # B: minor third enters
+put(D1, [0, 12, 19, 24, 27, 31, 34], M["tMoor"] - 1.5, S["C"]["end"], amp=0.09, attack=3)   # the mooring opens the chord
+put(D1 - 2, [0, 12, 19, 26, 31], S["D"]["start"] - 2, S["E"]["start"] + 3, amp=0.075)       # D: C, suspended
+put(D1 - 4, [0, 12, 19], S["E"]["start"] + 1, S["F"]["start"], amp=0.085)                    # E: B flat, bare
+put(D1 - 4, [0, 12], S["F"]["start"] - 1, L("f7"), amp=0.06)                                 # F: stays low under the two tones
+put(D1 - 7, [0, 12, 19, 27], L("f7") - 1, S["G"]["end"], amp=0.07)                           # G: G minor
+put(D1, [0, 12, 19, 24, 28, 31], S["H"]["start"] - 2, L("h7"), amp=0.085)                    # H: D, with the major third at last
+put(D1, [0, 12, 19], L("h7") - 1, timing["credits"]["end"] - 2, amp=0.075)
+noise = rng.standard_normal(N)
+water = signal.sosfilt(signal.butter(2, [90 / (SR / 2), 420 / (SR / 2)], "band", output="sos"), noise)
+swell = 0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t_axis) * np.sin(2 * np.pi * 0.011 * t_axis + 1)
+water = water * swell * 0.012 * env_points([(0, 0), (3, 1), (S["E"]["start"], 1), (S["E"]["start"] + 4, 1.6), (S["F"]["start"], 1), (DUR - 3, 0.8), (DUR, 0)])
+bed[0] += water; bed[1] += np.roll(water, 2400)
+
+# ---- space: one synthetic room for everything that rings
+ir_t = np.arange(int(4.2 * SR)) / SR
+ir = np.stack([rng.standard_normal(len(ir_t)), rng.standard_normal(len(ir_t))]) * np.exp(-ir_t / 0.95)
+ir = signal.sosfilt(signal.butter(2, 5200 / (SR / 2), output="sos"), ir, axis=1); ir[:, : int(0.012 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum(axis=1, keepdims=True))
+def room(x, wet): return np.stack([signal.fftconvolve(x[c], ir[c])[:N] for c in range(2)]) * wet
+dry = notes + grains * env_points([(0, 1), (M["tMoor"], 1), (S["B"]["end"], 0.85), (DUR, 0.85)]) + fx + tones
+music = dry + room(notes * 0.9 + grains * 0.6 + fx * 0.8 + tones * 0.35, 0.5) + bed
+fade = env_points([(0, 0), (1.0, 1), (timing["credits"]["end"] - 4.0, 1), (timing["credits"]["end"] - 0.3, 0), (DUR + 1, 0)])
+music *= fade
+
+def write(path, x):
+    x = np.clip(x, -1, 1); w = wave.open(path, "wb"); w.setnchannels(2); w.setsampwidth(3); w.setframerate(SR)
+    y = (x.T * (2 ** 23 - 1)).astype("<i4"); w.writeframes(np.ascontiguousarray(y).view(np.uint8).reshape(-1, 4)[:, :3].tobytes()); w.close()
+
+# ---- narration, if the takes have been selected
+sel_path = os.path.join(ROOT, "audio/selected.json")
+voice = np.zeros(N)
+if os.path.exists(sel_path):
+    sel = json.load(open(sel_path))
+    for lid, info in sel.items():
+        w = wave.open(os.path.join(ROOT, info["file"])); sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768
+        if w.getnchannels() > 1: x = x.reshape(-1, w.getnchannels()).mean(1)
+        x = x[int(info.get("trim_start", 0) * sr): len(x) - int(info.get("trim_end", 0) * sr)]
+        x = signal.resample_poly(x, SR, sr)
+        x = x / (np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2)) + 1e-9) * 0.11                 # even level line to line
+        n = len(x); f = int(0.012 * SR); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
+        i = int(LN[lid]["start"] * SR); voice[i:i + n] += x[: N - i]
+    voice = signal.sosfilt(signal.butter(2, 75 / (SR / 2), "high", output="sos"), voice)
+    # duck the music under speech, gently and slowly
+    e = np.sqrt(signal.sosfilt(signal.butter(1, 4 / (SR / 2), output="sos"), voice ** 2).clip(0))
+    band = signal.butter(2, [300 / (SR / 2), 3400 / (SR / 2)], "band", output="sos")
+    mb = np.sqrt(signal.sosfilt(signal.butter(1, 1.0 / (SR / 2), output="sos"), signal.sosfilt(band, music.mean(0)) ** 2).clip(0))
+    depth = np.clip(1 - 0.009 / (mb + 1e-6), 0.5, 0.88)                # keep the music's speech band near 0.009 rms under the voice
+    duck = 1 - depth * np.clip(e / 0.05, 0, 1); duck = signal.sosfilt(signal.butter(1, 1.5 / (SR / 2), output="sos"), duck)
+    v2 = np.stack([voice, voice]) * 1.0
+    mixed = music * duck * 0.9 + v2 + room(v2, 0.06)
+    stems = (music * duck * 0.9, v2 + room(v2, 0.06))    # as they sit in the mix, for tools/masking_report.py
+else:
+    mixed = music
+peak = np.abs(mixed).max(); print("pre-limit peak", round(float(peak), 3))
+mixed = np.tanh(mixed * 1.4) / np.tanh(1.4) * 0.89
+os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+write(os.path.join(ROOT, "build/score.wav"), np.tanh(music * 1.4) * 0.89)
+write(os.path.join(ROOT, "build/mix.wav"), mixed)
+if os.path.exists(sel_path):
+    write(os.path.join(ROOT, "build/stem_music.wav"), stems[0]); write(os.path.join(ROOT, "build/stem_voice.wav"), stems[1])
+print("wrote build/score.wav and build/mix.wav", round(DUR, 1), "s; narration:", os.path.exists(sel_path))

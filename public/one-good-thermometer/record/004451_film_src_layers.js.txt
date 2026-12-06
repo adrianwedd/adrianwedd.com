@@ -1,0 +1,102 @@
+// Secondary stages: the map, the water column, the instrument pair. Same rule as the record:
+// a light is one value read from the data; lines are things computed or drawn.
+import * as THREE from "three";
+import { utc, DAY } from "./core.js";
+
+const VS = `
+attribute float aRev; attribute float aSize; attribute vec3 aCol; attribute float aGroup;
+uniform float uNow, uPx, uFlashRate, uFlashGain, uGain, uMinPx; uniform vec4 uGroupGain;
+varying float vA; varying vec3 vC; varying float vFlash;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+  float age = uNow - aRev, flash = exp(-max(age, 0.0) * uFlashRate) * uFlashGain;
+  gl_PointSize = max(uMinPx, aSize * (1.0 + 1.6 * flash) * uPx / -mv.z);
+  float g = aGroup < 0.5 ? uGroupGain.x : aGroup < 1.5 ? uGroupGain.y : aGroup < 2.5 ? uGroupGain.z : uGroupGain.w;
+  vA = step(0.0, age) * uGain * g * (0.6 + 1.4 * flash); vC = aCol; vFlash = flash;
+}`;
+const FS = `
+precision highp float; varying float vA; varying vec3 vC; varying float vFlash;
+void main() {
+  vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0;
+  float core = exp(-d * d * 9.0), halo = exp(-d * d * 2.2) * 0.35;
+  float a = (core + halo) * vA * (1.0 - smoothstep(0.92, 1.0, d));
+  gl_FragColor = vec4(mix(vC, vec3(1.0), 0.5 * vFlash * core) * a, a);
+}`;
+
+/** items: [{ p:[x,y,z], rev, size, col:[r,g,b], group }] */
+export function cloud(items, H = 1080) {
+  const n = items.length, pos = new Float32Array(n * 3), rev = new Float32Array(n), size = new Float32Array(n), col = new Float32Array(n * 3), grp = new Float32Array(n);
+  items.forEach((it, k) => { pos.set(it.p, k * 3); rev[k] = it.rev ?? 0; size[k] = it.size ?? 0.05; col.set(it.col, k * 3); grp[k] = it.group ?? 0; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("aRev", new THREE.BufferAttribute(rev, 1));
+  g.setAttribute("aSize", new THREE.BufferAttribute(size, 1)); g.setAttribute("aCol", new THREE.BufferAttribute(col, 3)); g.setAttribute("aGroup", new THREE.BufferAttribute(grp, 1));
+  const U = { uNow: { value: 1e9 }, uPx: { value: H }, uFlashRate: { value: 3 }, uFlashGain: { value: 0 }, uGain: { value: 1 }, uMinPx: { value: 1.5 }, uGroupGain: { value: new THREE.Vector4(1, 1, 1, 1) } };
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.frustumCulled = false; pts.U = U;
+  return pts;
+}
+
+export function lines(segments, color = "#3b545b", opacity = 0.6) {
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(segments.flat(), 3));
+  const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthTest: false });
+  const l = new THREE.LineSegments(g, m); l.frustumCulled = false; return l;
+}
+export const C = { bottle: [0.953, 0.937, 0.886], moor: [0.345, 0.725, 0.8], hot: [1, 0.302, 0.486], flag: [0.878, 0.643, 0.251], ink: [0.875, 0.906, 0.894] };
+
+// ------------------------------------------------------------------ map
+export function buildMap(story, coast) {
+  const scene = new THREE.Scene();
+  const [lat0, lon0] = story.inshore.station, k = 9.0, cl = Math.cos(lat0 * Math.PI / 180);
+  const P = (lon, lat) => [(lon - lon0) * cl * k, 0, -(lat - lat0) * k];
+  const segs = [];
+  for (const ring of coast.rings) for (let i = 0; i < ring.length - 1; i++) segs.push([...P(...ring[i]), ...P(...ring[i + 1])]);
+  const coastLines = lines(segs, "#6f8a90", 0.0); scene.add(coastLines);
+  const station = cloud([{ p: [0, 0, 0], size: 0.34, col: C.bottle }]); scene.add(station);
+  // reef loggers: light area proportional to the variance shared with the station (as on the page)
+  const sites = story.inshore.sites.map((s) => ({ ...s, p: P(s.longitude, s.latitude) }));
+  const reefs = cloud(sites.map((s) => ({ p: s.p, size: 0.3 * Math.sqrt(s.variance_shared_monthly), col: C.moor }))); scene.add(reefs);
+  const est = Object.entries(story.inshore.estuary).map(([key, e]) => ({ key, p: P(e.longitude, e.latitude), first: e.first }));
+  return { scene, P, coastLines, station, reefs, sites, est };
+}
+
+// ------------------------------------------------------------------ water column
+export function buildColumn(story, grid) {
+  const scene = new THREE.Scene(), s = story.series;
+  const day0 = (utc(s.start) - Date.UTC(2008, 0, 1)) / DAY;      // series day 0, in days since 2008-01-01
+  const D0 = grid.first_day, D1 = grid.last_day, Wd = 17;
+  const X = (day) => ((day - D0) / (D1 - D0) - 0.5) * Wd, Y = (depth) => 2.35 - depth * 0.052;
+  const items = [];
+  for (let i = 0; i < s.days; i++) {
+    const day = day0 + i + 0.5;
+    if (s.t20[i] != null && s.depth20[i] != null) items.push({ p: [X(day), Y(s.depth20[i]), 0], rev: day, size: 0.03, col: C.moor, group: 0 });
+    if (s.t85[i] != null) items.push({ p: [X(day), Y(s.depth85[i] ?? 85), 0], rev: day, size: 0.03, col: C.moor, group: 1 });
+  }
+  const sensors = cloud(items); sensors.U.uMinPx.value = 1.6; scene.add(sensors);
+  const x0 = X(D0), x1 = X(D1);
+  const surface = lines([[x0, Y(0), 0, x1, Y(0), 0]], "#8fa3a7", 0.5), seabed = lines([[x0, Y(90), 0, x1, Y(90), 0]], "#8fa3a7", 0.7);
+  scene.add(surface, seabed);
+  const rungs = lines(grid.target_depths_m.map((d) => [x0, Y(d), 0, x1, Y(d), 0]), "#e0a440", 0.0); scene.add(rungs);
+  // the product's filled cells: computed values, so amber, never the colour of an observation
+  const filled = cloud(grid.cells.map(([day, di]) => ({ p: [X(day), Y(grid.target_depths_m[di]), 0], rev: day, size: 0.022, col: C.flag })));
+  filled.U.uMinPx.value = 2.2; filled.U.uGain.value = 0; scene.add(filled);
+  return { scene, X, Y, sensors, surface, seabed, rungs, filled, D0, D1, day0, dayOf: (iso) => (utc(iso) - Date.UTC(2008, 0, 1)) / DAY };
+}
+
+// ------------------------------------------------------------------ instrument pair
+export function buildPair(story) {
+  const scene = new THREE.Scene(), p = story.qc.pair, t0 = utc(p.start).getTime();
+  const H0 = (Date.UTC(2024, 11, 1) - t0) / 3600000, H1 = p.hours, Wd = 16;
+  const X = (h) => ((h - H0) / (H1 - H0) - 0.5) * Wd, Y = (T) => (T - 20) * 0.17;
+  const items = [];
+  for (let h = Math.ceil(H0); h < p.hours; h++) {
+    if (p.ctd[h] != null) items.push({ p: [X(h), Y(p.ctd[h]), 0], rev: h, size: 0.035, col: C.moor, group: 0 });
+    if (p.adcp[h] != null) items.push({ p: [X(h), Y(p.adcp[h]), 0.02], rev: h, size: 0.04, col: C.bottle, group: 1 });
+  }
+  const pts = cloud(items); pts.U.uMinPx.value = 1.8; scene.add(pts);
+  const [lo, hi] = story.qc.file_audit.global_range_test_c;
+  const gates = lines([[X(H0) - 1, Y(lo), 0, X(H1) + 1, Y(lo), 0], [X(H0) - 1, Y(hi), 0, X(H1) + 1, Y(hi), 0]], "#e0a440", 0.0); scene.add(gates);
+  const hourOf = (iso) => (utc(iso) - t0) / 3600000;
+  let iMax = 0; p.adcp.forEach((v, i) => { if (v != null && v > p.adcp[iMax]) iMax = i; });
+  let iMin = Math.ceil(H0); p.adcp.forEach((v, i) => { if (i > hourOf("2025-05-01") && v != null && v < p.adcp[iMin]) iMin = i; });
+  return { scene, X, Y, pts, gates, H0, H1, hourOf, iMax, iMin, lo, hi, date: (h) => new Date(t0 + h * 3600000) };
+}

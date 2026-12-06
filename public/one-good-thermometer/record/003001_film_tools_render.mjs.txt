@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+// Deterministic frame capture. Serves the repository read-only, opens film/src/index.html in headless
+// Chromium, calls film.renderAt(t) for each frame and either writes PNG stills or pipes frames to ffmpeg.
+//
+//   node tools/render.mjs --stills 3,12.5,40 --out build/stills          # look at single frames
+//   node tools/render.mjs --from 0 --to 30 --fps 30 --out build/seg.mp4  # a segment
+//   node tools/render.mjs --from 0 --to 30 --scale 0.5 --fps 15 ...      # cheap preview
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i < 0 ? d : process.argv[i + 1]; };
+const has = (k) => process.argv.includes("--" + k);
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+
+const server = http.createServer((req, res) => {
+  const p = path.normalize(path.join(ROOT, decodeURIComponent(req.url.split("?")[0])));
+  if (!p.startsWith(ROOT) || !/^\/(film\/src|site)\//.test(req.url)) { res.writeHead(403).end(); return; }
+  fs.readFile(p, (err, buf) => {
+    if (err) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { "content-type": MIME[path.extname(p)] || "application/octet-stream", "cache-control": "no-store" }).end(buf);
+  });
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const port = server.address().port;
+
+function findChromium() {
+  if (process.env.CHROMIUM) return process.env.CHROMIUM;
+  const cache = path.join(process.env.HOME, "Library/Caches/ms-playwright");
+  const dirs = fs.readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => parseInt(b.split("-")[1]) - parseInt(a.split("-")[1]));
+  for (const d of dirs) {
+    for (const sub of ["chrome-mac-arm64", "chrome-mac"]) for (const app of ["Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing", "Chromium.app/Contents/MacOS/Chromium"]) {
+      const exe = path.join(cache, d, sub, app); if (fs.existsSync(exe)) return exe;
+    }
+  }
+  throw new Error("No cached Chromium found; set CHROMIUM=/path/to/binary");
+}
+
+const scale = parseFloat(arg("scale", "1"));
+const browser = await chromium.launch({ executablePath: findChromium(), headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", "--force-color-profile=srgb", "--hide-scrollbars", "--font-render-hinting=none"] });
+const page = await browser.newPage({ viewport: { width: Math.round(1920 * scale), height: Math.round(1080 * scale) }, deviceScaleFactor: 1 });
+page.on("console", (m) => { if (m.type() === "error" || has("verbose")) console.error("[page]", m.text()); });
+page.on("pageerror", (e) => console.error("[pageerror]", e.message));
+await page.goto(`http://127.0.0.1:${port}/film/src/index.html`);
+await page.waitForFunction(() => document.documentElement.dataset.ready === "1" || document.documentElement.dataset.error, null, { timeout: 60000 });
+const err = await page.evaluate(() => document.documentElement.dataset.error);
+if (err) { console.error(err); process.exit(1); }
+if (scale !== 1) await page.evaluate((s) => { document.getElementById("stage").style.transform = `scale(${s})`; }, scale);
+const duration = await page.evaluate(() => window.film.duration);
+const shot = async (t) => { await page.evaluate((t) => window.film.renderAt(t), t); return page.screenshot({ type: has("jpeg") ? "jpeg" : "png", quality: has("jpeg") ? 92 : undefined }); };
+
+const out = arg("out", "build/out");
+if (has("stills")) {
+  fs.mkdirSync(out, { recursive: true });
+  for (const s of arg("stills").split(",")) { const t = parseFloat(s); fs.writeFileSync(path.join(out, `t${t.toFixed(2).padStart(7, "0")}.png`), await shot(t)); }
+  console.log("stills written to", out);
+} else {
+  const fps = parseFloat(arg("fps", "30")), from = parseFloat(arg("from", "0")), to = Math.min(duration, parseFloat(arg("to", String(duration))));
+  const f0 = Math.round(from * fps), f1 = Math.round(to * fps);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", has("jpeg") ? "mjpeg" : "png", "-i", "-",
+    "-c:v", "libx264", "-preset", arg("preset", "medium"), "-crf", arg("crf", "14"), "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
+  const t0 = Date.now();
+  for (let f = f0; f < f1; f++) {
+    const buf = await shot(f / fps);
+    if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
+    if ((f - f0) % 150 === 0) console.log(`${out}: frame ${f - f0}/${f1 - f0}  ${(((f - f0) / Math.max(1, (Date.now() - t0) / 1000))).toFixed(1)} fps`);
+  }
+  ff.stdin.end();
+  await new Promise((r) => ff.on("close", r));
+  console.log("wrote", out, `${f1 - f0} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+}
+await browser.close(); server.close();

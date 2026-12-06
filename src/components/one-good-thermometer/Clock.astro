@@ -1,0 +1,147 @@
+---
+/** The production clock: elapsed time from the commission, each moment linked to the record. */
+import '../../styles/one-good-thermometer.css';
+interface Props {
+  /** show only the moments up to and including this T+ */
+  upto?: string;
+}
+const { upto } = Astro.props;
+const mins = (tp: string) => tp.split(':').reduce((a, b) => a * 60 + Number(b), 0);
+const R = '/blog/one-good-thermometer/record/#';
+const moments: Array<{ tp: string; id: string; what: string; detail: string; mark?: 'film' | 'critic' }> = [
+  {
+    tp: '0:00',
+    id: 't002529',
+    what: 'The commission',
+    detail: 'Set as a goal, 73 seconds after a longer first version was refused. No human speaks again.',
+  },
+  {
+    tp: '0:00',
+    id: 't002547',
+    what: 'Two scouts sent',
+    detail:
+      'Background agents survey the voice system and any earlier films, while it reads the site’s code and data itself.',
+  },
+  {
+    tp: '0:02',
+    id: 't002813',
+    what: 'A renderer, written in two minutes',
+    detail: 'Seven files. A frame is a pure function of time.',
+  },
+  {
+    tp: '0:04',
+    id: 't003012-2',
+    what: 'First light',
+    detail: 'Six stills, looked at as a contact sheet.',
+    mark: 'film',
+  },
+  { tp: '0:07', id: 't003326', what: 'Ten voices auditioned', detail: 'Measured, transcribed, never heard.' },
+  {
+    tp: '0:15',
+    id: 't004126',
+    what: 'The whole script',
+    detail: '57 lines in one pass. 52 of them are in the finished film.',
+    mark: 'film',
+  },
+  { tp: '0:29', id: 't005441', what: 'The score', detail: 'Written to keep a promise the script had already made.' },
+  {
+    tp: '0:38',
+    id: 't010330',
+    what: 'Every take checked',
+    detail: '171 takes transcribed; any that drop or change a word are rejected.',
+  },
+  {
+    tp: '0:41',
+    id: 't010646',
+    what: 'First full cut',
+    detail: '8 minutes 16, with narration and score.',
+    mark: 'film',
+  },
+  {
+    tp: '0:42',
+    id: 't010818',
+    what: 'Memory compacted',
+    detail: 'The conversation is summarised to fit. Some evidence leaves the transcript.',
+  },
+  {
+    tp: '0:43',
+    id: 't010859',
+    what: 'The long render',
+    detail: 'An hour of 1080p. It writes the provenance notes while it waits.',
+  },
+  {
+    tp: '2:05',
+    id: 't023103',
+    what: '“The film is finished”',
+    detail: '“I have looked at its frames but cannot hear it.”',
+  },
+  {
+    tp: '2:05',
+    id: 't023114',
+    what: 'Not met',
+    detail: 'The first of eighteen objections from the goal’s evaluator.',
+    mark: 'critic',
+  },
+  {
+    tp: '2:56',
+    id: 't032153',
+    what: 'A voice under the music',
+    detail: 'A new instrument finds what transcription missed.',
+    mark: 'film',
+  },
+  {
+    tp: '3:04',
+    id: 't032933',
+    what: 'Whose words?',
+    detail: 'It measures how much of the script is borrowed. The ending is.',
+    mark: 'film',
+  },
+  {
+    tp: '3:43',
+    id: 't040900',
+    what: 'Final cut',
+    detail: '8 minutes 20. A new ending, re-voiced and re-rendered.',
+    mark: 'film',
+  },
+  {
+    tp: '3:45',
+    id: 't041036',
+    what: 'Eighteenth “not met”',
+    detail: 'Nine blocks in a row: Claude Code overrides the hook and pauses the goal, unmet.',
+    mark: 'critic',
+  },
+];
+const shown = upto ? moments.filter((m) => mins(m.tp) <= mins(upto)) : moments;
+---
+
+<figure class="ogt ogt-fig not-prose" aria-labelledby="ogt-clock-cap">
+  <ol class="m-0 list-none p-0">
+    {
+      shown.map((m) => (
+        <li
+          class="border-border grid grid-cols-[4.25rem_1fr] gap-3 border-l py-2 pl-4"
+          style={
+            m.mark === 'critic'
+              ? 'border-color:var(--color-status-experiment)'
+              : m.mark === 'film'
+                ? 'border-color:var(--color-accent)'
+                : undefined
+          }
+        >
+          <span class="ogt-mono text-text-muted pt-0.5">T+{m.tp}</span>
+          <span>
+            <a href={R + m.id} class="text-text font-medium no-underline hover:underline">
+              {m.what}
+            </a>
+            <span class="text-text-muted block text-sm leading-snug">{m.detail}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption id="ogt-clock-cap">
+    {upto ? 'The first three quarters of an hour. ' : ''}Elapsed time from the commission, 6 December 2026. Copper: the
+    film changes. Purple: the goal’s evaluator. Each line links to the moment in the
+    <a href="/blog/one-good-thermometer/record/">production record</a>.
+  </figcaption>
+</figure>

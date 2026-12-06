@@ -1,0 +1,33 @@
+---
+/** One of the 25 images Fable looked at during production, with a link to the moment in the record. */
+import { Picture } from 'astro:assets';
+import '../../styles/one-good-thermometer.css';
+interface Props {
+  name: string;
+  alt: string;
+  caption?: string;
+  wide?: boolean;
+}
+const { name, alt, caption, wide = false } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>('../../assets/one-good-thermometer/frames/*', { eager: true });
+const key = Object.keys(all).find((k) => k.endsWith('/' + name));
+if (!key) throw new Error(`OGT frame not found: ${name}`);
+const img = all[key].default;
+import record from '../../data/one-good-thermometer/record.json';
+const anchor = (record as Array<{ id: string; frame?: string }>).find((r) => r.frame === name)?.id ?? '';
+---
+
+<figure class:list={['ogt ogt-fig not-prose', wide && 'ogt-bleed']}>
+  <a href={`/blog/one-good-thermometer/record/#${anchor}`} class="block">
+    <Picture
+      src={img}
+      alt={alt}
+      widths={wide ? [640, 1024, 1600] : [480, 768, 1200]}
+      sizes={wide ? '(max-width: 1232px) calc(100vw - 2rem), 1200px' : '(max-width: 767px) calc(100vw - 2rem), 704px'}
+      formats={['avif', 'webp']}
+      class="border-border w-full rounded-lg border"
+      loading="lazy"
+    />
+  </a>
+  {caption && <figcaption set:html={caption} />}
+</figure>
