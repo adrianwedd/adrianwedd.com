@@ -118,6 +118,7 @@ counts in `commission.json` are of the original text.
 - v1.3 (2026-12-07): added the pre-existing Agy/Gemini native-audio listening capability and corrected the stopping claim.
 - v1.4 (2026-12-07): same capability correction, with the claims table normalised after pre-publication QA.
 - v1.5 (2026-12-07): added three blind Agy listening tests and their disagreement with the mix-clearance metric.
+- v1.6 (2026-12-07): same listening evidence, with raw report Markdown normalised after pre-publication QA.
 """
 add('README.md', readme)
 sums = ''.join(f'{hashlib.sha256(v).hexdigest()}  {k.split("/", 1)[1]}\n' for k, v in sorted(files.items()))
