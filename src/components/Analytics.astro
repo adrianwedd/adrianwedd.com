@@ -15,6 +15,13 @@
 
 <script>
   import { campaignParameters } from '../lib/analytics-attribution';
+  import {
+    CONSENT_STORAGE_KEY,
+    newerConsent,
+    normaliseConsent,
+    readSharedConsent,
+    type ConsentState,
+  } from '../lib/consent';
 
   const GA_ID = import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '';
   const DEPLOYMENT_TRAFFIC_TYPE = import.meta.env.PUBLIC_ANALYTICS_TRAFFIC_TYPE || 'unclassified';
@@ -23,17 +30,18 @@
   const TRAFFIC_KEY = 'adrianwedd_traffic_type';
   const CAMPAIGN_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
 
-  // advertising is optional: consents stored before the category existed lack it —
-  // treat missing as false (no ad scripts) rather than re-prompting.
-  type ConsentState = { analytics: boolean; advertising?: boolean; personalisation: boolean; timestamp: number };
-
+  // The decision is shared with cv.adrianwedd.com through the consent cookie;
+  // the newer of cookie/localStorage wins. A missing advertising category reads
+  // as false (no ad scripts) rather than prompting again.
   function getConsent(): ConsentState | null {
+    let local: ConsentState | null = null;
     try {
-      const raw = localStorage.getItem('adrianwedd_consent');
-      return raw ? JSON.parse(raw) : null;
+      const raw = localStorage.getItem(CONSENT_STORAGE_KEY);
+      local = normaliseConsent(raw ? JSON.parse(raw) : null);
     } catch {
-      return null;
+      local = null;
     }
+    return newerConsent(local, readSharedConsent(document.cookie));
   }
 
   function gtag(...args: any[]) {

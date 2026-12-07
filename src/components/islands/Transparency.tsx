@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'preact/hooks';
+import {
+  CONSENT_STORAGE_KEY,
+  newerConsent,
+  normaliseConsent,
+  readSharedConsent,
+  clearConsentCookies,
+  type ConsentState,
+} from '../../lib/consent';
 
-type ConsentState = { analytics: boolean; advertising?: boolean; personalisation: boolean; timestamp: number };
 type VisitorMemory = {
   visits: number;
   lastVisit: number;
@@ -8,13 +15,15 @@ type VisitorMemory = {
   referrer: string;
 };
 
-const CONSENT_KEY = 'adrianwedd_consent';
 const MEMORY_KEY = 'adrianwedd_visitor';
 
+// Show the decision that actually governs the site: the shared cookie from
+// either property, or this browser's localStorage when cookies are blocked.
 function getConsent(): ConsentState | null {
   try {
-    const raw = localStorage.getItem(CONSENT_KEY);
-    return raw ? JSON.parse(raw) : null;
+    const raw = localStorage.getItem(CONSENT_STORAGE_KEY);
+    const local = normaliseConsent(raw ? JSON.parse(raw) : null);
+    return newerConsent(local, readSharedConsent(document.cookie));
   } catch {
     return null;
   }
@@ -46,9 +55,11 @@ export default function Transparency() {
   }, []);
 
   function resetAll() {
-    localStorage.removeItem(CONSENT_KEY);
+    localStorage.removeItem(CONSENT_STORAGE_KEY);
     localStorage.removeItem(MEMORY_KEY);
-    document.cookie = 'consent=; path=/; max-age=0';
+    for (const expired of clearConsentCookies({ secure: window.location.protocol === 'https:' })) {
+      document.cookie = expired;
+    }
     setConsent(null);
     setMemory(null);
     window.location.reload();

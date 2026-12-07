@@ -28,10 +28,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h2>Local Storage &amp; Cookies</h2>
       <p class="text-text-muted">
         Three items are stored in your browser's <strong>localStorage</strong>: a theme preference (<code>theme</code>),
-        your consent choices (<code>adrianwedd_consent</code>), and — only if you enable personalisation — a visitor
-        memory (<code>adrianwedd_visitor</code>) holding a visit count, a last-visit timestamp, up to 50 recently viewed
-        page paths, and the hostname of the site that referred you. It never leaves your device. All of these persist
-        until you clear your browser data.
+        a copy of your consent choices (<code>adrianwedd_consent</code>), and — only if you enable personalisation — a
+        visitor memory (<code>adrianwedd_visitor</code>) holding a visit count, a last-visit timestamp, up to 50
+        recently viewed page paths, and the hostname of the site that referred you. It never leaves your device. All of
+        these persist until you clear your browser data.
       </p>
       <p class="text-text-muted">
         If you enable analytics, this site also keeps campaign labels from explicitly UTM-tagged links and a coarse
@@ -40,9 +40,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         and path — never query strings, link text, email addresses, or form contents.
       </p>
       <p class="text-text-muted">
-        The consent banner also sets one first-party cookie (<code>consent</code>, 1-year expiry) recording which
-        categories you enabled. If you grant consent, GA4 (analytics) and AdSense/LinkedIn (advertising) set their own
-        third-party cookies.
+        The consent banner sets one first-party cookie, <code>adrianwedd_consent</code>, scoped to
+        <code>.adrianwedd.com</code> with a 180-day expiry, recording which categories you enabled. My CV at
+        <code>cv.adrianwedd.com</code> reads the same cookie, so a choice made on either site governs both and you are not
+        asked twice. The CV uses the analytics category only: it loads no advertising or LinkedIn scripts and no third-party
+        code before consent. The newer of the cookie and your stored choice applies; clearing the cookie or using “Cookie
+        settings” in the CV footer returns both sites to the no-consent state. If you grant consent, GA4 (analytics) and AdSense/LinkedIn
+        (advertising) set their own third-party cookies.
       </p>
       <h2 id="on-fire">ON FIRE campaign enquiries</h2>
       <p class="text-text-muted">
