@@ -33,6 +33,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   </section>
 
   <script>
+    import {
+      CONSENT_STORAGE_KEY,
+      newerConsent,
+      normaliseConsent,
+      readSharedConsent,
+    } from '../lib/consent';
+
     function fire404Event() {
       const w = window as any;
       if (typeof w.gtag === 'function') {
@@ -45,8 +52,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     function checkConsentAndFire() {
       try {
-        const raw = localStorage.getItem('adrianwedd_consent');
-        const consent = raw ? JSON.parse(raw) : null;
+        const raw = localStorage.getItem(CONSENT_STORAGE_KEY);
+        const local = normaliseConsent(raw ? JSON.parse(raw) : null);
+        const consent = newerConsent(local, readSharedConsent(document.cookie));
         if (consent?.analytics) fire404Event();
       } catch {
         // ignore
