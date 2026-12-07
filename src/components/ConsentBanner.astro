@@ -128,10 +128,14 @@
 
     function encode(state, decidedAt) {
       return (
-        'v1.a' + (state.analytics ? 1 : 0) +
-        '.d' + (state.advertising ? 1 : 0) +
-        '.p' + (state.personalisation ? 1 : 0) +
-        '.t' + Math.floor(decidedAt / 1000)
+        'v1.a' +
+        (state.analytics ? 1 : 0) +
+        '.d' +
+        (state.advertising ? 1 : 0) +
+        '.p' +
+        (state.personalisation ? 1 : 0) +
+        '.t' +
+        Math.floor(decidedAt / 1000)
       );
     }
 
@@ -172,8 +176,15 @@
         // Consent still works for this page view; the cookie carries it onward.
       }
       document.cookie =
-        CONSENT_KEY + '=' + encode(state, state.timestamp) +
-        '; path=/; domain=' + COOKIE_DOMAIN + '; max-age=' + MAX_AGE + '; SameSite=Lax' + secure;
+        CONSENT_KEY +
+        '=' +
+        encode(state, state.timestamp) +
+        '; path=/; domain=' +
+        COOKIE_DOMAIN +
+        '; max-age=' +
+        MAX_AGE +
+        '; SameSite=Lax' +
+        secure;
       // Retire the old host-only cookie from earlier releases.
       document.cookie = 'consent=; path=/; max-age=0; SameSite=Lax' + secure;
       window.dispatchEvent(new CustomEvent('consent-updated', { detail: state }));
