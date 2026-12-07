@@ -115,7 +115,10 @@ export function readCookieValue(cookieString: string | null | undefined, name: s
 }
 
 /** The shared decision carried between properties, if any. */
-export function readSharedConsent(cookieString: string | null | undefined, nowMs: number = Date.now()): ConsentState | null {
+export function readSharedConsent(
+  cookieString: string | null | undefined,
+  nowMs: number = Date.now(),
+): ConsentState | null {
   return decodeConsentValue(readCookieValue(cookieString, CONSENT_COOKIE_NAME), nowMs);
 }
 
