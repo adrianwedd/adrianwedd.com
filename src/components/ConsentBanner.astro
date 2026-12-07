@@ -85,25 +85,97 @@
 
 <script is:inline>
   (function () {
+    // Consent state is shared with cv.adrianwedd.com through one first-party
+    // cookie. src/lib/consent.ts is the source of truth for the value format;
+    // this inline copy exists because the banner must survive view transitions
+    // without bundling. Keep the two in step — test/unit/consent.spec.ts pins
+    // the format.
     var CONSENT_KEY = 'adrianwedd_consent';
+    var COOKIE_DOMAIN = '.adrianwedd.com';
+    var MAX_AGE = 15552000; // 180 days
 
-    function getConsent() {
+    function cookieValue(name) {
+      var pairs = document.cookie ? document.cookie.split(';') : [];
+      for (var i = 0; i < pairs.length; i++) {
+        var pair = pairs[i].trim();
+        var index = pair.indexOf('=');
+        if (index !== -1 && pair.slice(0, index) === name) return pair.slice(index + 1);
+      }
+      return null;
+    }
+
+    function decode(raw) {
+      if (!raw) return null;
+      var versioned = /^v1\.a([01])\.d([01])\.p([01])\.t(\d+)$/.exec(raw);
+      if (versioned) {
+        return {
+          analytics: versioned[1] === '1',
+          advertising: versioned[2] === '1',
+          personalisation: versioned[3] === '1',
+          timestamp: parseInt(versioned[4], 10) * 1000,
+        };
+      }
+      if (/^[adp]{0,3}$/.test(raw)) {
+        return {
+          analytics: raw.indexOf('a') !== -1,
+          advertising: raw.indexOf('d') !== -1,
+          personalisation: raw.indexOf('p') !== -1,
+          timestamp: 0,
+        };
+      }
+      return null;
+    }
+
+    function encode(state, decidedAt) {
+      return (
+        'v1.a' + (state.analytics ? 1 : 0) +
+        '.d' + (state.advertising ? 1 : 0) +
+        '.p' + (state.personalisation ? 1 : 0) +
+        '.t' + Math.floor(decidedAt / 1000)
+      );
+    }
+
+    function getLocal() {
       try {
         var raw = localStorage.getItem(CONSENT_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.analytics !== 'boolean') return null;
+        return {
+          analytics: parsed.analytics,
+          advertising: parsed.advertising === true,
+          personalisation: parsed.personalisation === true,
+          timestamp: typeof parsed.timestamp === 'number' ? parsed.timestamp : 0,
+        };
       } catch (e) {
         return null;
       }
     }
 
+    function newer(a, b) {
+      if (!a) return b;
+      if (!b) return a;
+      return b.timestamp > a.timestamp ? b : a;
+    }
+
+    // The newer decision wins: cookie from either property, or this browser's
+    // localStorage when cookies are blocked.
+    function getConsent() {
+      return newer(getLocal(), decode(cookieValue(CONSENT_KEY)));
+    }
+
     function setConsent(state) {
-      localStorage.setItem(CONSENT_KEY, JSON.stringify(state));
+      var secure = location.protocol === 'https:' ? '; Secure' : '';
+      try {
+        localStorage.setItem(CONSENT_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Consent still works for this page view; the cookie carries it onward.
+      }
       document.cookie =
-        'consent=' +
-        (state.analytics ? 'a' : '') +
-        (state.advertising ? 'd' : '') +
-        (state.personalisation ? 'p' : '') +
-        '; path=/; max-age=31536000; SameSite=Lax';
+        CONSENT_KEY + '=' + encode(state, state.timestamp) +
+        '; path=/; domain=' + COOKIE_DOMAIN + '; max-age=' + MAX_AGE + '; SameSite=Lax' + secure;
+      // Retire the old host-only cookie from earlier releases.
+      document.cookie = 'consent=; path=/; max-age=0; SameSite=Lax' + secure;
       window.dispatchEvent(new CustomEvent('consent-updated', { detail: state }));
     }
 
@@ -123,12 +195,14 @@
       if (!banner) return;
 
       var existing = getConsent();
-      if (!existing) {
-        if (navigator.doNotTrack === '1' || window.doNotTrack === '1') {
-          save(false, false, false);
-        } else {
-          banner.classList.remove('hidden');
-        }
+      if (existing) {
+        banner.classList.add('hidden');
+        return;
+      }
+      if (navigator.doNotTrack === '1' || window.doNotTrack === '1') {
+        save(false, false, false);
+      } else {
+        banner.classList.remove('hidden');
       }
     }
 
