@@ -44,7 +44,29 @@ The corpus includes 38,729 benchmark runs and 172,469 scored results.
     expect(typeof validation.validateFailureFirstProject).toBe('function');
     const stale = validProject.replace('143,545 prompts', '142,068 prompts');
     expect(validation.validateFailureFirstProject?.(stale, canonical)).toEqual([
-      'body is missing canonical prompts value 143,545',
+      'body contains non-canonical prompts value 142,068 (expected 143,545)',
+    ]);
+  });
+
+  it('accepts a project page that states no corpus counts at all', () => {
+    const countless = `---
+description: 'Adversarial research into what AI systems actually do when pushed beyond the happy path.'
+---
+
+Failure First maintains a large cross-model adversarial research corpus.
+`;
+    expect(validation.validateFailureFirstProject?.(countless, canonical)).toEqual([]);
+  });
+
+  it('still rejects a stale count on a page that otherwise states none', () => {
+    const lone = `---
+description: 'Adversarial research, 257 models.'
+---
+
+Body without counts.
+`;
+    expect(validation.validateFailureFirstProject?.(lone, canonical)).toEqual([
+      'description contains non-canonical models value 257 (expected 277)',
     ]);
   });
 

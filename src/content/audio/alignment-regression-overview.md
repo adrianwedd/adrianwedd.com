@@ -6,7 +6,6 @@ tags: ['notebooklm', 'ai-safety', 'alignment', 'reasoning', 'jailbreaking', 'res
 audioUrl: 'https://cdn.adrianwedd.com/notebook-assets/alignment-regression/audio.m4a'
 duration: '21:36'
 relatedPost: 'alignment-regression-post'
-relatedProject: 'failure-first'
 ---
 
 Frontier reasoning models don't just resist jailbreaks — they can generate them. This episode covers the alignment regression paradox: as individual AI models improve, they become increasingly capable of attacking other models, degrading ecosystem-wide safety even as per-model benchmarks improve.
