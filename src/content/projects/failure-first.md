@@ -23,8 +23,8 @@ The point is not to accumulate dramatic attack-success rates. A number matters w
 
 ## What exists
 
-- A versioned corpus of adversarial prompts and full model responses, collected across many model families, providers and releases, with repeated runs rather than single attempts.
-- Grading records stored next to the responses they judge, including cases where independent graders disagreed.
+- A versioned corpus of adversarial prompts and full model responses, collected across many model families, providers and releases, with repeated and variant runs rather than relying only on single observations.
+- Grading records stored next to the responses they judge, including cases where multiple graders disagreed.
 - Embodied experiments on real and simulated robots, including a small wheeled robot used to test a motion-level safety layer.
 - Multi-agent experiments on what happens when instructions, trust and errors pass from one model to another.
 - Methods, corrections and negative results, including claims that were later narrowed or withdrawn because the measurement behind them didn't hold.
