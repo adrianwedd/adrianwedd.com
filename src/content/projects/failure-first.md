@@ -15,9 +15,19 @@ I've spent years probing AI systems because their behavioural boundaries are str
 
 The basic idea is simple: put systems under pressure, preserve what actually happens, and follow the interesting behaviour.
 
+The working rules follow from that. Start with failure. Treat good behaviour as provisional until it has been pushed on. Question the measuring instrument as hard as the system it measures. Keep the wreckage: raw prompts, outputs and grades, so a result can be checked again after the story about it changes.
+
 That includes jailbreaks, tool use, multi-agent interaction, model updates, embodied and simulated environments, failures of recovery, and cases where a system behaves differently from what its language or benchmark score would suggest.
 
 The point is not to accumulate dramatic attack-success rates. A number matters when it helps explain something about the system.
+
+## What exists
+
+- A versioned corpus of adversarial prompts and full model responses, collected across many model families, providers and releases, with repeated runs rather than single attempts.
+- Grading records stored next to the responses they judge, including cases where independent graders disagreed.
+- Embodied experiments on real and simulated robots, including a small wheeled robot used to test a motion-level safety layer.
+- Multi-agent experiments on what happens when instructions, trust and errors pass from one model to another.
+- Methods, corrections and negative results, including claims that were later narrowed or withdrawn because the measurement behind them didn't hold.
 
 ## What I'm interested in
 
@@ -37,12 +47,10 @@ The research moves where the evidence moves. Taxonomies, metrics and benchmarks 
 
 Experiments are designed to leave enough evidence behind to inspect what happened: prompts, outputs, model and runtime identity, grading records, repeated trials and, where possible, the surrounding interaction rather than only a final score.
 
-That discipline exists because infrastructure failures, grader errors and bad experimental assumptions can look remarkably like model behaviour.
+That discipline exists because infrastructure failures, grader errors and bad experimental assumptions can look remarkably like model behaviour. Here that has happened more than once. Billing-error strings were graded as if they were model output. A grader scored safe answers as compliance. Automated review agents signed off on each other's mistakes. So the measurement system is treated as a failure surface in its own right, studied with the same suspicion as the models.
 
 When an interesting result survives those checks, the next question is usually not "how do we turn this into a bigger number?" but **"why did the system do that?"**
 
-Failure First maintains a large cross-model adversarial research corpus and a growing collection of experiments, negative results, methods and public research.
-
 Current results, papers and live research are at [failurefirst.org](https://failurefirst.org).
 
-The work is ongoing. The interesting part is finding out what the systems do next.
+Sometimes the system under test is the model. Sometimes it's the benchmark, or the grader. Increasingly, it's us. The work is ongoing, and the interesting part is working out which.
