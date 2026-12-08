@@ -44,9 +44,6 @@ export const MAX_DESCRIPTION_LENGTH = 160;
 
 const exactNumber = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
 const compactNumber = (value) => (value < 1000 ? exactNumber(value) : `${Math.round(value / 1000)}k`);
-const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const hasMetric = (text, value, label) =>
-  new RegExp(`\\b${escaped(value)}\\s+${label}\\b`, 'i').test(text.replace(/\s+/g, ' '));
 
 /**
  * Guard the one current-figures Markdown surface that cannot import JSON.
@@ -71,12 +68,10 @@ export function validateFailureFirstProject(rawContent, stats) {
     ['gradedResults', exactNumber(stats.gradedResults), '(?:FLIP[- ]?)?(?:graded|scored)\\s+results?'],
   ];
 
+  // Counts are optional: the page need not carry corpus totals at all (operator, 2026-12-08: a pinned
+  // snapshot of counts is not a description of the work). What stays enforced is the reason this check
+  // exists: any count that IS stated must match the canonical stats, so a stale copy cannot ship.
   for (const [field, value, label] of descriptionMetrics) {
-    const hasCanonical = hasMetric(description, value, label);
-    if (!hasCanonical) {
-      errors.push(`description is missing canonical ${field} value ${value}`);
-      continue;
-    }
     const occurrences = description.matchAll(new RegExp(`\\b(\\d[\\d,]*(?:k)?)\\s+${label}\\b`, 'gi'));
     for (const occurrence of occurrences) {
       const found = occurrence[1];
@@ -86,11 +81,6 @@ export function validateFailureFirstProject(rawContent, stats) {
     }
   }
   for (const [field, value, label] of bodyMetrics) {
-    const hasCanonical = hasMetric(body, value, label);
-    if (!hasCanonical) {
-      errors.push(`body is missing canonical ${field} value ${value}`);
-      continue;
-    }
     const occurrences = body.matchAll(new RegExp(`\\b(\\d[\\d,]*)\\s+${label}\\b`, 'gi'));
     for (const occurrence of occurrences) {
       const found = occurrence[1];
