@@ -371,18 +371,22 @@ for REPO in $REPOS; do
       # A probe failure is remembered, not treated as "no jobs": a
       # failed read must never be mistaken for an empty list.
       JOBS_OK=1
+      JOBS_ERR=""
       if ! JOBS=$(gh api --paginate "repos/${REPO}/actions/runs/${RUNID}/jobs?filter=latest&per_page=100" \
            --jq '.jobs[] | [(if .status == "queued" or .status == "waiting" or .status == "pending" or .status == "requested" then "U" else "S" end), ((.name // "") | if . == "" then "unnamed" else . end)] | @tsv' 2>err.txt); then
         JOBS_OK=0
         JOBS=""
+        JOBS_ERR=$(head -c 200 err.txt | tr -d '\n')
       fi
       JOBS_TOTAL=0
+      UNSTARTED_COUNT=0
       UNSTARTED=""
       JOBS_D=""
       while IFS=$'\t' read -r JFLAG J; do
         [ -z "${JFLAG:-}" ] && continue
         JOBS_TOTAL=$(( JOBS_TOTAL + 1 ))
         [ "$JFLAG" = "U" ] || continue
+        UNSTARTED_COUNT=$(( UNSTARTED_COUNT + 1 ))
         UNSTARTED="${UNSTARTED:+${UNSTARTED}${NL}}${J}"
         JOBS_D="${JOBS_D:+${JOBS_D}, }\`$(safe "$J")\`"
       done <<< "$JOBS"
@@ -549,7 +553,7 @@ for REPO in $REPOS; do
       if [ "$BLOCKED" = "no" ]; then
         if [ "$JOBS_OK" -eq 0 ]; then
           BLOCKED=unknown
-        elif [ -n "$UNSTARTED" ]; then
+        elif [ "$UNSTARTED_COUNT" -gt 0 ]; then
           BLOCKED=yes
           UNSTARTED_BLOCK=1
         elif [ "$JOBS_TOTAL" -gt 0 ]; then
@@ -578,7 +582,7 @@ for REPO in $REPOS; do
             continue
           fi
           if [ "$HAS_JOBS" -eq 1 ]; then
-            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
+            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) in its latest attempt and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
             continue
           fi
           if [ "$UNLISTED" -eq 1 ]; then
@@ -588,7 +592,7 @@ for REPO in $REPOS; do
           finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** and NO later run of that workflow${BRANCH_D:+ on \`${BRANCH_D}\`} has executed since (nothing reached success, failure or timed_out, and nothing is running now) — it is holding its concurrency group, so later runs cannot start. Approve or cancel it: ${URL}"
           ;;
         *)
-          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**${JOBS_D:+ (unstarted job(s): ${JOBS_D})}. Could not establish from its jobs and the later runs of workflow \`${WFID}\` whether it is blocking its concurrency group. This is UNVERIFIED — treat as blocking until checked: ${URL}"
+          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**${JOBS_D:+ (unstarted job(s): ${JOBS_D})}. Could not establish from its jobs and the later runs of workflow \`${WFID}\` whether it is blocking its concurrency group${JOBS_ERR:+ (its jobs could not be read: ${JOBS_ERR})}. This is UNVERIFIED — treat as blocking until checked: ${URL}"
           ;;
       esac
     done <<< "$RUNS"

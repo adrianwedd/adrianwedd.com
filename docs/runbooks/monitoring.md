@@ -110,6 +110,8 @@ Break these and the monitoring gets worse, not better.
     zombie record (queued forever, no jobs, uncancellable) therefore alerts
     until someone checks the conditions written beside the list, including
     the workflow's concurrency key, and adds `owner/repo:run_id`.
+    A run that has jobs, none of them waiting to start, yet is still
+    `queued` is reported hourly as well, for as long as it stays that way.
   - For `waiting` and `queued`, discovery merges the repo-wide
     `runs?status=` listing with each workflow's own listing. On 2026-12-09
     the repo-wide filter omitted one of two `waiting` runs for several

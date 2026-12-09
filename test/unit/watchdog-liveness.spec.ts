@@ -297,13 +297,32 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     expect(notes).toHaveLength(0);
   });
 
+  it('counts an unstarted job with an empty name, on a listed run too', () => {
+    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('')] });
+    const later = run({ hoursAgo: 10, jobs: [ran('build')] });
+    const { findings, notes } = sweep([stuck, later], [], [], [stuck.id]);
+    const hit = findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain('job(s) `unnamed` still not started');
+    expect(notes).toHaveLength(0);
+  });
+
+  it('counts jobs across pages', () => {
+    const jobs = Array.from({ length: 131 }, (_, i) => ran(`shard ${i}`));
+    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs });
+    const later = run({ hoursAgo: 10, jobs: [ran('build')] });
+    const hit = sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain('It has 131 job(s) in its latest attempt');
+  });
+
   it('does not exempt a listed run that has jobs, even if none is unstarted', () => {
     const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [ran('detect'), ran('build')] });
     const later = run({ hoursAgo: 10, jobs: [ran('build')] });
     const { findings, notes } = sweep([stuck, later], [], [], [stuck.id]);
     const hit = findings.filter((f) => f.includes(stuck.html_url));
     expect(hit).toHaveLength(1);
-    expect(hit[0]).toContain('It has 2 job(s) and none of them is waiting to start');
+    expect(hit[0]).toContain('It has 2 job(s) in its latest attempt and none of them is waiting to start');
     expect(hit[0]).not.toContain('KNOWN_ZOMBIES');
     expect(notes).toHaveLength(0);
   });
@@ -409,7 +428,7 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     const { findings, notes } = sweep([stuck, later], [`runs/${stuck.id}/jobs`]);
     const hit = findings.filter((f) => f.includes(stuck.html_url));
     expect(hit).toHaveLength(1);
-    expect(hit[0]).toContain('whether it is blocking its concurrency group. This is UNVERIFIED');
+    expect(hit[0]).toContain('(its jobs could not be read: gh: HTTP 502: Bad Gateway (fake)). This is UNVERIFIED');
     expect(notes).toHaveLength(0);
   });
 
