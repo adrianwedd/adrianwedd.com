@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Personal website for Adrian Wedd. Astro 6 (static) on GitHub Pages. Dark-first design, botanical earth-tone palette.
+Personal website for Adrian Wedd. Astro 7 (static) on GitHub Pages. Dark-first design, botanical earth-tone palette.
 
 ## Stack
 
-- **Framework:** Astro 6, TypeScript strict
+- **Framework:** Astro 7, TypeScript strict
 - **Styling:** Tailwind CSS 4 via `@theme` block in `src/styles/global.css` (no `tailwind.config.*`)
 - **Islands:** Preact in `src/components/islands/` (13 islands, client-hydrated)
 - **Content:** Astro Content Collections — blog, projects, gallery, audio (`src/content/`)

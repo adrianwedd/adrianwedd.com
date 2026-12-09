@@ -43,7 +43,7 @@ of it.
 ## 1. INTENT
 
 Content is the product; code exists only to publish it safely. This repo is
-Adrian Wedd's personal site (Astro 6 static, GitHub Pages) plus its publishing
+Adrian Wedd's personal site (Astro 7 static, GitHub Pages) plus its publishing
 pipeline: Cloudflare Workers (`worker/` social automation, `worker-csp/`,
 `worker-mta-sts/`) and NotebookLM media-kit tooling (`scripts/notebooklm/`).
 "Done" for any change = the CI-equivalent gates pass, published URLs remain
@@ -52,9 +52,11 @@ instruction.
 
 Deliberately NOT: server-rendered (fully static; the CSP worker only rewrites
 at the edge); a place for secrets (GitHub secrets / wrangler secrets /
-gitignored files only); framework-everywhere (islands only); auto-deployed
-workers (CI deploys the site only; workers deploy manually). OBSERVED
-throughout config and CI.
+gitignored files only); framework-everywhere (islands only); unattended
+worker deploys (the site deploys on merge; a worker deploys only through
+`worker-deploy.yml` after a human approves the `worker-production`
+environment, or by a manual `wrangler deploy`). OBSERVED throughout config
+and CI (`worker-deploy.yml`, `docs/runbooks/worker-deploy.md`).
 
 ## 2. INVARIANTS
 
@@ -86,7 +88,7 @@ Forbidden first. Each names the "helpful improvement" that violates it.
 - Content descriptions ≤ 160 chars; all frontmatter must pass
   `node scripts/validate-content.js`. OBSERVED (script + CI).
 - Never generate an href from a collection ID without `slug()` from
-  `src/lib/utils.ts` — Astro 6 IDs include `.md`. The "helpful" direct
+  `src/lib/utils.ts` — Astro collection IDs include `.md`. The "helpful" direct
   `entry.id` interpolation 404s. OBSERVED (CLAUDE.md + utils.ts).
 - Interactive scripts must follow the View Transitions pattern (is:inline +
   `documentElement.dataset` sentinel + event delegation + lazy lookups +
@@ -208,8 +210,10 @@ Executors never relitigate these.
   `modify_config.py`, `put_payload.json`, `tunnel_config.json` (exposes a
   live Cloudflare tunnel ID and home-LAN topology), `TOMORROW.md`.
   OBSERVED (untracked, unrelated to the site).
-- Assuming merged worker code is deployed. Workers deploy manually. Tell:
-  claiming a worker fix is "live" after merge without a `wrangler deploy`.
+- Assuming merged worker code is deployed. A merge only queues a
+  `worker-deploy.yml` run that waits for human approval. Tell: claiming a
+  worker fix is "live" after merge without an approved deploy run (or a
+  `wrangler deploy`) and a clean drift check.
 - Trusting CLAUDE.md/AGENTS.md/GEMINI.md over the code or this file — parts
   are stale (collection count; an old 64k-audio step). If code, CLAUDE.md,
   and this file conflict with EACH OTHER, reconcile them (code wins on what
