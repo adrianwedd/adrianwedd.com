@@ -138,7 +138,7 @@ const unstarted = (name: string, status = 'queued'): Job => ({
   name,
   status,
   conclusion: null,
-  started_at: iso(1),
+  started_at: null,
   runner_name: null,
 });
 
@@ -151,7 +151,18 @@ describe('watchdog §3: the #867 incident, replayed from captured API data', () 
     // safe() strips markdown metacharacters, parentheses included, from names it displays.
     expect(hit[0]).toContain('`deploy  social, worker, adrianwedd-social, true `');
     expect(notes.join('\n')).not.toContain('43335753701');
-    expect(out).toMatch(/^count=1$/m);
+    expect(out).toMatch(/^count=2$/m);
+  });
+
+  it('reports the deploy that sat `pending` behind it for two days', () => {
+    // The victim. Its run status is `pending`, which the old check never listed.
+    const { findings } = sweep(incident());
+    const hit = findings.filter((f) => f.includes('/actions/runs/47771846508'));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toMatch(/`pending` for \*\*4\dh\*\*/);
+    expect(hit[0]).toContain('`deploy  social, worker, adrianwedd-social, true `');
+    // Nine minutes old at capture: under the threshold.
+    expect(findings.join('\n')).not.toContain('48263291907');
   });
 
   it('still catches it if the run shows as `queued`: the nightly drift-checks do not excuse an unstarted job', () => {
@@ -187,7 +198,8 @@ describe('watchdog §3: discovery', () => {
 
   it('reports UNVERIFIED discovery when a workflow listing fails', () => {
     const { findings } = sweep([run({ hoursAgo: 3 })], ['workflows/777/runs \\{"status":"waiting"']);
-    expect(findings.filter((f) => f.includes('workflow `777`') && f.includes('UNVERIFIED'))).toHaveLength(1);
+    expect(findings.filter((f) => f.includes('1 workflow(s)') && f.includes('first: `777`'))).toHaveLength(1);
+    expect(findings).toHaveLength(1);
   });
 });
 
@@ -224,12 +236,12 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     const { findings, notes } = sweep([stuck, other, later], [], [], [other.id]);
     const hit = findings.filter((f) => f.includes(stuck.html_url));
     expect(hit).toHaveLength(1);
-    expect(hit[0]).toContain(`add \`${REPO}:${stuck.id}\` to KNOWN_ZOMBIES`);
+    expect(hit[0]).toContain(`List it as \`${REPO}:${stuck.id}\` in KNOWN_ZOMBIES`);
     expect(findings).toHaveLength(1);
     expect(notes.filter((n) => n.includes(other.html_url))).toHaveLength(1);
   });
 
-  it('does not exempt a listed zombie once later runs stop executing', () => {
+  it('does not exempt a listed zombie when no later run has ever executed', () => {
     const zombie = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [] });
     const { findings } = sweep([zombie], [], [], [zombie.id]);
     expect(findings.filter((f) => f.includes(zombie.html_url) && f.includes('NO later run'))).toHaveLength(1);
@@ -274,18 +286,38 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     for (const r of stuck) expect(findings.filter((f) => f.includes(r.html_url))).toHaveLength(1);
   });
 
-  it('judges the latest attempt: a job that ran in attempt 1 and is queued again in attempt 2 alerts', () => {
+  it('reads only the latest attempt’s jobs', () => {
     const stuck = run({
       hoursAgo: 30,
       status: 'queued',
       conclusion: null,
       jobs: [
+        { ...unstarted('first-attempt-only'), attempt: 1 },
         { ...ran('deploy'), attempt: 1 },
         { ...unstarted('deploy'), attempt: 2 },
       ],
     });
     const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
-    expect(sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url))).toHaveLength(1);
+    const hit = sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain('job(s) `deploy` still not started');
+    expect(hit[0]).not.toContain('first-attempt-only');
+  });
+
+  it('discovers aged runs in the `pending` and `requested` statuses', () => {
+    const stuck = ['pending', 'requested'].map((status) =>
+      run({ hoursAgo: 30, status, conclusion: null, jobs: [unstarted('deploy', 'pending')] }),
+    );
+    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
+    const { findings } = sweep([...stuck, later]);
+    for (const r of stuck) expect(findings.filter((f) => f.includes(r.html_url))).toHaveLength(1);
+  });
+
+  it('reports many failed workflow listings as one finding per status', () => {
+    const runs = [1, 2, 3].map((n) => run({ hoursAgo: 3, workflow_id: 800 + n, path: `.github/workflows/w${n}.yml` }));
+    const { findings } = sweep(runs, ['workflows/80\\d/runs \\{"status":"queued"']);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toContain('`queued` runs for 3 workflow(s)');
   });
 
   it('finds an unstarted job on the second page of a run’s jobs', () => {

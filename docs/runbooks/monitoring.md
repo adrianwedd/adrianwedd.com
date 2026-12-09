@@ -101,14 +101,15 @@ Break these and the monitoring gets worse, not better.
   - An aged `waiting` run is always a finding. There is no zombie exemption,
     so an approval left more than `STUCK_PENDING_HOURS` alerts hourly until
     it is approved or cancelled.
-  - An aged `queued` run is always a finding too, unless it is listed in
-    `KNOWN_ZOMBIES` in the script and later runs of its workflow are still
-    executing. The API exposes no concurrency group on any payload, so
-    neither a later job of the same name running, nor a later run of the
-    workflow executing, proves a group is free: a group can be keyed on an
-    input or ref that neither shows. A new GitHub zombie record (queued
-    forever, no jobs, uncancellable) therefore alerts until someone confirms
-    it blocks nothing and adds `owner/repo:run_id` to the list.
+  - An aged `queued`, `pending` or `requested` run is always a finding too,
+    unless it is listed in `KNOWN_ZOMBIES` in the script and at least one
+    later run of its workflow has executed. The API exposes no concurrency
+    group on any payload, so neither a later job of the same name running,
+    nor a later run of the workflow executing, proves a group is free: a
+    group can be keyed on an input or ref that neither shows. A new GitHub
+    zombie record (queued forever, no jobs, uncancellable) therefore alerts
+    until someone checks the conditions written beside the list, including
+    the workflow's concurrency key, and adds `owner/repo:run_id`.
   - Discovery merges the repo-wide `runs?status=` listing with each
     workflow's own listing. On 2026-12-09 the repo-wide filter omitted one
     of two `waiting` runs for several minutes.
