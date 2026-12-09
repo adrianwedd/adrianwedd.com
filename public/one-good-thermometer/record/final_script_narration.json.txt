@@ -1,0 +1,80 @@
+{
+ "voice": "cast-elspeth",
+ "note": "Spoken text is spelled out for the synthesiser. 'lead' is silence before a line, in seconds; 'tail' is held after a scene's last line. Every factual sentence is traced in ../PROVENANCE.md.",
+ "scenes": [
+  {"id": "A", "name": "One bottle", "tail": 9.5, "lines": [
+   {"id": "a1", "lead": 6.0, "text": "October, nineteen forty-four. Off the east coast of Tasmania, someone lowers a sampling bottle into the sea."},
+   {"id": "a2", "lead": 1.4, "text": "Ten point nine degrees."},
+   {"id": "a3", "lead": 1.8, "text": "It is the first reading in a record that now runs for eighty-two years."},
+   {"id": "a4", "lead": 3.0, "text": "In this film, every point of light is a measurement. Nothing has been added to fill the dark."}
+  ]},
+  {"id": "B", "name": "The record", "tail": 6.0, "lines": [
+   {"id": "b1", "lead": 3.0, "text": "For sixty-four years, the question was asked by hand. A boat, a bottle; about once every three weeks, when things went well."},
+   {"id": "b2", "lead": 3.5, "text": "Each row is a year: warm where it begins and ends, in summer; cold in the middle."},
+   {"id": "b3", "lead": 3.5, "text": "What you are hearing is the record itself. Each note is one measurement. Warmer water sounds higher."},
+   {"id": "b4", "lead": 7.0, "text": "Seven hundred and thirty readings, in sixty-four years."},
+   {"id": "b5", "lead": 6.0, "text": "Then, in two thousand and eight, a mooring went in. The same water has been measured almost every hour since."},
+   {"id": "b6", "lead": 5.0, "text": "What changed here is the observer. Not only the ocean."}
+  ]},
+  {"id": "C", "name": "The lean", "tail": 3.0, "lines": [
+   {"id": "c1", "lead": 2.0, "text": "Take the seasons out, and look along the years."},
+   {"id": "c2", "lead": 3.5, "text": "The record leans. About a fifth of a degree every decade; somewhere between point one six, and point two six."},
+   {"id": "c3", "lead": 1.8, "text": "The twenty-twenties, so far, are about one point four degrees warmer than the nineteen-fifties."},
+   {"id": "c4", "lead": 2.5, "text": "The warming holds. That was never the hard part."}
+  ]},
+  {"id": "D", "name": "Above what?", "tail": 3.5, "lines": [
+   {"id": "d1", "lead": 2.5, "text": "The hard part is a smaller question. Since late twenty twenty-three, how often has this water been above the heatwave threshold?"},
+   {"id": "d2", "lead": 1.5, "text": "A marine heatwave is defined against a threshold: the temperature that only one day in ten exceeds, at that time of year, over some reference period."},
+   {"id": "d3", "lead": 2.5, "text": "So here is a threshold. It is not a measurement. It is a line somebody drew."},
+   {"id": "d4", "lead": 1.8, "text": "Draw it from all eighty years, as the published climatology does, and the answer is forty-four percent."},
+   {"id": "d5", "lead": 2.4, "text": "Draw it from nineteen ninety-one to twenty twenty. Thirty."},
+   {"id": "d6", "lead": 2.4, "text": "Let it follow the sea, using the twenty years before each year. Twenty-five."},
+   {"id": "d7", "lead": 2.4, "text": "Take a straight, eighty-year trend out first. Seventeen."},
+   {"id": "d8", "lead": 2.8, "text": "Not one light moved. The water did not change. The line it is judged against did."},
+   {"id": "d9", "lead": 1.6, "text": "All four answers are correct. Each one answers a different question."},
+   {"id": "d10", "lead": 2.2, "text": "And each is softer than it sounds. Warm days arrive in clumps, so the forty-four comes with an interval that runs from twenty-five, to sixty-two."}
+  ]},
+  {"id": "E", "name": "The dark between", "tail": 3.5, "lines": [
+   {"id": "e1", "lead": 2.0, "text": "Now, look down."},
+   {"id": "e2", "lead": 3.5, "text": "The mooring carries two thermometers. One near twenty metres. One near eighty-five, just above the seabed."},
+   {"id": "e3", "lead": 1.6, "text": "Between them: sixty-four metres of water, with nothing in it that measures temperature."},
+   {"id": "e4", "lead": 2.8, "text": "There is a published product meant for that space: the readings, interpolated onto a ladder of depths. For this mooring, it is ninety-nine and a half percent empty."},
+   {"id": "e5", "lead": 1.6, "text": "A hundred and fifty-five thousand hours. Seven hundred and seven of them hold a value."},
+   {"id": "e6", "lead": 2.2, "text": "The reason is one rule in the code: never interpolate between sensors more than fifty metres apart. Whether or not it was written with a mooring like this in mind, the rule refuses to draw a line through water nobody measured."},
+   {"id": "e7", "lead": 2.0, "text": "And the hours it does fill are the strange ones: the hours when the mooring was out of its usual shape."}
+  ]},
+  {"id": "F", "name": "Flagged good", "tail": 3.5, "lines": [
+   {"id": "f1", "lead": 2.0, "text": "On the seabed, there is a second instrument: a current profiler, that also records temperature. A few metres above it sits the precision sensor."},
+   {"id": "f2", "lead": 1.6, "text": "Across twenty-eight deployments, and a hundred and fifteen thousand shared hours, the two agree to about a tenth of a degree."},
+   {"id": "f3", "lead": 2.5, "text": "Then, in May, twenty twenty-five, one of them leaves."},
+   {"id": "f4", "lead": 5.0, "text": "Thirty-six degrees. At ninety metres. Off Tasmania."},
+   {"id": "f5", "lead": 2.0, "text": "The instrument had not moved. And in the public files, every one of those readings is flagged: good."},
+   {"id": "f6", "lead": 1.8, "text": "The automatic test asks whether a temperature lies between minus two and a half, and forty. Thirty-six does. The test did what it was built to do."},
+   {"id": "f7", "lead": 2.6, "text": "So. Every light is a measurement. Not every measurement is true."},
+   {"id": "f8", "lead": 2.0, "text": "Whether anyone noticed is not something the public files can say. That is an absence of evidence, and nothing more."}
+  ]},
+  {"id": "G", "name": "The correction", "tail": 3.5, "lines": [
+   {"id": "g1", "lead": 2.0, "text": "And then, the analysis caught itself."},
+   {"id": "g2", "lead": 2.2, "text": "For eleven days, over the new year of twenty twelve, the upper thermometer was not at twenty metres. It was a metre and a half below the surface, reading two degrees warmer. Why the mooring rode so high is not known."},
+   {"id": "g3", "lead": 1.6, "text": "The published record leaves those days empty. This analysis had kept them, and counted them as twenty-metre water."},
+   {"id": "g4", "lead": 1.8, "text": "Its author checked whether that mattered, and reported that it changed nothing. The check was wrong. It removed the days, but never redrew the line they had helped to draw. And the test written to confirm the result simply asserted the zero it had produced."},
+   {"id": "g5", "lead": 1.8, "text": "Two readers found the same bug, independently. Done properly, two hundred and twenty-two days become two hundred and twenty-five."},
+   {"id": "g6", "lead": 2.2, "text": "Three days."},
+   {"id": "g6b", "lead": 2.0, "text": "One larger claim, that this sea has become more changeable, did not survive at all. It was withdrawn."},
+   {"id": "g7", "lead": 2.4, "text": "The first reviews found no errors of arithmetic. What they found, mostly, were words that claimed more than the numbers could carry."}
+  ]},
+  {"id": "H", "name": "What holds", "tail": 7.0, "lines": [
+   {"id": "h1", "lead": 2.5, "text": "So what can one good thermometer tell you?"},
+   {"id": "h2", "lead": 1.6, "text": "That this water has warmed. About a fifth of a degree a decade, for eighty years. That holds."},
+   {"id": "h3", "lead": 1.6, "text": "That, how unusual is this, has no answer, until you say: compared with what."},
+   {"id": "h4", "lead": 1.6, "text": "That it speaks, loosely, for the reefs nearby, which share its slow swings. Whether it speaks for the estuaries, these data cannot say."},
+   {"id": "h5", "lead": 2.0, "text": "It is a record of temperature, not of harm. Nothing here measures what warm water did to kelp, or fish, or anything alive."},
+   {"id": "h6", "lead": 1.8, "text": "And the people who keep the mooring have not yet been asked what they know. Asking is the next step."},
+   {"id": "h7", "lead": 3.5, "text": "Eighty-two years ago, someone lowered a bottle into this water, to ask it one thing."},
+   {"id": "h8", "lead": 1.3, "text": "How warm are you?"},
+   {"id": "h9", "lead": 2.2, "text": "The question has not changed. Everything used to answer it has: the instrument; the timetable; the line that decides what counts as warm."},
+   {"id": "h10", "lead": 2.6, "text": "Nearly seven thousand lights. Not one of them explains itself."}
+  ]}
+ ],
+ "credits_seconds": 16
+}

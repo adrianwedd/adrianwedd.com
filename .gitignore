@@ -87,3 +87,6 @@ scripts/notebooklm/staging/
 
 # Disposable imports recreated from public artwork by astro.config.mjs
 /src/assets/generated-heroes/
+
+# One Good Thermometer: local copies of media served from R2 (scripts/one-good-thermometer/prepare.py)
+public/ogt-media-local/

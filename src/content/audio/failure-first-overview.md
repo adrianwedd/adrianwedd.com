@@ -5,7 +5,6 @@ date: 2026-02-09
 tags: ['notebooklm', 'ai-safety', 'adversarial', 'research']
 audioUrl: 'https://cdn.adrianwedd.com/notebook-assets/failure-first/audio.m4a'
 duration: '12:44'
-relatedProject: 'failure-first'
 ---
 
 The instinct didn't come from papers. It came from Greenpeace's Actions unit — coordinating direct operations where the optimistic plan was the dangerous plan. You enumerate failure modes before you move, because the cost of not doing so is people getting hurt. Bring that habit into AI evaluation and it turns out to be exactly what the field is missing.

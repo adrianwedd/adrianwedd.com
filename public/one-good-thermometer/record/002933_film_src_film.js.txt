@@ -1,0 +1,51 @@
+import * as THREE from "three";
+import { clamp, lerp, ramp, kf, spline, window_, utc, DAY, cueLayer, fmtDate, ease, easeOut } from "./core.js";
+import { buildWorld, X, Z, HT, HA, Y0, Y1, WIDTH, ROW, FLOOR_T } from "./world.js";
+
+const W = 1920, H = 1080;
+const q = new URLSearchParams(location.search);
+
+function prepare(story) {            // same derived fields as site/js/main.js prepare()
+  story.mx = Object.fromEntries(story.matrix.map((m) => [m.id, m]));
+  const s = story.series, t0 = utc(s.start).getTime();
+  s.t0 = t0; s.date = (i) => new Date(t0 + i * DAY); s.index = (d) => Math.round((d - t0) / DAY);
+  s.w0 = s.index(utc(s.window_start));
+  s.anom = s.t20.map((v, i) => (v == null ? null : v - s.clim_mean[i]));
+  return story;
+}
+
+async function boot() {
+  const [story, coast, timing] = await Promise.all([
+    fetch("/site/data/story.json").then((r) => r.json()),
+    fetch("/site/data/coast.json").then((r) => r.json()),
+    fetch("timing.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  ]);
+  prepare(story);
+  await Promise.all(["700 60px Archivo", "400 40px Newsreader", "italic 400 40px Newsreader", "400 20px 'Plex Mono'", "500 20px 'Plex Mono'"].map((f) => document.fonts.load(f)));
+
+  const canvas = document.getElementById("gl");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor("#050b0e", 1);
+  const camera = new THREE.PerspectiveCamera(34, W / H, 0.05, 200);
+  const world = buildWorld(story);
+  world.U.uPx.value = H;
+
+  const { default: build } = await import("./timeline.js");
+  const film = build({ story, coast, timing, world, camera, renderer, THREE });
+
+  const titles = cueLayer(document.getElementById("titles"), film.cues);
+  window.film = {
+    duration: film.duration, fps: 30,
+    renderAt(t) {
+      film.update(t);
+      renderer.render(world.scene, camera);
+      film.after?.(t);
+      titles(t);
+      return true;
+    },
+  };
+  if (q.has("t")) window.film.renderAt(parseFloat(q.get("t")));
+  if (q.has("play")) { const t0 = performance.now(), off = parseFloat(q.get("play")) || 0; const loop = () => { window.film.renderAt(off + (performance.now() - t0) / 1000); requestAnimationFrame(loop); }; loop(); }
+  document.documentElement.dataset.ready = "1";
+}
+boot().catch((e) => { console.error(e); document.documentElement.dataset.error = String(e && e.stack || e); });

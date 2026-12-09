@@ -28,18 +28,18 @@
     "lighthouse": "lhci autorun --config=.github/lighthouse/lighthouserc.json --upload.target=filesystem --upload.outputDir=.lighthouseci"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/markdown-remark": "^7.3.3",
-    "@astrojs/mdx": "^8.1.0",
-    "@astrojs/preact": "^6.1.0",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.4.7",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/preact": "^6.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.14",
     "preact": "^10.29.8",
     "satori": "^0.62.0",
     "sharp": "^0.35.3",
-    "tailwindcss": "^4.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": ">=5.0.0 <6.0.0"
   },
   "overrides": {
@@ -48,9 +48,8 @@
     "esbuild": "^0.28.1",
     "@grpc/grpc-js": "^1.14.6",
     "protobufjs": "^7.6.4",
-    "vite": "^8.3.5",
+    "vite": "^8.4.0",
     "tmp": "^0.2.6",
-    "sharp": "^0.35.3",
     "svgo": "^4.0.2",
     "fast-uri": "^3.1.4",
     "fflate": "^0.7.5",
@@ -63,7 +62,8 @@
       "js-yaml": "^3.15.0"
     },
     "@lhci/cli": {
-      "uuid": "^11.1.1"
+      "uuid": "^11.1.1",
+      "chrome-launcher": "^1.2.1"
     },
     "@babel/core": "^7.29.6",
     "brace-expansion@2": "2.1.2",
@@ -84,7 +84,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@typescript-eslint/parser": "^8.71.2",
     "eslint": "^10.13.0",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-astro": "^3.2.3",
     "gray-matter": "^4.0.3",
     "node-html-parser": "^9.0.4",
     "pagefind": "^1.5.0",

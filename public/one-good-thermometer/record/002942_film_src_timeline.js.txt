@@ -1,0 +1,26 @@
+// PROTOTYPE timeline: the opening movement only, to test the look and the capture pipeline.
+import { clamp, lerp, ramp, kf, spline, window_, fmtDate, ease, easeOut } from "./core.js";
+import { X, Z, HT, HA, Y0, Y1, WIDTH, ROW } from "./world.js";
+
+export default function build({ story, world, camera, THREE }) {
+  const { U, obs, nBottle } = world;
+  const first = obs[0];
+  const cues = [
+    { a: 2.5, b: 9, cls: "lower mono", html: `<b>${fmtDate(first.d)}</b> &nbsp;·&nbsp; ${first.v.toFixed(2)} °C &nbsp;·&nbsp; one bottle, about 20 m down` },
+    { a: 12, b: 60, cls: "upper", html: (t) => `<div class="eyebrow">Maria Island · 42.6° S 148.2° E</div><div class="display num" style="font-size:120px;margin-top:10px">${Math.floor(now(t))}</div>` },
+  ];
+  // the "now" cursor: what date the record has reached at film time t
+  const now = (t) => kf(t, [[0, 1944.70], [2.5, 1944.79], [9, 1945.0], [14, 1947], [50, 2008.3], [60, 2010.5], [80, 2026.31]], (k) => k);
+  return {
+    duration: 80, cues,
+    update(t) {
+      const n = now(t);
+      U.uNow.value = n;
+      const cz = Z(n);
+      const p = spline(t, [[0, [X(288) + 0.5, HT(10.9) + 0.25, Z(1944) + 1.6]], [9, [X(288) + 1.2, HT(11) + 0.6, Z(1944) + 3.2]], [16, [0.6, 2.6, Z(1947) + 9]], [50, [0.4, 3.0, Z(2008) + 11]], [62, [-1.0, 3.4, Z(2010) + 12]], [80, [-6.5, 4.2, Z(2026) + 9]]]);
+      const l = spline(t, [[0, [X(288), HT(10.9), Z(1944)]], [9, [X(300), HT(11.5), Z(1945)]], [16, [0, 0.4, Z(1947) - 4]], [50, [0, 0.4, Z(2008) - 3]], [62, [0, 0.3, Z(2010) - 4]], [80, [0, 0.2, Z(2018)]]]);
+      camera.position.set(...p); camera.lookAt(...l);
+      world.floorMat.opacity = 0.35 * ramp(t, 9, 16);
+    },
+  };
+}

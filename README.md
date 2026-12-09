@@ -4,7 +4,7 @@
 [![Lighthouse CI](https://github.com/adrianwedd/adrianwedd.com/actions/workflows/lighthouse.yml/badge.svg)](https://github.com/adrianwedd/adrianwedd.com/actions/workflows/lighthouse.yml)
 [![Content Pipeline](https://github.com/adrianwedd/adrianwedd.com/actions/workflows/content-pipeline.yml/badge.svg)](https://github.com/adrianwedd/adrianwedd.com/actions/workflows/content-pipeline.yml)
 
-Personal website of Adrian Wedd. Astro 6 on GitHub Pages. Dark-first design with a botanical earth-tone palette — plum-tinted darks, dusty copper accent.
+Personal website of Adrian Wedd. Astro 7 on GitHub Pages. Dark-first design with a botanical earth-tone palette — plum-tinted darks, dusty copper accent.
 
 ## Table of Contents
 
@@ -53,7 +53,7 @@ Content validation: `npm run validate` (required fields, descriptions ≤160 cha
 
 | Layer              | Technology                                                                   |
 | ------------------ | ---------------------------------------------------------------------------- |
-| **Framework**      | Astro 6, TypeScript strict, fully static output                              |
+| **Framework**      | Astro 7, TypeScript strict, fully static output                              |
 | **Styling**        | Tailwind CSS 4 with CSS custom properties for dark/light theming             |
 | **Islands**        | Preact for 13 interactive components                                         |
 | **Content**        | Astro Content Collections — blog, projects, gallery, audio                   |

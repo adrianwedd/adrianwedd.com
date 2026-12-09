@@ -63,6 +63,22 @@ jobs:
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
       - run: npm ci
         if: steps.scope.outputs.docs_only != 'true'
+      # Astro's image-transform cache. Re-encoding ~955 images is >90% of a cold
+      # build (measured: 118 s of 129.5 s locally; ~6.5-13 min on runners); with
+      # this restored the build takes seconds and its output is byte-identical
+      # to a cold build. Only the image cache is persisted: the content-layer
+      # data store is rebuilt each run, so stale content can never be restored.
+      # Keyed on the lockfile, so a dependency change (Astro, sharp) always
+      # gets a cold, fully re-encoded build. Restored after npm ci, which
+      # deletes node_modules.
+      - name: Restore Astro image cache
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.astro/assets
+          key: astro-assets-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            astro-assets-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
       - name: Astro type check
         if: steps.scope.outputs.docs_only != 'true'
         run: npx astro check

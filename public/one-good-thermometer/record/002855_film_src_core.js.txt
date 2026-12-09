@@ -1,0 +1,67 @@
+// Small deterministic animation helpers. Nothing here reads a clock: every value is a function of film time.
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, k) => a + (b - a) * k;
+export const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+export const easeOut = (k) => 1 - Math.pow(1 - k, 3);
+export const smooth = (k) => k * k * (3 - 2 * k);
+/** 0 before a, 1 after b, smooth between. */
+export const ramp = (t, a, b, f = smooth) => f(clamp((t - a) / (b - a)));
+/** 1 inside [a,b], fading over `fi` in and `fo` out. */
+export const window_ = (t, a, b, fi = 0.8, fo = fi) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b));
+
+/** Keyframes [[t, value], ...]; value is a number or an array of numbers. Eased per segment. */
+export function kf(t, keys, f = ease) {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    if (t <= keys[i][0]) {
+      const [t0, a] = keys[i - 1], [t1, b, fn] = keys[i];
+      const k = (fn || f)(clamp((t - t0) / (t1 - t0)));
+      return Array.isArray(a) ? a.map((v, j) => lerp(v, b[j], k)) : lerp(a, b, k);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+
+/** Catmull-Rom through keyframes of vectors: smooth camera paths without stops at each key. */
+export function spline(t, keys) {
+  const n = keys.length;
+  if (t <= keys[0][0]) return keys[0][1];
+  if (t >= keys[n - 1][0]) return keys[n - 1][1];
+  let i = 1; while (keys[i][0] < t) i++;
+  const p0 = keys[Math.max(0, i - 2)][1], p1 = keys[i - 1][1], p2 = keys[i][1], p3 = keys[Math.min(n - 1, i + 1)][1];
+  const k = smooth((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]));
+  return p1.map((_, j) => {
+    const a = p0[j], b = p1[j], c = p2[j], d = p3[j];
+    return 0.5 * ((2 * b) + (-a + c) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (-a + 3 * b - 3 * c + d) * k * k * k);
+  });
+}
+
+export const DAY = 86400000;
+export const utc = (s) => new Date(s.length <= 10 ? s + "T00:00:00Z" : s + (s.endsWith("Z") ? "" : "Z"));
+export const yearFrac = (d) => { const y = d.getUTCFullYear(), a = Date.UTC(y, 0, 1), b = Date.UTC(y + 1, 0, 1); return y + (d - a) / (b - a); };
+export const doy = (d) => Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / DAY);
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const fmtDate = (d) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+/** Text cues: [{ a, b, html, cls, style, fi, fo }] shown by opacity only. */
+export function cueLayer(host, cues) {
+  const nodes = cues.map((c) => {
+    const el = document.createElement("div");
+    el.className = "cue " + (c.cls || "");
+    if (c.style) el.style.cssText += c.style;
+    el.innerHTML = typeof c.html === "function" ? "" : c.html;
+    host.appendChild(el);
+    return el;
+  });
+  return (t) => cues.forEach((c, i) => {
+    const o = window_(t, c.a, c.b, c.fi ?? 0.9, c.fo ?? 0.9);
+    const el = nodes[i];
+    el.style.opacity = o.toFixed(3);
+    el.style.visibility = o > 0.002 ? "visible" : "hidden";
+    if (o > 0.002 && typeof c.html === "function") { const h = c.html(t); if (el._h !== h) { el.innerHTML = h; el._h = h; } }
+    if (o > 0.002 && c.rise) el.style.transform = `translateY(${((1 - ramp(t, c.a, c.a + (c.fi ?? 0.9) + 0.6, easeOut)) * c.rise).toFixed(2)}px)`;
+  });
+}
+
+/** Deterministic pseudo-random in [0,1) from an integer. */
+export const hash = (n) => { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

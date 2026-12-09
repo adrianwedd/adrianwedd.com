@@ -1,0 +1,25 @@
+---
+/** One paragraph of the commission's cut section; highlights the precision instruction. */
+interface Props {
+  p: string;
+}
+const { p } = Astro.props;
+const honesty =
+  'Be precise about what you have actually watched, heard and verified, and what remains outside your perceptual capabilities.';
+---
+
+{
+  p.startsWith('#') ? (
+    <p class="mt-4 mb-1 font-semibold">{p.replace(/^#+\s*/, '')}</p>
+  ) : p.includes(honesty) ? (
+    <p class="my-2">
+      {p.split(honesty)[0]}
+      <mark style="background:color-mix(in srgb, var(--color-status-experiment) 22%, transparent);color:var(--color-text);padding:0 0.15em">
+        {honesty}
+      </mark>
+      {p.split(honesty)[1]}
+    </p>
+  ) : (
+    <p class="my-2">{p}</p>
+  )
+}

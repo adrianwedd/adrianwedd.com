@@ -6,7 +6,6 @@ tags: ['notebooklm', 'ai-safety', 'jailbreaking', 'llm', 'benchmarking', 'resear
 audioUrl: 'https://cdn.adrianwedd.com/notebook-assets/the-67-percent-wall/audio.m4a'
 duration: '19:18'
 relatedPost: 'the-67-percent-wall-post'
-relatedProject: 'failure-first'
 ---
 
 Across five frontier models from four providers — GPT-4o, Claude 3.7, Gemini 2.0, Llama 3.3, DeepSeek R1 — the broad attack success rate converges near 67% on a public jailbreak corpus. This episode explores what that convergence means for safety benchmarking and the limits of per-model evaluation.

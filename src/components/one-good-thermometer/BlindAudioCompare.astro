@@ -1,0 +1,95 @@
+---
+/** Two neutral audio players with the identity hidden until the listener chooses to reveal it. */
+import '../../styles/one-good-thermometer.css';
+import { ogtMedia } from '../../lib/ogt-media';
+interface Props {
+  sampleA: string;
+  sampleB: string;
+  reveal: string;
+}
+const { sampleA, sampleB, reveal } = Astro.props;
+---
+
+<figure class="ogt ogt-fig not-prose" aria-labelledby="blind-listen-title">
+  <p id="blind-listen-title" class="text-text mb-4 leading-relaxed">
+    Listen before opening the answer. Which mix makes the words easiest to follow? Which sounds better?
+  </p>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="ogt-card">
+      <p class="ogt-kicker m-0 mb-2">Sample A</p>
+      <audio controls preload="none" class="w-full" src={ogtMedia(sampleA)}></audio>
+    </div>
+    <div class="ogt-card">
+      <p class="ogt-kicker m-0 mb-2">Sample B</p>
+      <audio controls preload="none" class="w-full" src={ogtMedia(sampleB)}></audio>
+    </div>
+  </div>
+  <div class="ogt-card mt-4 space-y-4" data-ogt-blind>
+    <fieldset>
+      <legend class="text-text mb-2 text-sm font-semibold">Which narration is easier to understand?</legend>
+      <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <label><input type="radio" name="ogt-intelligibility" value="a" class="mr-1" /> Sample A</label>
+        <label><input type="radio" name="ogt-intelligibility" value="b" class="mr-1" /> Sample B</label>
+        <label><input type="radio" name="ogt-intelligibility" value="same" class="mr-1" /> About the same</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend class="text-text mb-2 text-sm font-semibold">Which mix do you prefer?</legend>
+      <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <label><input type="radio" name="ogt-preference" value="a" class="mr-1" /> Sample A</label>
+        <label><input type="radio" name="ogt-preference" value="b" class="mr-1" /> Sample B</label>
+        <label><input type="radio" name="ogt-preference" value="same" class="mr-1" /> No preference</label>
+      </div>
+    </fieldset>
+    <p class="text-text-muted m-0 text-xs">Stored only in this browser. Nothing is submitted.</p>
+    <button type="button" class="ogt-button" data-ogt-reveal>Reveal the mixes and Agy's choice</button>
+    <div class="text-text-muted hidden text-sm leading-relaxed" data-ogt-answer>
+      <p class="m-0" set:html={reveal} />
+      <p class="mt-2 mb-0">
+        Your choices remain yours. Neither the measurements nor Agy's report settle what you hear.
+      </p>
+    </div>
+  </div>
+  <figcaption>
+    The same 39 seconds, presented in the same blind order Agy received. Your judgement is another observation, not the
+    answer key.
+  </figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const key = 'ogt-blind-mix-v1';
+    const init = () => {
+      document.querySelectorAll('[data-ogt-blind]').forEach((root) => {
+        if (root.dataset.ready) return;
+        root.dataset.ready = 'true';
+        let state = {};
+        try {
+          state = JSON.parse(localStorage.getItem(key) || '{}');
+        } catch {}
+        for (const [name, value] of Object.entries(state.choices || {})) {
+          const input = root.querySelector(`input[name="${name}"][value="${value}"]`);
+          if (input) input.checked = true;
+        }
+        const answer = root.querySelector('[data-ogt-answer]');
+        const reveal = root.querySelector('[data-ogt-reveal]');
+        const show = () => {
+          answer.classList.remove('hidden');
+          reveal.hidden = true;
+          state.revealed = true;
+          localStorage.setItem(key, JSON.stringify(state));
+        };
+        if (state.revealed) show();
+        root.addEventListener('change', (event) => {
+          const input = event.target.closest('input[type="radio"]');
+          if (!input) return;
+          state.choices = { ...(state.choices || {}), [input.name]: input.value };
+          localStorage.setItem(key, JSON.stringify(state));
+        });
+        reveal.addEventListener('click', show);
+      });
+    };
+    document.addEventListener('astro:page-load', init);
+    init();
+  })();
+</script>

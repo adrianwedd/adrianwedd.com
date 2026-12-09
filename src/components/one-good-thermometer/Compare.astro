@@ -1,0 +1,47 @@
+---
+/** Before and after, side by side: two audio clips or two video clips from the production. */
+import '../../styles/one-good-thermometer.css';
+import { ogtMedia } from '../../lib/ogt-media';
+interface Side {
+  file: string;
+  label: string;
+  note?: string;
+  poster?: string;
+}
+interface Props {
+  kind: 'audio' | 'video';
+  before: Side;
+  after: Side;
+  caption: string;
+  id?: string;
+}
+const { kind, before, after, caption, id } = Astro.props;
+---
+
+<figure class="ogt ogt-fig not-prose" id={id}>
+  <div class="grid gap-4 sm:grid-cols-2">
+    {
+      [before, after].map((s, i) => (
+        <div class="ogt-card">
+          <p class="ogt-kicker m-0 mb-2" style={i ? 'color:var(--color-accent)' : undefined}>
+            {s.label}
+          </p>
+          {kind === 'audio' ? (
+            <audio controls preload="none" class="w-full" src={ogtMedia(s.file)} />
+          ) : (
+            <video
+              controls
+              preload="none"
+              playsinline
+              class="aspect-video w-full rounded-md bg-black"
+              src={ogtMedia(s.file)}
+              poster={s.poster}
+            />
+          )}
+          {s.note && <p class="text-text-muted mt-2 mb-0 text-sm leading-snug" set:html={s.note} />}
+        </div>
+      ))
+    }
+  </div>
+  <figcaption set:html={caption} />
+</figure>

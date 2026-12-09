@@ -8,7 +8,7 @@ import {
   STUCK_QUEUE_GRACE_MS,
   CRON_PUBLISH_BATCH_CAP,
   CRON_PUBLISH_INTERVAL_MS,
-} from '../index';
+} from '../queue-health';
 
 // Cursor-paginating KV mock. Ignores the requested `limit` and paginates with a
 // fixed `pageSize` so we can exercise the page-count cap without allocating tens
