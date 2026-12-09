@@ -106,8 +106,8 @@ NL=$'\n'
 # Queued runs verified to be GitHub zombie records, as `owner/repo:run_id`.
 # A zombie is `queued` forever with no job ever assigned, cannot be
 # cancelled through the API, and blocks nothing. §3 exempts ONLY the runs
-# listed here, and only if at least one later run of the workflow has
-# executed. Whether the workflow is still running on time is §2's job.
+# listed here, and only if the run still has no jobs at all and at least
+# one later run of the workflow has executed. Whether the workflow is still running on time is §2's job.
 #
 # It used to exempt any queued run with no jobs once a later run of the
 # workflow had executed. That shape is also what a real block looks like
@@ -124,8 +124,11 @@ NL=$'\n'
 #     ref), OR a later run using the same key has executed.
 # "Nothing is queued behind it right now" is not evidence: the next run
 # with the blocked key may simply not have been triggered yet.
-#   Social Cron: schedule only, no inputs, static group.
-#   Uptime CI, Static Site CI: months of later runs of the same schedule.
+#   Social Cron: both records are schedule events, and social-cron.yml has
+#     no `concurrency:` key at all (checked 2026-12-10), so no run of it
+#     can block another. It does take a workflow_dispatch input.
+#   Uptime CI, Static Site CI: the group is keyed on the ref only, and
+#     later runs on the same branch have executed for months.
 #   adrianwedd.com 37655537619, 37655516725  Social Cron, queued 2026-10-07;
 #     the 10-minute schedule (no inputs) has run ever since.
 #   status 25906786991       Uptime CI, queued 2026-05-15.
@@ -164,7 +167,9 @@ note() { echo "- $1" >> notes.txt; }
 # `[re-authenticate](https://evil/)` link posted by a trusted account.
 # Neutralise the markdown/mention metacharacters and cap the length —
 # display only; the API probe below uses the RAW branch.
-safe() { local s="${1//[\`\[\]()@<>*_|]/ }"; printf '%.120s' "$s"; }
+# `:` goes too: GitHub autolinks a bare `https://…`, and without the
+# colon there is no scheme to link.
+safe() { local s="${1//[\`\[\]()@<>*_|:]/ }"; printf '%.120s' "$s"; }
 
 # ── 1. Disabled workflows ────────────────────────────────────────────
 # `state` is disabled_inactivity when GitHub auto-disables after 60
@@ -354,26 +359,33 @@ for REPO in $REPOS; do
       AGEH=$(( (NOW - START) / 3600 ))
       [ "$AGEH" -lt "$STUCK_PENDING_HOURS" ] && continue
 
-      # The stuck run's jobs that have not started. These are what hold
-      # (or wait on) a job-level concurrency group.
+      # The stuck run's jobs: how many there are, and which have not
+      # started. The unstarted ones are what hold (or wait on) a job-level
+      # concurrency group. The total matters separately: "no unstarted
+      # job" is not "no jobs", and only a run with none at all has the
+      # zombie shape.
       #
       # `filter=latest` is the API default, spelled out: only the newest
       # attempt's jobs say what the run is doing now.
       #
-      # A probe failure is remembered, not treated as "no jobs": an
-      # empty list below means a run-level exemption is allowed, so a
-      # failed read must never be mistaken for one.
+      # A probe failure is remembered, not treated as "no jobs": a
+      # failed read must never be mistaken for an empty list.
       JOBS_OK=1
-      if ! UNSTARTED=$(gh api --paginate "repos/${REPO}/actions/runs/${RUNID}/jobs?filter=latest&per_page=100" \
-           --jq '.jobs[] | select(.status == "queued" or .status == "waiting" or .status == "pending" or .status == "requested") | .name' 2>err.txt); then
+      if ! JOBS=$(gh api --paginate "repos/${REPO}/actions/runs/${RUNID}/jobs?filter=latest&per_page=100" \
+           --jq '.jobs[] | [(if .status == "queued" or .status == "waiting" or .status == "pending" or .status == "requested" then "U" else "S" end), ((.name // "") | if . == "" then "unnamed" else . end)] | @tsv' 2>err.txt); then
         JOBS_OK=0
-        UNSTARTED=""
+        JOBS=""
       fi
+      JOBS_TOTAL=0
+      UNSTARTED=""
       JOBS_D=""
-      while IFS= read -r J; do
-        [ -z "$J" ] && continue
+      while IFS=$'\t' read -r JFLAG J; do
+        [ -z "${JFLAG:-}" ] && continue
+        JOBS_TOTAL=$(( JOBS_TOTAL + 1 ))
+        [ "$JFLAG" = "U" ] || continue
+        UNSTARTED="${UNSTARTED:+${UNSTARTED}${NL}}${J}"
         JOBS_D="${JOBS_D:+${JOBS_D}, }\`$(safe "$J")\`"
-      done <<< "$UNSTARTED"
+      done <<< "$JOBS"
 
       # A `waiting` run gets NO zombie exemption (#867). `waiting` is a
       # pending decision: an environment approval or wait timer. While
@@ -402,8 +414,9 @@ for REPO in $REPOS; do
       # so later runs cannot start" for every aged run. For the zombies
       # that was simply false, and an hourly false alarm is how a
       # monitor teaches you to stop reading it. So test the claim: has a
-      # LATER run of this same workflow actually executed since? If yes,
-      # the group is demonstrably not blocked.
+      # LATER run of this same workflow actually executed since? If not,
+      # the run is blocking. If yes, that is necessary for an exemption
+      # but no longer sufficient: see the job gate and KNOWN_ZOMBIES.
       # Ask the API to COUNT completed runs of this workflow created
       # after the stuck one, rather than fetching the newest and
       # comparing timestamps. Two traps avoided:
@@ -524,18 +537,24 @@ for REPO in $REPOS; do
       # `name: deploy`). An earlier version of this gate accepted the
       # same-name match and would have gone quiet on exactly that.
       #
-      # A stuck run with NO unstarted jobs is the zombie shape, but the
+      # A stuck run with no jobs AT ALL is the zombie shape, but the
       # shape is not proof (see KNOWN_ZOMBIES): a workflow-level group
       # blocks before any job exists. Only a run verified by hand and
-      # listed there is exempt. Any other is a finding.
+      # listed there is exempt. Any other is a finding, and so is a run
+      # that has jobs, none of them unstarted, yet is still not running:
+      # that is not the shape that was verified, listed or not.
       UNSTARTED_BLOCK=0
       UNLISTED=0
+      HAS_JOBS=0
       if [ "$BLOCKED" = "no" ]; then
         if [ "$JOBS_OK" -eq 0 ]; then
           BLOCKED=unknown
         elif [ -n "$UNSTARTED" ]; then
           BLOCKED=yes
           UNSTARTED_BLOCK=1
+        elif [ "$JOBS_TOTAL" -gt 0 ]; then
+          BLOCKED=yes
+          HAS_JOBS=1
         elif ! printf '%s\n' "$KNOWN_ZOMBIES" | grep -Fxq -- "${REPO}:${RUNID}"; then
           BLOCKED=yes
           UNLISTED=1
@@ -556,6 +575,10 @@ for REPO in $REPOS; do
         yes)
           if [ "$UNSTARTED_BLOCK" -eq 1 ]; then
             finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** with job(s) ${JOBS_D} still not started. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed, but that does not show these jobs' concurrency groups are free: the API does not expose the group, so a job left unstarted this long is treated as blocked or blocking (#867). Approve or cancel it: ${URL}"
+            continue
+          fi
+          if [ "$HAS_JOBS" -eq 1 ]; then
+            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
             continue
           fi
           if [ "$UNLISTED" -eq 1 ]; then

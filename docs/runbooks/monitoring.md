@@ -102,17 +102,18 @@ Break these and the monitoring gets worse, not better.
     so an approval left more than `STUCK_PENDING_HOURS` alerts hourly until
     it is approved or cancelled.
   - An aged `queued`, `pending` or `requested` run is always a finding too,
-    unless it is listed in `KNOWN_ZOMBIES` in the script and at least one
-    later run of its workflow has executed. The API exposes no concurrency
+    unless it is listed in `KNOWN_ZOMBIES` in the script, still has no jobs
+    at all, and at least one later run of its workflow has executed. The API exposes no concurrency
     group on any payload, so neither a later job of the same name running,
     nor a later run of the workflow executing, proves a group is free: a
     group can be keyed on an input or ref that neither shows. A new GitHub
     zombie record (queued forever, no jobs, uncancellable) therefore alerts
     until someone checks the conditions written beside the list, including
     the workflow's concurrency key, and adds `owner/repo:run_id`.
-  - Discovery merges the repo-wide `runs?status=` listing with each
-    workflow's own listing. On 2026-12-09 the repo-wide filter omitted one
-    of two `waiting` runs for several minutes.
+  - For `waiting` and `queued`, discovery merges the repo-wide
+    `runs?status=` listing with each workflow's own listing. On 2026-12-09
+    the repo-wide filter omitted one of two `waiting` runs for several
+    minutes. `pending` and `requested` use the repo-wide listing only.
   - Cost: the per-workflow listing is two calls per workflow per hour. On
     2026-12-10 that was 39 workflows across the four repos, and a whole
     sweep measured about 150 API calls (3% of the hourly limit) in 90 s.

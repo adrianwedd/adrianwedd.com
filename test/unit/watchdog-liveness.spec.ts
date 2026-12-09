@@ -59,7 +59,8 @@ beforeAll(() => {
   }
 });
 
-function sweep(runs: Run[], fail: string[] = [], hide: number[] = [], zombies: number[] = []) {
+/** `zombies`: run ids listed under REPO, or a raw KNOWN_ZOMBIES value, or null to leave it unset. */
+function sweep(runs: Run[], fail: string[] = [], hide: number[] = [], zombies: number[] | string | null = []) {
   const dir = mkdtempSync(join(tmpdir(), 'wd-run-'));
   const fixture = join(dir, 'fixture.json');
   writeFileSync(fixture, JSON.stringify({ runs, fail, hide_from_repo_listing: hide }));
@@ -74,7 +75,11 @@ function sweep(runs: Run[], fail: string[] = [], hide: number[] = [], zombies: n
       GITHUB_OUTPUT: join(dir, 'out.txt'),
       GITHUB_RUN_ID: '999',
       HOME_REPO: REPO,
-      KNOWN_ZOMBIES: zombies.map((id) => `${REPO}:${id}`).join('\n'),
+      ...(zombies === null
+        ? {}
+        : {
+            KNOWN_ZOMBIES: typeof zombies === 'string' ? zombies : zombies.map((id) => `${REPO}:${id}`).join('\n'),
+          }),
       STUCK_PENDING_HOURS: '2',
       STUCK_RUNNING_HOURS: '6',
       UPPTIME_FRESH_MINUTES: '90',
@@ -247,7 +252,18 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     expect(findings.filter((f) => f.includes(zombie.html_url) && f.includes('NO later run'))).toHaveLength(1);
   });
 
-  it('lists the four zombies verified on 2026-12-10 by default', () => {
+  it('applies the built-in list when KNOWN_ZOMBIES is unset, and nothing when it is set empty', () => {
+    const zombie = run({ id: 37655537619, hoursAgo: 30, status: 'queued', conclusion: null, jobs: [] });
+    const later = run({ hoursAgo: 10, jobs: [ran('build')] });
+    const unset = sweep([zombie, later], [], [], null);
+    expect(unset.findings).toHaveLength(0);
+    expect(unset.notes.filter((n) => n.includes(zombie.html_url))).toHaveLength(1);
+    const empty = sweep([zombie, later], [], [], '');
+    expect(empty.findings.filter((f) => f.includes(zombie.html_url))).toHaveLength(1);
+    expect(empty.notes).toHaveLength(0);
+  });
+
+  it('lists exactly the four records verified on 2026-12-10', () => {
     const src = readFileSync(SCRIPT, 'utf8');
     const block = /KNOWN_ZOMBIES="\$\{KNOWN_ZOMBIES-\n([^}]*)\}"/.exec(src);
     expect(block?.[1].trim().split('\n')).toEqual([
@@ -256,6 +272,40 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
       'adrianwedd/status:25906786991',
       'adrianwedd/twitb-status:23797354811',
     ]);
+  });
+
+  it('matches a list entry only on the exact repo and run id', () => {
+    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [] });
+    const later = run({ hoursAgo: 10, jobs: [ran('build')] });
+    const near = [
+      `adrianwedd/status:${stuck.id}`, // right id, wrong repo
+      `${REPO}:${stuck.id}0`, // id is a prefix of the entry
+      `${REPO}:${String(stuck.id).slice(0, -1)}`, // entry is a prefix of the id
+      `${REPO}:${stuck.id} `, // trailing space
+      `${stuck.id}`, // bare id
+    ].join('\n');
+    const { findings, notes } = sweep([stuck, later], [], [], near);
+    expect(findings.filter((f) => f.includes(stuck.html_url))).toHaveLength(1);
+    expect(notes).toHaveLength(0);
+  });
+
+  it('does not exempt a listed run that has acquired an unstarted job', () => {
+    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
+    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
+    const { findings, notes } = sweep([stuck, later], [], [], [stuck.id]);
+    expect(findings.filter((f) => f.includes(stuck.html_url) && f.includes('still not started'))).toHaveLength(1);
+    expect(notes).toHaveLength(0);
+  });
+
+  it('does not exempt a listed run that has jobs, even if none is unstarted', () => {
+    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [ran('detect'), ran('build')] });
+    const later = run({ hoursAgo: 10, jobs: [ran('build')] });
+    const { findings, notes } = sweep([stuck, later], [], [], [stuck.id]);
+    const hit = findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain('It has 2 job(s) and none of them is waiting to start');
+    expect(hit[0]).not.toContain('KNOWN_ZOMBIES');
+    expect(notes).toHaveLength(0);
   });
 
   // A job's concurrency group can be keyed on something its displayed name
@@ -304,20 +354,35 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     expect(hit[0]).not.toContain('first-attempt-only');
   });
 
-  it('discovers aged runs in the `pending` and `requested` statuses', () => {
-    const stuck = ['pending', 'requested'].map((status) =>
+  it('discovers aged runs in the `pending` and `requested` statuses, with or without jobs', () => {
+    const stuck = ['pending', 'requested'].flatMap((status) => [
       run({ hoursAgo: 30, status, conclusion: null, jobs: [unstarted('deploy', 'pending')] }),
-    );
+      run({ hoursAgo: 30, status, conclusion: null, jobs: [] }),
+    ]);
     const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
-    const { findings } = sweep([...stuck, later]);
+    const { findings, notes } = sweep([...stuck, later]);
     for (const r of stuck) expect(findings.filter((f) => f.includes(r.html_url))).toHaveLength(1);
+    expect(findings).toHaveLength(4);
+    expect(notes).toHaveLength(0);
   });
 
   it('reports many failed workflow listings as one finding per status', () => {
     const runs = [1, 2, 3].map((n) => run({ hoursAgo: 3, workflow_id: 800 + n, path: `.github/workflows/w${n}.yml` }));
-    const { findings } = sweep(runs, ['workflows/80\\d/runs \\{"status":"queued"']);
-    expect(findings).toHaveLength(1);
-    expect(findings[0]).toContain('`queued` runs for 3 workflow(s)');
+    const { findings } = sweep(runs, ['workflows/80\\d/runs \\{"status":"(queued|waiting)"']);
+    expect(findings).toHaveLength(2);
+    expect(findings.filter((f) => f.includes('`queued` runs for 3 workflow(s)'))).toHaveLength(1);
+    expect(findings.filter((f) => f.includes('`waiting` runs for 3 workflow(s)'))).toHaveLength(1);
+  });
+
+  it('does not let a URL in a job name become a link', () => {
+    const stuck = run({
+      hoursAgo: 30,
+      status: 'waiting',
+      conclusion: null,
+      jobs: [unstarted('deploy https://evil.example/x @team', 'waiting')],
+    });
+    const [finding] = sweep([stuck]).findings;
+    expect(finding).toContain('`deploy https //evil.example/x  team`');
   });
 
   it('finds an unstarted job on the second page of a run’s jobs', () => {
