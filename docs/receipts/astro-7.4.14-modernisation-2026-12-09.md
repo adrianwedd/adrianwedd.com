@@ -161,13 +161,14 @@ commit SHA, restoring the newest entry for the same lockfile. Consequences:
   every run, so stale content cannot be restored into a deploy.
 - Branch-scoped caches can't flow from a PR into `main`.
 
-CI timings on this PR (`npm run build` step):
+CI timings on this PR (`npm run build` step; whole jobs went from ~14 min cold to
+70 s and 69 s warm):
 
 | run                                       | deploy.yml `build` | e2e.yml `smoke` |
 | ----------------------------------------- | ------------------ | --------------- |
 | #857 (main, before)                       | 391 s              | 790 s           |
 | 683d6699, cold (new lockfile, cache miss) | 778 s              | 787 s           |
-| next push, same lockfile (cache restored) | _pending_          | _pending_       |
+| dc5b9515, same lockfile (cache restored)  | 7 s                | 13 s            |
 
 ## Incremental static builds: investigated, not adopted
 
