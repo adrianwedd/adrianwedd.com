@@ -17,7 +17,7 @@ Supporting rules:
 
 ## Project
 
-Personal website for Adrian Wedd. Astro 6 on GitHub Pages. Dark-first design with botanical earth-tone palette (dusty copper accent).
+Personal website for Adrian Wedd. Astro 7 on GitHub Pages. Dark-first design with botanical earth-tone palette (dusty copper accent).
 
 ## Commands
 
@@ -43,9 +43,9 @@ The Astro site also has a Playwright E2E suite (`e2e/`), run in CI by `.github/w
 
 ## Stack
 
-- **Framework:** Astro 6 with TypeScript strict
+- **Framework:** Astro 7 with TypeScript strict
 - **Styling:** Tailwind CSS 4 with CSS custom properties for theming
-- **Islands:** Preact for interactive components (13 islands in `src/components/islands/`)
+- **Islands:** Preact for interactive components (in `src/components/islands/`)
 - **Content:** Astro Content Collections (blog, projects, gallery, audio, fixes, case-studies) in `src/content/`
 - **Search:** Pagefind (client-side WASM, indexed at build time)
 - **Hosting:** GitHub Pages via GitHub Actions (fully static output)
@@ -171,7 +171,7 @@ edge verify + auto-rollback + nightly drift check). See
 
 ## Key patterns
 
-- **Slug utility:** Astro 6 collection IDs include `.md` extension. Always use `slug()` from `src/lib/utils.ts` when generating hrefs from collection IDs.
+- **Slug utility:** Astro collection IDs include `.md` extension. Always use `slug()` from `src/lib/utils.ts` when generating hrefs from collection IDs.
 - **Image slug:** Use `imageSlug()` from `src/lib/utils.ts` for gallery image URLs derived from alt text.
 - **No custom fonts:** System font stack only — zero font downloads.
 - **Consent-first:** No tracking before user consent. ConsentBanner dispatches `consent-updated` CustomEvent. Use `dns-prefetch` (not `preconnect`) for GA4 origins — preconnect opens TCP/TLS before consent.

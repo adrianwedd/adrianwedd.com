@@ -1,10 +1,10 @@
 # GEMINI.md
 
-Personal website for Adrian Wedd. Astro 6 (static) on GitHub Pages. Dark-first design with botanical earth-tone palette.
+Personal website for Adrian Wedd. Astro 7 (static) on GitHub Pages. Dark-first design with botanical earth-tone palette.
 
 ## Project Overview
 
-- **Framework:** Astro 6 (TypeScript strict)
+- **Framework:** Astro 7 (TypeScript strict)
 - **Styling:** Tailwind CSS 4 with CSS custom properties for theming.
 - **Islands:** Preact for interactive components (`src/components/islands/`).
 - **Content:** Astro Content Collections (blog, projects, gallery, audio).
@@ -42,7 +42,7 @@ npm run fetch-analytics # Fetch GA4 data (build-time)
 - Register `astro:after-swap` listeners inside sentinel guards to re-initialize widgets.
 
 ### Content Collections (`src/content/`)
-- **IDs include extensions:** Astro 6 collection IDs include `.md` or `.mdx`.
+- **IDs include extensions:** Astro collection IDs include `.md` or `.mdx`.
 - **Slug Utility:** Always use `slug()` from `src/lib/utils.ts` to generate URLs from collection IDs (strips extensions and `-post` suffix).
 - **Permanent URLs:** Never rename a published content file as it changes the URL.
 - **Image handling:** Use `<Picture>` from `astro:assets` for all local images. Raw `<img>` for local paths is forbidden by CI.
