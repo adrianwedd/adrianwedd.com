@@ -101,15 +101,19 @@ Break these and the monitoring gets worse, not better.
   - An aged `waiting` run is always a finding. There is no zombie exemption,
     so an approval left more than `STUCK_PENDING_HOURS` alerts hourly until
     it is approved or cancelled.
-  - An aged `queued` run is exempt only if a later run executed (as before)
-    AND every job that hasn't started has a later job of the same name, on
-    the same branch and event, that was assigned a runner. Job names
-    (including matrix values) are the finest concurrency identity the API
-    exposes, because no payload carries the group string. `started_at` is
-    no evidence: GitHub sets it on jobs that never left the queue.
+  - An aged `queued` run with any job that hasn't started is always a finding
+    too. Only a `queued` run with no jobs at all (the GitHub zombie shape)
+    keeps the old exemption, where a later run of the workflow executing is
+    the proof. The API exposes no concurrency group on any payload, and a
+    later job of the same name running is not proof the group is free: a
+    group can be keyed on an input or ref the job name doesn't show.
   - Discovery merges the repo-wide `runs?status=` listing with each
     workflow's own listing. On 2026-12-09 the repo-wide filter omitted one
     of two `waiting` runs for several minutes.
+  - Cost: the per-workflow listing is two calls per workflow per hour. On
+    2026-12-10 that was 39 workflows across the four repos, and a whole
+    sweep measured about 150 API calls (3% of the hourly limit) in 90 s.
+    A stuck run adds one jobs call, however many later runs exist.
   - Tests: `test/unit/watchdog-liveness.spec.ts` runs the script against a
     fake `gh` serving the incident's captured runs and jobs
     (`test/unit/fixtures/watchdog-867-incident.json`).

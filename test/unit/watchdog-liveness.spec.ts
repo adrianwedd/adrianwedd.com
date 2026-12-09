@@ -24,6 +24,7 @@ type Job = {
   conclusion: string | null;
   started_at: string | null;
   runner_name: string | null;
+  attempt?: number;
 };
 type Run = {
   id: number;
@@ -84,6 +85,7 @@ function sweep(runs: Run[], fail: string[] = [], hide: number[] = []) {
     findings: lines('findings.txt'),
     notes: lines('notes.txt'),
     out: readFileSync(join(dir, 'out.txt'), 'utf8'),
+    calls: lines('calls.log'),
   };
 }
 
@@ -148,7 +150,7 @@ describe('watchdog §3: the #867 incident, replayed from captured API data', () 
     expect(out).toMatch(/^count=1$/m);
   });
 
-  it('still catches it if the run shows as `queued`: the job-aware proof refuses the nightly drift-checks', () => {
+  it('still catches it if the run shows as `queued`: the nightly drift-checks do not excuse an unstarted job', () => {
     const runs = incident().map((r) =>
       r.id === 43335753701
         ? {
@@ -161,7 +163,7 @@ describe('watchdog §3: the #867 incident, replayed from captured API data', () 
     const { findings, notes } = sweep(runs);
     const hit = findings.filter((f) => f.includes('/actions/runs/43335753701'));
     expect(hit).toHaveLength(1);
-    expect(hit[0]).toContain('no later job named `deploy  social, worker, adrianwedd-social, true `');
+    expect(hit[0]).toContain('job(s) `deploy  social, worker, adrianwedd-social, true ` still not started');
     expect(notes.join('\n')).not.toContain('43335753701');
   });
 });
@@ -200,7 +202,7 @@ describe('watchdog §3: waiting runs get no exemption', () => {
   });
 });
 
-describe('watchdog §3: queued runs need job-aware proof', () => {
+describe('watchdog §3: a queued run with an unstarted job is never excused', () => {
   it('keeps the zombie exemption for a queued run with no jobs once a later run executed', () => {
     const zombie = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [] });
     const later = run({ hoursAgo: 10, jobs: [ran('build')] });
@@ -209,7 +211,10 @@ describe('watchdog §3: queued runs need job-aware proof', () => {
     expect(notes.filter((n) => n.includes(zombie.html_url))).toHaveLength(1);
   });
 
-  it('exempts a queued job when a later job of the same name ran on the same branch and event', () => {
+  // A job's concurrency group can be keyed on something its displayed name
+  // doesn't carry (`group: deploy-${{ inputs.environment }}` under
+  // `name: deploy`), so a later job of the same name proves nothing.
+  it('alerts even though a later job of the same name ran on the same branch and event', () => {
     const stuck = run({
       hoursAgo: 30,
       status: 'queued',
@@ -218,75 +223,97 @@ describe('watchdog §3: queued runs need job-aware proof', () => {
     });
     const later = run({ hoursAgo: 10, jobs: [ran('detect'), ran('deploy (social)', 'failure')] });
     const { findings, notes } = sweep([stuck, later]);
-    expect(findings).toHaveLength(0);
-    expect(notes.filter((n) => n.includes(stuck.html_url))).toHaveLength(1);
+    const hit = findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain('job(s) `deploy  social ` still not started');
+    expect(hit[0]).not.toContain('detect');
+    expect(notes).toHaveLength(0);
   });
 
-  it('does not accept a same-named job from a different matrix entry', () => {
-    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy (social)')] });
-    const later = run({ hoursAgo: 10, jobs: [ran('deploy (csp)')] });
-    const { findings } = sweep([stuck, later]);
-    expect(findings.filter((f) => f.includes(stuck.html_url))).toHaveLength(1);
-    expect(findings[0]).toContain('`deploy  social `');
+  it('alerts for each unstarted status the API reports', () => {
+    const stuck = ['queued', 'waiting', 'pending', 'requested'].map((st) =>
+      run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy', st)] }),
+    );
+    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
+    const { findings } = sweep([...stuck, later]);
+    for (const r of stuck) expect(findings.filter((f) => f.includes(r.html_url))).toHaveLength(1);
   });
 
-  it('does not accept a later job from a different event', () => {
-    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
-    const later = run({ hoursAgo: 10, event: 'schedule', jobs: [ran('deploy')] });
-    expect(sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url))).toHaveLength(1);
-  });
-
-  it('does not accept a later job that has started_at but never got a runner', () => {
-    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
-    const later = run({
-      hoursAgo: 10,
-      jobs: [
-        ran('detect'),
-        { name: 'deploy', status: 'completed', conclusion: 'success', started_at: iso(9), runner_name: null },
-      ],
-    });
-    expect(sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url))).toHaveLength(1);
-  });
-
-  it('accepts a later job that is running right now', () => {
-    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
-    const later = run({
-      hoursAgo: 1,
-      status: 'in_progress',
+  it('judges the latest attempt: a job that ran in attempt 1 and is queued again in attempt 2 alerts', () => {
+    const stuck = run({
+      hoursAgo: 30,
+      status: 'queued',
       conclusion: null,
       jobs: [
-        {
-          name: 'deploy',
-          status: 'in_progress',
-          conclusion: null,
-          started_at: iso(1),
-          runner_name: 'GitHub Actions 2',
-        },
+        { ...ran('deploy'), attempt: 1 },
+        { ...unstarted('deploy'), attempt: 2 },
       ],
     });
-    expect(sweep([stuck, later]).findings).toHaveLength(0);
+    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
+    expect(sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url))).toHaveLength(1);
   });
 
-  it('never gets quieter than the run-level probe: a job that ran inside a later cancelled run is not enough', () => {
+  it('finds an unstarted job on the second page of a run’s jobs', () => {
+    const jobs = Array.from({ length: 130 }, (_, i) => ran(`shard ${i}`));
+    jobs.push(unstarted('deploy'));
+    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs });
+    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
+    const hit = sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain('`deploy`');
+  });
+
+  it('still reports a later run that was cancelled as no proof at all (run-level probe unchanged)', () => {
     const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
     const later = run({ hoursAgo: 10, conclusion: 'cancelled', jobs: [ran('deploy')] });
-    expect(sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url))).toHaveLength(1);
+    const hit = sweep([stuck, later]).findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain('NO later run');
   });
 
   it('reports UNVERIFIED when the stuck run’s jobs cannot be read', () => {
     const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
     const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
-    const { findings } = sweep([stuck, later], [`runs/${stuck.id}/jobs`]);
+    const { findings, notes } = sweep([stuck, later], [`runs/${stuck.id}/jobs`]);
     const hit = findings.filter((f) => f.includes(stuck.html_url));
     expect(hit).toHaveLength(1);
-    expect(hit[0]).toContain('UNVERIFIED');
+    expect(hit[0]).toContain('whether it is blocking its concurrency group. This is UNVERIFIED');
+    expect(notes).toHaveLength(0);
   });
 
-  it('reports UNVERIFIED when a later run’s jobs cannot be read', () => {
-    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
-    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
-    const { findings } = sweep([stuck, later], [`runs/${later.id}/jobs`]);
-    expect(findings.filter((f) => f.includes(stuck.html_url) && f.includes('UNVERIFIED'))).toHaveLength(1);
+  it('costs the same number of API calls however many later runs there are', () => {
+    const stuck = () => run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
+    const few = sweep([stuck(), run({ hoursAgo: 10, jobs: [ran('deploy')] })]);
+    const many = sweep([stuck(), ...Array.from({ length: 120 }, () => run({ hoursAgo: 10, jobs: [ran('deploy')] }))]);
+    expect(many.findings).toHaveLength(1);
+    expect(many.calls.length).toBe(few.calls.length);
+  }, 30_000);
+});
+
+describe('watchdog §3: listing shapes', () => {
+  it('finds the oldest stuck run behind more than a page of younger queued runs', () => {
+    const old = run({ hoursAgo: 300, status: 'waiting', conclusion: null, jobs: [unstarted('deploy', 'waiting')] });
+    const young = Array.from({ length: 230 }, () =>
+      run({ hoursAgo: 0.5, status: 'waiting', conclusion: null, jobs: [unstarted('deploy', 'waiting')] }),
+    );
+    const { findings } = sweep([...young, old]);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toContain(old.html_url);
+  }, 30_000);
+
+  it('keeps its columns when a run has an empty name or no branch', () => {
+    const stuck = run({
+      hoursAgo: 30,
+      name: '',
+      head_branch: '',
+      status: 'waiting',
+      conclusion: null,
+      jobs: [unstarted('deploy', 'waiting')],
+    });
+    const { findings } = sweep([stuck]);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toContain('run **unnamed** has been `waiting` for **30h** (job(s) `deploy`)');
+    expect(findings[0]).toContain(stuck.html_url);
   });
 });
 
