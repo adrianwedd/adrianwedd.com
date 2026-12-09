@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import app from '../index';
 import type { SocialPost, AuthStatus } from '../platforms/types';
 import { CRON_SPECS, HEARTBEAT_PREFIX, HEARTBEAT_GRACE_MS } from '../heartbeat';
-import { STUCK_QUEUE_GRACE_MS } from '../index';
+import { STUCK_QUEUE_GRACE_MS } from '../queue-health';
 import { EXTERNAL_HEARTBEAT_PREFIX, EXTERNAL_SOURCES } from '../watchdog';
 
 // ── Mock createPlatform factory ──────────────────────────────────────────────
