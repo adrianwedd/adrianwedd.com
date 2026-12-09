@@ -1,6 +1,7 @@
 // Pure helpers behind /api/health's queue and flag counting. They live outside
 // src/index.ts because workerd treats every named export of the entry module as
-// an entrypoint and refuses to start on a plain constant or function (#864).
+// an entrypoint: it refuses to start on a constant, and a helper function would
+// become a spurious entrypoint (#864).
 
 // ── Bounded KV counting (DoS guard for /api/health) ────────────────────────────
 // /api/health counts queue/flag keys by paginating KV. Without a ceiling a
