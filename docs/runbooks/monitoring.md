@@ -93,6 +93,26 @@ Break these and the monitoring gets worse, not better.
   Those registrations are only covered by a registrar-side reminder.
 - **A GitHub run stuck `waiting` holds its concurrency group** and blocks every
   later run of that group. A 2026-07-21 worker-deploy run did this for five days.
+  It happened again from 2026-11-13: #820's Worker Deploy waited 26 days for
+  approval while the watchdog called it a zombie (#867). Later nightly runs of
+  the same workflow executed, but they run only `drift-check`, and the deploy
+  job's concurrency group is job-level, so they proved nothing about it. The
+  stuck-run check (`watchdog-liveness.sh` §3) now works like this:
+  - An aged `waiting` run is always a finding. There is no zombie exemption,
+    so an approval left more than `STUCK_PENDING_HOURS` alerts hourly until
+    it is approved or cancelled.
+  - An aged `queued` run is exempt only if a later run executed (as before)
+    AND every job that hasn't started has a later job of the same name, on
+    the same branch and event, that was assigned a runner. Job names
+    (including matrix values) are the finest concurrency identity the API
+    exposes, because no payload carries the group string. `started_at` is
+    no evidence: GitHub sets it on jobs that never left the queue.
+  - Discovery merges the repo-wide `runs?status=` listing with each
+    workflow's own listing. On 2026-12-09 the repo-wide filter omitted one
+    of two `waiting` runs for several minutes.
+  - Tests: `test/unit/watchdog-liveness.spec.ts` runs the script against a
+    fake `gh` serving the incident's captured runs and jobs
+    (`test/unit/fixtures/watchdog-867-incident.json`).
 - **A DS record's presence does not prove DNSSEC validation.** The first sweep
   treated any parent DS as healthy; `tasmania.homes` returned SERVFAIL from
   validating resolvers during the 2026-09-28 publication attempt (#584).
