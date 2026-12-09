@@ -57,6 +57,28 @@ stylesheets and inline-script count). HTML was compared after normalising
 content-hashed asset names. Harness self-test: cold and warm builds of the
 same commit compare as 0 changed files.
 
+## Isolation (correction made during QA)
+
+The first comparison builds ran in exports nested inside the repo checkout,
+and Tailwind's automatic source detection resolved the enclosing checkout's
+git root and `.gitignore`. Its CSS therefore depended on files outside the
+project: a `BaseLayout` stylesheet of about 208 KB, including a junk rule
+built from bytes of a binary file, against 64,194 B actually served in
+production. QA (codex) flagged this. Every export was then given its own
+git root, matching a CI checkout, and rebuilt. Isolated main: 63,732 B,
+consistent with production (CI also injects the real CV data); isolated PR:
+63,793 B (+61 B). The CSS
+figures below are from isolated builds. The HTML, feed, sitemap, Pagefind,
+image and JS comparisons are not affected by Tailwind's scanning, and they
+were re-run on the isolated builds with the same results.
+
+The same QA pass caught a real regression in the first version of this
+receipt: it quoted the junk rule's selector literally, and Tailwind treats
+any repository text that looks like a class as a class, so publishing the
+receipt would have added that rule to the production CSS. The receipt now
+describes CSS changes in words. Rule for future receipts: never quote
+utility-class syntax in committed Markdown.
+
 ## Results
 
 **Reproducibility (baseline).** Cold and warm builds of main are byte-identical
@@ -83,12 +105,25 @@ Preact `client.js` +198 (sparse-array prop serialisation fix, preact 6.1.x),
 ClientRouter +45, signals +35, Transparency island +15. Every page references
 the same scripts, modulepreloads, islands and stylesheets as before.
 
-**CSS.** 279,634 → 279,644 B (+10 B), all Tailwind 4.3.5 compiler output:
-`var(--x,)` → `var(--x, )` (whitespace); the `@supports` probe
-`margin-trim:inline` → `block` (upstream fix); `group-hover` emitted as
-`:is(:where(.group):hover .x)` instead of `.x:is(:where(.group):hover *)`
-(same elements, same (0,2,0) specificity); and a garbage `.h-[<binary>]`
-utility, previously generated from a scanned binary file, is gone.
+**CSS.** All changes are Tailwind 4.3.5 compiler output, and each is
+equivalent or an upstream fix: empty fallbacks in custom-property references
+gain a space; the feature-detection probe in the properties layer tests the
+block axis of margin-trim instead of the inline axis; and group-hover rules
+are emitted with the group selector wrapping the element selector instead of
+the other way round (same elements, same (0,2,0) specificity). Sizes are
+under "Isolation" below.
+
+**Visual regression (isolated builds).** I screenshotted 15 representative
+pages (home, blog index and a post, projects index and a project, audio index
+and an episode, gallery, about, services, contact, search, fixes, now, 404)
+full-page in dark and light themes on desktop (1280×900) and mobile (Pixel 5),
+for 60 renders per build. External requests were blocked, motion reduced and
+animations disabled. Then I pixel-diffed main against the PR: 53 renders are
+identical. All 7 others are on two pages (a blog post and a project page) and
+cover 211–1,081 px. On inspection, each difference is a single rotating
+loading-indicator arc caught at a different angle (one is 44×114 px). Those
+two pages also differ by 257–920 px when main is compared with itself. No
+visual change from the upgrade.
 
 **Checks on the upgraded tree.** `npm run verify` passes (astro check: 0 errors,
 0 warnings, 16 hints vs 17 before; content validation; build; test-site;
@@ -126,7 +161,13 @@ commit SHA, restoring the newest entry for the same lockfile. Consequences:
   every run, so stale content cannot be restored into a deploy.
 - Branch-scoped caches can't flow from a PR into `main`.
 
-CI timings for this PR are recorded below once measured.
+CI timings on this PR (`npm run build` step):
+
+| run                                       | deploy.yml `build` | e2e.yml `smoke` |
+| ----------------------------------------- | ------------------ | --------------- |
+| #857 (main, before)                       | 391 s              | 790 s           |
+| 683d6699, cold (new lockfile, cache miss) | 778 s              | 787 s           |
+| next push, same lockfile (cache restored) | _pending_          | _pending_       |
 
 ## Incremental static builds: investigated, not adopted
 

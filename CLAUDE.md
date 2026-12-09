@@ -45,7 +45,7 @@ The Astro site also has a Playwright E2E suite (`e2e/`), run in CI by `.github/w
 
 - **Framework:** Astro 7 with TypeScript strict
 - **Styling:** Tailwind CSS 4 with CSS custom properties for theming
-- **Islands:** Preact for interactive components (13 islands in `src/components/islands/`)
+- **Islands:** Preact for interactive components (in `src/components/islands/`)
 - **Content:** Astro Content Collections (blog, projects, gallery, audio, fixes, case-studies) in `src/content/`
 - **Search:** Pagefind (client-side WASM, indexed at build time)
 - **Hosting:** GitHub Pages via GitHub Actions (fully static output)

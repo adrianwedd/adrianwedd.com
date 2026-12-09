@@ -6,7 +6,7 @@ Personal website for Adrian Wedd. Astro 7 (static) on GitHub Pages. Dark-first d
 
 - **Framework:** Astro 7, TypeScript strict
 - **Styling:** Tailwind CSS 4 via `@theme` block in `src/styles/global.css` (no `tailwind.config.*`)
-- **Islands:** Preact in `src/components/islands/` (13 islands, client-hydrated)
+- **Islands:** Preact in `src/components/islands/` (client-hydrated)
 - **Content:** Astro Content Collections — blog, projects, gallery, audio (`src/content/`)
 - **Search:** Pagefind (WASM, indexed at build)
 - **Hosting:** GitHub Pages (fully static)
