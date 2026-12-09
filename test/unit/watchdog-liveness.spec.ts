@@ -7,11 +7,14 @@
 // #820 sat on the worker-production approval for 26 days, holding the deploy
 // job's concurrency group, while the nightly drift-check runs of the same
 // workflow executed and convinced the old check that nothing was blocked.
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+
+// Every case runs the whole script, about 2 s each and more on a busy runner.
+vi.setConfig({ testTimeout: 30_000 });
 
 const ROOT = resolve(__dirname, '../..');
 const SCRIPT = join(ROOT, '.github/scripts/watchdog-liveness.sh');
@@ -56,7 +59,7 @@ beforeAll(() => {
   }
 });
 
-function sweep(runs: Run[], fail: string[] = [], hide: number[] = []) {
+function sweep(runs: Run[], fail: string[] = [], hide: number[] = [], zombies: number[] = []) {
   const dir = mkdtempSync(join(tmpdir(), 'wd-run-'));
   const fixture = join(dir, 'fixture.json');
   writeFileSync(fixture, JSON.stringify({ runs, fail, hide_from_repo_listing: hide }));
@@ -71,6 +74,7 @@ function sweep(runs: Run[], fail: string[] = [], hide: number[] = []) {
       GITHUB_OUTPUT: join(dir, 'out.txt'),
       GITHUB_RUN_ID: '999',
       HOME_REPO: REPO,
+      KNOWN_ZOMBIES: zombies.map((id) => `${REPO}:${id}`).join('\n'),
       STUCK_PENDING_HOURS: '2',
       STUCK_RUNNING_HOURS: '6',
       UPPTIME_FRESH_MINUTES: '90',
@@ -203,12 +207,43 @@ describe('watchdog §3: waiting runs get no exemption', () => {
 });
 
 describe('watchdog §3: a queued run with an unstarted job is never excused', () => {
-  it('keeps the zombie exemption for a queued run with no jobs once a later run executed', () => {
+  it('exempts a queued run with no jobs only if it is a listed, verified zombie', () => {
     const zombie = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [] });
     const later = run({ hoursAgo: 10, jobs: [ran('build')] });
-    const { findings, notes } = sweep([zombie, later]);
+    const { findings, notes } = sweep([zombie, later], [], [], [zombie.id]);
     expect(findings).toHaveLength(0);
     expect(notes.filter((n) => n.includes(zombie.html_url))).toHaveLength(1);
+  });
+
+  // A workflow-level group keyed on an input blocks before any job exists,
+  // while a later run for another input executes: the same shape as a zombie.
+  it('alerts on a queued run with no jobs that is not listed, even though a later run executed', () => {
+    const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [] });
+    const other = run({ hoursAgo: 40, status: 'queued', conclusion: null, jobs: [] });
+    const later = run({ hoursAgo: 10, jobs: [ran('build')] });
+    const { findings, notes } = sweep([stuck, other, later], [], [], [other.id]);
+    const hit = findings.filter((f) => f.includes(stuck.html_url));
+    expect(hit).toHaveLength(1);
+    expect(hit[0]).toContain(`add \`${REPO}:${stuck.id}\` to KNOWN_ZOMBIES`);
+    expect(findings).toHaveLength(1);
+    expect(notes.filter((n) => n.includes(other.html_url))).toHaveLength(1);
+  });
+
+  it('does not exempt a listed zombie once later runs stop executing', () => {
+    const zombie = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [] });
+    const { findings } = sweep([zombie], [], [], [zombie.id]);
+    expect(findings.filter((f) => f.includes(zombie.html_url) && f.includes('NO later run'))).toHaveLength(1);
+  });
+
+  it('lists the four zombies verified on 2026-12-10 by default', () => {
+    const src = readFileSync(SCRIPT, 'utf8');
+    const block = /KNOWN_ZOMBIES="\$\{KNOWN_ZOMBIES-\n([^}]*)\}"/.exec(src);
+    expect(block?.[1].trim().split('\n')).toEqual([
+      'adrianwedd/adrianwedd.com:37655537619',
+      'adrianwedd/adrianwedd.com:37655516725',
+      'adrianwedd/status:25906786991',
+      'adrianwedd/twitb-status:23797354811',
+    ]);
   });
 
   // A job's concurrency group can be keyed on something its displayed name
@@ -287,7 +322,7 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     const many = sweep([stuck(), ...Array.from({ length: 120 }, () => run({ hoursAgo: 10, jobs: [ran('deploy')] }))]);
     expect(many.findings).toHaveLength(1);
     expect(many.calls.length).toBe(few.calls.length);
-  }, 30_000);
+  });
 });
 
 describe('watchdog §3: listing shapes', () => {
@@ -299,7 +334,7 @@ describe('watchdog §3: listing shapes', () => {
     const { findings } = sweep([...young, old]);
     expect(findings).toHaveLength(1);
     expect(findings[0]).toContain(old.html_url);
-  }, 30_000);
+  });
 
   it('keeps its columns when a run has an empty name or no branch', () => {
     const stuck = run({

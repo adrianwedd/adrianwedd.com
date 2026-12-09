@@ -19,6 +19,8 @@
 //   - Method. Any -f/-F field makes the request a POST unless -X GET is
 //     given; a POST to these routes fails.
 //   - Attempts. The jobs route serves the latest attempt unless filter=all.
+//     `attempt` on a fixture job exists only to drive that; the real API
+//     filters server-side and the script never reads such a field.
 import { readFileSync, appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
