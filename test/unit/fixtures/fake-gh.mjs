@@ -110,12 +110,19 @@ let body;
 let m;
 if ((m = /^repos\/([^/]+\/[^/]+)\/actions\/workflows$/.exec(path))) {
   const repo = m[1];
-  const wfs = new Map(runs.filter((r) => r.repo === repo).map((r) => [r.path, r.workflow_id]));
-  if (!wfs.size) wfs.set('.github/workflows/uptime.yml', 1);
-  body = pages(
-    'workflows',
-    [...wfs].map(([p, id]) => ({ id, path: p, state: 'active' })),
-  );
+  // `workflows` in the fixture supplies states the run list cannot express
+  // (disabled_inactivity, disabled_manually). Repos the fixture says nothing
+  // about fall back to the workflows their runs reveal.
+  const supplied = (fx.workflows ?? []).filter((w) => !w.repo || w.repo === repo);
+  let list;
+  if (supplied.length) {
+    list = supplied.map((w, i) => ({ id: w.id ?? 900 + i, path: w.path, state: w.state ?? 'active' }));
+  } else {
+    const wfs = new Map(runs.filter((r) => r.repo === repo).map((r) => [r.path, r.workflow_id]));
+    if (!wfs.size) wfs.set('.github/workflows/uptime.yml', 1);
+    list = [...wfs].map(([p, id]) => ({ id, path: p, state: 'active' }));
+  }
+  body = pages('workflows', list);
 } else if ((m = /^repos\/([^/]+\/[^/]+)\/actions\/workflows\/([^/]+)\/runs$/.exec(path))) {
   const [, repo, wf] = m;
   let mine = runs.filter((r) => r.repo === repo && (String(r.workflow_id) === wf || r.path.endsWith(`/${wf}`)));
