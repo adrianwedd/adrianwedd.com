@@ -60,10 +60,19 @@ beforeAll(() => {
 });
 
 /** `zombies`: run ids listed under REPO, or a raw KNOWN_ZOMBIES value, or null to leave it unset. */
-function sweep(runs: Run[], fail: string[] = [], hide: number[] = [], zombies: number[] | string | null = []) {
+function sweep(
+  runs: Run[],
+  fail: string[] = [],
+  hide: number[] = [],
+  zombies: number[] | string | null = [],
+  workflows?: { repo?: string; id?: number; path: string; state?: string }[],
+) {
   const dir = mkdtempSync(join(tmpdir(), 'wd-run-'));
   const fixture = join(dir, 'fixture.json');
-  writeFileSync(fixture, JSON.stringify({ runs, fail, hide_from_repo_listing: hide }));
+  writeFileSync(
+    fixture,
+    JSON.stringify({ runs, fail, hide_from_repo_listing: hide, ...(workflows ? { workflows } : {}) }),
+  );
   writeFileSync(join(dir, 'out.txt'), '');
   const r = spawnSync('bash', [SCRIPT], {
     cwd: dir,
@@ -92,6 +101,7 @@ function sweep(runs: Run[], fail: string[] = [], hide: number[] = [], zombies: n
       .filter((l) => l.trim());
   return {
     findings: lines('findings.txt'),
+    keys: lines('finding-keys.txt'),
     notes: lines('notes.txt'),
     out: readFileSync(join(dir, 'out.txt'), 'utf8'),
     calls: lines('calls.log'),
@@ -476,5 +486,63 @@ describe('watchdog §3: baseline', () => {
     const { findings, notes } = sweep([run({ hoursAgo: 3, jobs: [ran('build')] })]);
     expect(findings).toHaveLength(0);
     expect(notes).toHaveLength(0);
+  });
+});
+
+// The key is the fault's identity for the change-notification logic in
+// watchdog-issue.sh (#875). It must name the fault and the thing it is about,
+// and carry nothing that moves while the fault stands still — otherwise every
+// hourly run looks like a change and the issue goes back to 24 comments a day.
+describe('watchdog §3: finding keys (#875)', () => {
+  it('writes one key per finding, in a character set an HTML comment can carry', () => {
+    const { findings, keys } = sweep(incident());
+    expect(findings).toHaveLength(2);
+    expect(keys).toHaveLength(2);
+    for (const k of keys) expect(k).toMatch(/^[A-Za-z0-9_.:|/-]+$/);
+    // The #867 incident's two faults are an approval wait and the deploy behind it.
+    expect(keys).toContain(`awaiting-approval|${REPO}|43335753701`);
+    expect(keys).toContain(`stuck-pending|${REPO}|47771846508`);
+  });
+
+  it('keeps a fault’s key stable while its rendered age moves', () => {
+    const stuck = (hoursAgo: number) =>
+      run({ id: 4321, hoursAgo, status: 'waiting', conclusion: null, jobs: [unstarted('deploy', 'waiting')] });
+    const first = sweep([stuck(30)]);
+    const later = sweep([stuck(45)]);
+    expect(first.findings[0]).not.toEqual(later.findings[0]);
+    expect(first.keys).toEqual([`awaiting-approval|${REPO}|4321`]);
+    expect(later.keys).toEqual(first.keys);
+  });
+
+  it('keeps a stuck run’s key when its jobs stop being readable', () => {
+    const stuck = run({ id: 4322, hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
+    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
+    const readable = sweep([stuck, later]);
+    const blind = sweep([stuck, later], [`runs/4322/jobs`]);
+    expect(readable.keys).toEqual([`stuck-queued|${REPO}|4322`]);
+    expect(blind.keys).toEqual(readable.keys);
+    expect(blind.findings[0]).not.toEqual(readable.findings[0]);
+  });
+
+  it('changes key when a queued run starts waiting for an approval', () => {
+    const base = run({ id: 4323, hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
+    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
+    expect(sweep([base, later]).keys).toEqual([`stuck-queued|${REPO}|4323`]);
+    const waiting = { ...base, status: 'waiting', jobs: [unstarted('deploy', 'waiting')] };
+    expect(sweep([waiting, later]).keys).toEqual([`awaiting-approval|${REPO}|4323`]);
+  });
+
+  it('replaces characters that would close the HTML comment the key is embedded in', () => {
+    // `-->` would end the marker early; `-` stays because keys need it.
+    const { keys, findings } = sweep(
+      [],
+      [],
+      [],
+      [],
+      [{ repo: REPO, id: 901, path: '.github/workflows/a-->b.yml', state: 'disabled_manually' }],
+    );
+    expect(keys).toEqual([`workflow-state|${REPO}|.github/workflows/a--_b.yml|disabled_manually`]);
+    // The message keeps the real name; only the identity is restricted.
+    expect(findings[0]).toContain('`.github/workflows/a-->b.yml`');
   });
 });

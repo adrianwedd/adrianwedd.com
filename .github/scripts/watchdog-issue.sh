@@ -245,7 +245,7 @@ $(list "$KEPT")"
         MSG=$(printf 'Still degraded — **%s** finding(s):\n\n%s\n\nFrom here this issue is updated when the set of findings changes, and once a day while it does not.' \
           "$COUNT" "$(cat findings.txt)") ;;
       *)
-        MSG=$(printf 'Still degraded — **%s** finding(s):\n\n%s\n\nThe previously recorded state could not be read, so this is posted in full without comparing.' \
+        MSG=$(printf 'Still degraded — **%s** finding(s):\n\n%s\n\nThe previously recorded state could not be established, so this is posted in full without comparing.' \
           "$COUNT" "$(cat findings.txt)") ;;
     esac
 
