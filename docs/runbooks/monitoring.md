@@ -93,6 +93,34 @@ Break these and the monitoring gets worse, not better.
   Those registrations are only covered by a registrar-side reminder.
 - **A GitHub run stuck `waiting` holds its concurrency group** and blocks every
   later run of that group. A 2026-07-21 worker-deploy run did this for five days.
+  It happened again from 2026-11-13: #820's Worker Deploy waited 26 days for
+  approval while the watchdog called it a zombie (#867). Later nightly runs of
+  the same workflow executed, but they run only `drift-check`, and the deploy
+  job's concurrency group is job-level, so they proved nothing about it. The
+  stuck-run check (`watchdog-liveness.sh` §3) now works like this:
+  - An aged `waiting` run is always a finding. There is no zombie exemption,
+    so an approval left more than `STUCK_PENDING_HOURS` alerts hourly until
+    it is approved or cancelled.
+  - An aged `queued`, `pending` or `requested` run is always a finding too,
+    unless it is listed in `KNOWN_ZOMBIES` in the script, still has no jobs
+    at all, and at least one later run of its workflow has executed. The API exposes no concurrency
+    group on any payload, so neither a later job of the same name running,
+    nor a later run of the workflow executing, proves a group is free: a
+    group can be keyed on an input or ref that neither shows. A new GitHub
+    zombie record (queued forever, no jobs, uncancellable) therefore alerts
+    until someone checks the conditions written beside the list, including
+    the workflow's concurrency key, and adds `owner/repo:run_id`.
+  - For `waiting` and `queued`, discovery merges the repo-wide
+    `runs?status=` listing with each workflow's own listing. On 2026-12-09
+    the repo-wide filter omitted one of two `waiting` runs for several
+    minutes. `pending` and `requested` use the repo-wide listing only.
+  - Cost: the per-workflow listing is two calls per workflow per hour. On
+    2026-12-10 that was 39 workflows across the four repos, and a whole
+    sweep measured about 150 API calls (3% of the hourly limit) in 90 s.
+    A stuck run adds one jobs call, however many later runs exist.
+  - Tests: `test/unit/watchdog-liveness.spec.ts` runs the script against a
+    fake `gh` serving the incident's captured runs and jobs
+    (`test/unit/fixtures/watchdog-867-incident.json`).
 - **A DS record's presence does not prove DNSSEC validation.** The first sweep
   treated any parent DS as healthy; `tasmania.homes` returned SERVFAIL from
   validating resolvers during the 2026-09-28 publication attempt (#584).

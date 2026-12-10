@@ -1,0 +1,1100 @@
+{
+  "_comment": [
+    "Worker Deploy runs on adrianwedd/adrianwedd.com, 2026-11-12 to 2026-12-09, captured from the",
+    "GitHub API on 2026-12-09 for #867. The three runs cancelled while resolving the incident",
+    "(43335753701, 47771846508, 48263291907) are restored to their state before cancellation:",
+    "the #820 run `waiting` on the worker-production approval with its deploy job waiting, and the",
+    "two later push runs `pending` behind it. Everything else is as served. captured_at is when",
+    "that state held; tests shift every timestamp so it lands on the current time."
+  ],
+  "captured_at": "2026-12-09T08:50:00Z",
+  "runs": [
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-12T15:05:13Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/43243967906",
+      "id": 43243967906,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000233745",
+          "started_at": "2026-11-12T15:05:16Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-12T15:05:14Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-12T15:05:14Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": null,
+      "created_at": "2026-11-13T00:16:33Z",
+      "event": "push",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/43335753701",
+      "id": 43335753701,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "waiting",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "name": "detect",
+          "runner_name": "GitHub Actions 1000234158",
+          "started_at": "2026-11-13T00:16:35Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "drift-check",
+          "runner_name": null,
+          "started_at": "2026-11-13T00:16:34Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "name": "deploy (social, worker, adrianwedd-social, true)",
+          "runner_name": null,
+          "started_at": "2026-11-13T00:17:01Z",
+          "status": "waiting"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-13T15:04:53Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/43448951227",
+      "id": 43448951227,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000234726",
+          "started_at": "2026-11-13T15:04:56Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-13T15:04:54Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-13T15:04:54Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-14T15:03:56Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/43608128022",
+      "id": 43608128022,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000235597",
+          "started_at": "2026-11-14T15:03:58Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-14T15:03:57Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-14T15:04:03Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-15T15:03:59Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/43727768930",
+      "id": 43727768930,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000236368",
+          "started_at": "2026-11-15T15:04:02Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-15T15:04:00Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-15T15:04:00Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-16T15:05:47Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/43892696327",
+      "id": 43892696327,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000236991",
+          "started_at": "2026-11-16T15:05:49Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-16T15:05:47Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-16T15:05:47Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-17T15:05:16Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/44110281940",
+      "id": 44110281940,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000237910",
+          "started_at": "2026-11-17T15:05:19Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-17T15:05:17Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-17T15:05:17Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-18T15:05:01Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/44331471934",
+      "id": 44331471934,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000238695",
+          "started_at": "2026-11-18T15:05:03Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-18T15:05:02Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-18T15:05:02Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-19T15:05:10Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/44550802616",
+      "id": 44550802616,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000239452",
+          "started_at": "2026-11-19T15:05:14Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-19T15:05:13Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-19T15:05:20Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-20T15:05:03Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/44759698984",
+      "id": 44759698984,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000240264",
+          "started_at": "2026-11-20T15:05:08Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-20T15:05:04Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-20T15:05:05Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-21T15:03:56Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/44917165355",
+      "id": 44917165355,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000241115",
+          "started_at": "2026-11-21T15:03:58Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-21T15:03:57Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-21T15:03:57Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-22T15:04:02Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/45036219421",
+      "id": 45036219421,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000242017",
+          "started_at": "2026-11-22T15:04:04Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-22T15:04:03Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-22T15:04:03Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-23T15:05:24Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/45201261721",
+      "id": 45201261721,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000242832",
+          "started_at": "2026-11-23T15:05:27Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-23T15:05:25Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-23T15:05:25Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-24T15:05:05Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/45421355567",
+      "id": 45421355567,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000243678",
+          "started_at": "2026-11-24T15:05:07Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-24T15:05:05Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-24T15:05:06Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-25T15:05:26Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/45641208027",
+      "id": 45641208027,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000244419",
+          "started_at": "2026-11-25T15:05:29Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-25T15:05:27Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-25T15:05:27Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-26T15:05:13Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/45845500936",
+      "id": 45845500936,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000245392",
+          "started_at": "2026-11-26T15:05:16Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-26T15:05:14Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-26T15:05:14Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-27T15:04:56Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/46021665001",
+      "id": 46021665001,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000246115",
+          "started_at": "2026-11-27T15:04:58Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-27T15:04:57Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-27T15:04:57Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-28T15:04:14Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/46157895051",
+      "id": 46157895051,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000246869",
+          "started_at": "2026-11-28T15:04:16Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-28T15:04:15Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-28T15:04:15Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-29T15:04:20Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/46276305847",
+      "id": 46276305847,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000247645",
+          "started_at": "2026-11-29T15:04:23Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-29T15:04:21Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-29T15:04:21Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-11-30T15:05:29Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/46446254507",
+      "id": 46446254507,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000248353",
+          "started_at": "2026-11-30T15:05:31Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-11-30T15:05:30Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-11-30T15:05:30Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-01T15:06:10Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/46675065443",
+      "id": 46675065443,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000249021",
+          "started_at": "2026-12-01T15:06:13Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-01T15:06:11Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-01T15:06:11Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-02T15:05:40Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/46910376886",
+      "id": 46910376886,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000249646",
+          "started_at": "2026-12-02T15:05:43Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-02T15:05:41Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-02T15:05:42Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-03T15:05:49Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/47134399878",
+      "id": 47134399878,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000250257",
+          "started_at": "2026-12-03T15:05:51Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-03T15:05:50Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-03T15:05:50Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-04T15:05:14Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/47360891930",
+      "id": 47360891930,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000251147",
+          "started_at": "2026-12-04T15:05:17Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-04T15:05:15Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-04T15:05:15Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-05T15:04:16Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/47534051653",
+      "id": 47534051653,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000252166",
+          "started_at": "2026-12-05T15:04:19Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-05T15:04:17Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-05T15:04:17Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-06T15:03:54Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/47664587725",
+      "id": 47664587725,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000253266",
+          "started_at": "2026-12-06T15:03:57Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-06T15:03:55Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-06T15:03:55Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": null,
+      "created_at": "2026-12-07T07:26:51Z",
+      "event": "push",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/47771846508",
+      "id": 47771846508,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "pending",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "name": "detect",
+          "runner_name": "GitHub Actions 1000254334",
+          "started_at": "2026-12-07T07:26:53Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "drift-check",
+          "runner_name": null,
+          "started_at": "2026-12-07T07:26:52Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "name": "deploy (csp, worker-csp, adrianwedd-csp, true)",
+          "runner_name": null,
+          "started_at": "2026-12-07T07:27:15Z",
+          "status": "pending"
+        },
+        {
+          "conclusion": null,
+          "name": "deploy (social, worker, adrianwedd-social, true)",
+          "runner_name": null,
+          "started_at": "2026-12-07T07:27:16Z",
+          "status": "pending"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-07T15:05:09Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/47849648880",
+      "id": 47849648880,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000254812",
+          "started_at": "2026-12-07T15:05:12Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-07T15:05:10Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-07T15:05:10Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": "failure",
+      "created_at": "2026-12-08T15:05:05Z",
+      "event": "schedule",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/48089162369",
+      "id": 48089162369,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "completed",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "failure",
+          "name": "drift-check",
+          "runner_name": "GitHub Actions 1000256455",
+          "started_at": "2026-12-08T15:05:08Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "detect",
+          "runner_name": null,
+          "started_at": "2026-12-08T15:05:06Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "deploy",
+          "runner_name": null,
+          "started_at": "2026-12-08T15:05:06Z",
+          "status": "completed"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    },
+    {
+      "conclusion": null,
+      "created_at": "2026-12-09T08:41:41Z",
+      "event": "push",
+      "head_branch": "main",
+      "html_url": "https://github.com/adrianwedd/adrianwedd.com/actions/runs/48263291907",
+      "id": 48263291907,
+      "name": "Worker Deploy",
+      "path": ".github/workflows/worker-deploy.yml",
+      "status": "pending",
+      "workflow_id": 316030471,
+      "jobs": [
+        {
+          "conclusion": "success",
+          "name": "detect",
+          "runner_name": "GitHub Actions 1000257434",
+          "started_at": "2026-12-09T08:41:44Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "drift-check",
+          "runner_name": null,
+          "started_at": "2026-12-09T08:41:42Z",
+          "status": "completed"
+        },
+        {
+          "conclusion": null,
+          "name": "deploy (social, worker, adrianwedd-social, true)",
+          "runner_name": null,
+          "started_at": "2026-12-09T08:42:09Z",
+          "status": "pending"
+        }
+      ],
+      "repo": "adrianwedd/adrianwedd.com"
+    }
+  ]
+}
