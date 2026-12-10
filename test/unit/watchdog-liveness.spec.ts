@@ -430,8 +430,8 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     const { findings, notes } = sweep([stuck, later], [`runs/${stuck.id}/jobs`]);
     const hit = findings.filter((f) => f.includes(stuck.html_url));
     expect(hit).toHaveLength(1);
-    // The reason passes through safe(): no colon, no parentheses.
-    expect(hit[0]).toContain('(its jobs could not be read: gh  HTTP 502  Bad Gateway  fake ). This is UNVERIFIED');
+    // The reason passes through safe() (no colon, no parentheses) into a code span.
+    expect(hit[0]).toContain('(its jobs could not be read: `gh  HTTP 502  Bad Gateway  fake `). This is UNVERIFIED');
     expect(notes).toHaveLength(0);
   });
 

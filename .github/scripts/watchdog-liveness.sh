@@ -171,10 +171,17 @@ note() { echo "- $1" >> notes.txt; }
 # colon there is no scheme to link.
 safe() { local s="${1//[\`\[\]()@<>*_|:]/ }"; printf '%.120s' "$s"; }
 
-# The reason a `gh api` call failed, for a finding. gh's stderr is not
-# attacker-controlled on these routes, but it is still text this bot posts,
-# so it gets the same treatment as a name.
-errtext() { safe "$(head -c 200 err.txt | tr -d '\n\r')"; }
+# The reason a `gh api` call failed, for a finding: the first 200 bytes of
+# its stderr (err.txt unless another file is named), through safe(), which
+# keeps at most 120 characters, and inside a code span. gh's stderr is not
+# attacker-controlled on these routes, but it is still text this bot posts.
+# safe() removes backticks, so nothing can close the span early, and inside
+# it `~~` and bare `www.` links do not render.
+errtext() {
+  local t
+  t=$(safe "$(head -c 200 "${1:-err.txt}" | tr -d '\n\r')")
+  printf '`%s`' "${t:-no error text}"
+}
 
 # ── 1. Disabled workflows ────────────────────────────────────────────
 # `state` is disabled_inactivity when GitHub auto-disables after 60
@@ -656,7 +663,7 @@ done
 UPPTIME_FRESH=no
 if ! LASTRUN=$(gh api "repos/adrianwedd/status/actions/workflows/uptime.yml/runs?per_page=1" \
      --jq '.workflow_runs[0].created_at // ""' 2>upperr.txt); then
-  finding "Could not read \`adrianwedd/status\` uptime.yml runs — $(head -c 200 upperr.txt | tr -d '\n'). Upptime freshness is UNVERIFIED, so the relay is withheld and the Cloudflare watchdog will escalate: check \`PIPELINE_PAT\` before assuming Upptime is dark."
+  finding "Could not read \`adrianwedd/status\` uptime.yml runs — $(errtext upperr.txt). Upptime freshness is UNVERIFIED, so the relay is withheld and the Cloudflare watchdog will escalate: check \`PIPELINE_PAT\` before assuming Upptime is dark."
 elif [ -z "$LASTRUN" ]; then
   finding "\`adrianwedd/status\` uptime.yml reports NO runs at all. Upptime freshness is UNVERIFIED and the relay is withheld."
 else
