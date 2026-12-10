@@ -79,7 +79,7 @@ const nextUrl = page.currentPage < page.lastPage ? `/audio/${page.currentPage + 
               <a
                 href={`/audio/tag/${tagSlug(tag)}/`}
                 class:list={[
-                  'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent rounded-full px-3 py-1 text-xs no-underline transition-colors',
+                  'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors',
                   i >= 10 && 'audio-tag-overflow hidden',
                 ]}
               >
@@ -91,7 +91,7 @@ const nextUrl = page.currentPage < page.lastPage ? `/audio/${page.currentPage + 
                 type="button"
                 id="audio-tags-toggle"
                 aria-expanded="false"
-                class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
+                class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
               >
                 +{allTags.length - 10} more
               </button>

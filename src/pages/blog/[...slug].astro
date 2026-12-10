@@ -303,7 +303,7 @@ const pathname = Astro.url.pathname;
           post.data.tags.map((tag: string) => (
             <a
               href={`/blog/tag/${tagSlug(tag)}/`}
-              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
+              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
             >
               {tag}
             </a>
