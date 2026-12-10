@@ -192,6 +192,18 @@ Executors never relitigate these.
   (worker /api/queue/sync).
 - Search is Pagefind (build-time index); hosted search rejected. INFERRED
   from the static/zero-runtime-JS philosophy applied consistently.
+- Advisories with no sound fix are excepted, not overridden and not left
+  red. The PR/weekly audit (`dependency-security.yml`) runs
+  `scripts/audit-gate.mjs`: any advisory fails unless
+  `.github/audit-exceptions.json` lists it with a rationale, the install paths
+  and dependents it reaches, a severity ceiling, machine-checked assumptions,
+  and an expiry at most 120 days out. New advisories, wider exposure and
+  expired exceptions fail. Rejected: forcing a fixed major under packages
+  written for an older one (css-what 8 under svgo/node-html-parser, #877), and
+  leaving the check red (#855), which trains everyone to ignore it. The deploy
+  gate (`--audit-level=high --omit=dev`) is separate and has no exceptions.
+  Renewing an exception means re-checking upstream, not bumping the date.
+  OBSERVED (#877, scripts/audit-gate.mjs).
 - CLAUDE.md's "four collections" is stale: `src/content.config.ts` defines
   six (blog, projects, gallery, audio, fixes, case-studies). Trust the code.
   OBSERVED (content.config.ts:124).
