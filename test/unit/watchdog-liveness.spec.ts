@@ -297,7 +297,9 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     expect(notes).toHaveLength(0);
   });
 
-  it('counts an unstarted job with an empty name, on a listed run too', () => {
+  // Guards the `unnamed` placeholder in the jobs projection. It cannot tell a
+  // count-based gate from a string-based one: with the placeholder, both agree.
+  it('reports an unstarted job with an empty name as `unnamed`, on a listed run too', () => {
     const stuck = run({ hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('')] });
     const later = run({ hoursAgo: 10, jobs: [ran('build')] });
     const { findings, notes } = sweep([stuck, later], [], [], [stuck.id]);
@@ -428,7 +430,8 @@ describe('watchdog §3: a queued run with an unstarted job is never excused', ()
     const { findings, notes } = sweep([stuck, later], [`runs/${stuck.id}/jobs`]);
     const hit = findings.filter((f) => f.includes(stuck.html_url));
     expect(hit).toHaveLength(1);
-    expect(hit[0]).toContain('(its jobs could not be read: gh: HTTP 502: Bad Gateway (fake)). This is UNVERIFIED');
+    // The reason passes through safe(): no colon, no parentheses.
+    expect(hit[0]).toContain('(its jobs could not be read: gh  HTTP 502  Bad Gateway  fake ). This is UNVERIFIED');
     expect(notes).toHaveLength(0);
   });
 
