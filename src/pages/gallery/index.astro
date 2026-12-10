@@ -44,7 +44,7 @@ const allMedia = [...new Set(collections.map((c) => c.data.medium).filter(Boolea
             <button
               type="button"
               data-tag={`medium:${medium}`}
-              class="tag-filter bg-accent/10 hover:bg-accent/20 text-accent cursor-pointer rounded-full px-3 py-1 text-xs italic transition-colors"
+              class="tag-filter bg-accent/10 hover:bg-accent/20 text-accent hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs italic transition-colors"
               aria-pressed="false"
             >
               {medium}
