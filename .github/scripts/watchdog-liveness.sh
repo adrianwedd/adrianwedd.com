@@ -101,6 +101,44 @@ adrianwedd/adrianwedd.com|monitor-watchdog.yml|4|yes
 "
 
 finding() { echo "- $1" >> findings.txt; }
+NL=$'\n'
+
+# Queued runs verified to be GitHub zombie records, as `owner/repo:run_id`.
+# A zombie is `queued` forever with no job ever assigned, cannot be
+# cancelled through the API, and blocks nothing. §3 exempts ONLY the runs
+# listed here, and only if the run still has no jobs at all and at least
+# one later run of the workflow has executed. Whether the workflow is still running on time is §2's job.
+#
+# It used to exempt any queued run with no jobs once a later run of the
+# workflow had executed. That shape is also what a real block looks like
+# when a workflow-level concurrency group is keyed on something the run
+# listing doesn't show (`group: deploy-${{ inputs.environment }}`): the
+# blocked run has no jobs yet and a later run for another environment
+# executes. The API exposes no group identity to tell the two apart, so
+# the shape proves nothing and each record is verified by hand instead.
+#
+# Before adding one, establish all of these and record the evidence here:
+#   - it has no jobs and cancelling it fails;
+#   - the workflow's `concurrency:` cannot differ between runs of it on
+#     that branch (no group, a static group, or one keyed only on the
+#     ref), OR a later run using the same key has executed.
+# "Nothing is queued behind it right now" is not evidence: the next run
+# with the blocked key may simply not have been triggered yet.
+#   Social Cron: both records are schedule events, and social-cron.yml has
+#     no `concurrency:` key at all (checked 2026-12-10), so no run of it
+#     can block another. It does take a workflow_dispatch input.
+#   Uptime CI, Static Site CI: the group is keyed on the ref only, and
+#     later runs on the same branch have executed for months.
+#   adrianwedd.com 37655537619, 37655516725  Social Cron, queued 2026-10-07;
+#     the 10-minute schedule (no inputs) has run ever since.
+#   status 25906786991       Uptime CI, queued 2026-05-15.
+#   twitb-status 23797354811 Static Site CI, queued 2026-03-31.
+KNOWN_ZOMBIES="${KNOWN_ZOMBIES-
+adrianwedd/adrianwedd.com:37655537619
+adrianwedd/adrianwedd.com:37655516725
+adrianwedd/status:25906786991
+adrianwedd/twitb-status:23797354811
+}"
 
 # A note is something true and worth seeing that is NOT a fault: it must
 # never reach findings.txt, because COUNT drives the issue, and an issue
@@ -129,7 +167,9 @@ note() { echo "- $1" >> notes.txt; }
 # `[re-authenticate](https://evil/)` link posted by a trusted account.
 # Neutralise the markdown/mention metacharacters and cap the length —
 # display only; the API probe below uses the RAW branch.
-safe() { local s="${1//[\`\[\]()@<>*_|]/ }"; printf '%.120s' "$s"; }
+# `:` goes too: GitHub autolinks a bare `https://…`, and without the
+# colon there is no scheme to link.
+safe() { local s="${1//[\`\[\]()@<>*_|:]/ }"; printf '%.120s' "$s"; }
 
 # ── 1. Disabled workflows ────────────────────────────────────────────
 # `state` is disabled_inactivity when GitHub auto-disables after 60
@@ -254,18 +294,57 @@ done
 # check silently covered nothing. Silence is the failure mode this
 # entire workflow exists to eliminate; it must not have its own.
 for REPO in $REPOS; do
-  for STATUS in waiting queued; do
+  # Discovery asks twice: the repo-wide listing below, and each workflow's
+  # own listing, merged by run id. The repo-wide status filter is not
+  # reliably current. On 2026-12-09 it returned one of two `waiting` Worker
+  # Deploy runs while the workflow endpoint returned both, for several
+  # minutes, in the same sweep. A stuck run that discovery misses can't
+  # be reported at all.
+  if ! WFIDS=$(gh api --paginate "repos/${REPO}/actions/workflows" --jq '.workflows[].id' 2>err.txt); then
+    finding "Could not list workflow ids for \`${REPO}\` — $(head -c 200 err.txt | tr -d '\n'). Per-workflow stuck-run discovery for this repo is UNVERIFIED; only the repo-wide listing was used."
+    WFIDS=""
+  fi
+  # `pending` and `requested` are the other two statuses a run can hold
+  # before it starts. They get the repo-wide listing only: the lag that
+  # the per-workflow listing works around was seen on `waiting`, and two
+  # more statuses there would cost two more calls per workflow per hour.
+  for STATUS in waiting queued pending requested; do
     # `--paginate`, not a bare per_page. Runs come back newest-first, so
     # a single page silently truncates from the OLD end — and the old
     # end is exactly where a genuinely stuck run sits. A concurrency
     # block that backs up more than one page would hide the run causing
     # it behind the backlog it caused.
+    # Field order matters: tab is IFS whitespace, so `read` collapses an
+    # empty field between two tabs and shifts every later field left.
+    # head_branch can legitimately be empty, so it goes LAST. A run name
+    # can be empty too (a `run-name:` expression that renders to ""), so
+    # it carries a placeholder instead of "".
     if ! RUNS=$(gh api --paginate "repos/${REPO}/actions/runs?status=${STATUS}&per_page=100" \
-         --jq '.workflow_runs[] | [.created_at, .name, .html_url, .workflow_id, (.head_branch // "")] | @tsv' 2>err.txt); then
+         --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url, .workflow_id, .id, (.head_branch // "")] | @tsv' 2>err.txt); then
       finding "Could not list \`${STATUS}\` runs for \`${REPO}\` — $(head -c 200 err.txt | tr -d '\n'). Stuck-run detection for this repo is UNVERIFIED (the token may have workflow read but not run read)."
       continue
     fi
-    while IFS=$'\t' read -r CREATED NAME URL WFID BRANCH; do
+    # A failed workflow listing is counted, then reported once per status:
+    # an outage part-way through would otherwise add one finding per
+    # workflow, and the count drives the issue.
+    WF_FAILED=0; WF_FIRST=""
+    case "$STATUS" in waiting|queued) WF_LIST=$WFIDS ;; *) WF_LIST="" ;; esac
+    for W in $WF_LIST; do
+      if ! WRUNS=$(gh api --paginate "repos/${REPO}/actions/workflows/${W}/runs?status=${STATUS}&per_page=100" \
+           --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url, .workflow_id, .id, (.head_branch // "")] | @tsv' 2>err.txt); then
+        WF_FAILED=$(( WF_FAILED + 1 ))
+        [ -z "$WF_FIRST" ] && WF_FIRST="\`${W}\` — $(head -c 200 err.txt | tr -d '\n')"
+        continue
+      fi
+      # $'\n' does not expand inside double quotes, hence the variable.
+      [ -n "$WRUNS" ] && RUNS="${RUNS:+${RUNS}${NL}}${WRUNS}"
+    done
+    if [ "$WF_FAILED" -gt 0 ]; then
+      finding "Could not list \`${STATUS}\` runs for ${WF_FAILED} workflow(s) in \`${REPO}\` (first: ${WF_FIRST}). Per-workflow stuck-run discovery for them is UNVERIFIED; only the repo-wide listing covered them."
+    fi
+    # Same run from both listings → keep the first. Field 5 is the run id.
+    RUNS=$(printf '%s\n' "$RUNS" | awk -F'\t' 'NF && !seen[$5]++')
+    while IFS=$'\t' read -r CREATED NAME URL WFID RUNID BRANCH; do
       [ -z "${CREATED:-}" ] && continue
       NAME_D=$(safe "${NAME:-}"); BRANCH_D=$(safe "${BRANCH:-}")
       # Falling back to $NOW on a parse failure would compute age 0 and
@@ -280,6 +359,50 @@ for REPO in $REPOS; do
       AGEH=$(( (NOW - START) / 3600 ))
       [ "$AGEH" -lt "$STUCK_PENDING_HOURS" ] && continue
 
+      # The stuck run's jobs: how many there are, and which have not
+      # started. The unstarted ones are what hold (or wait on) a job-level
+      # concurrency group. The total matters separately: "no unstarted
+      # job" is not "no jobs", and only a run with none at all has the
+      # zombie shape.
+      #
+      # `filter=latest` is the API default, spelled out: only the newest
+      # attempt's jobs say what the run is doing now.
+      #
+      # A probe failure is remembered, not treated as "no jobs": a
+      # failed read must never be mistaken for an empty list.
+      JOBS_OK=1
+      if ! JOBS=$(gh api --paginate "repos/${REPO}/actions/runs/${RUNID}/jobs?filter=latest&per_page=100" \
+           --jq '.jobs[] | [(if .status == "queued" or .status == "waiting" or .status == "pending" or .status == "requested" then "U" else "S" end), ((.name // "") | if . == "" then "unnamed" else . end)] | @tsv' 2>err.txt); then
+        JOBS_OK=0
+        JOBS=""
+      fi
+      JOBS_TOTAL=0
+      UNSTARTED=""
+      JOBS_D=""
+      while IFS=$'\t' read -r JFLAG J; do
+        [ -z "${JFLAG:-}" ] && continue
+        JOBS_TOTAL=$(( JOBS_TOTAL + 1 ))
+        [ "$JFLAG" = "U" ] || continue
+        UNSTARTED="${UNSTARTED:+${UNSTARTED}${NL}}${J}"
+        JOBS_D="${JOBS_D:+${JOBS_D}, }\`$(safe "$J")\`"
+      done <<< "$JOBS"
+
+      # A `waiting` run gets NO zombie exemption (#867). `waiting` is a
+      # pending decision: an environment approval or wait timer. While
+      # it waits, each of its jobs holds its job-level concurrency group.
+      # The recorded zombies (2026-03-31, 2026-05-15) were all `queued`.
+      #
+      # The exemption below is what let #820's Worker Deploy sit on the
+      # `worker-production` approval for 26 days. The nightly schedule of
+      # the same workflow runs only `drift-check`, and those runs executed
+      # every night, so the run-level probe counted them as proof the group
+      # was free. They never touch the deploy job's group: the concurrency
+      # is job-level, so a later run of the WORKFLOW proves nothing about it.
+      if [ "$STATUS" = "waiting" ]; then
+        finding "\`${REPO}\`: run **${NAME_D}** has been \`waiting\` for **${AGEH}h**${JOBS_D:+ (job(s) ${JOBS_D})}. A waiting run is an unanswered approval or wait timer. If its jobs declare a concurrency group they hold it meanwhile, and later runs of those jobs cannot start. Later runs of the workflow are not evidence otherwise (#867). Approve or cancel it: ${URL}"
+        continue
+      fi
+
       # Age alone does NOT prove the run is blocking anything. GitHub
       # leaves behind zombie records — `queued` forever, no job ever
       # assigned, uncancellable via the API (`gh run cancel` 500s) and
@@ -291,8 +414,9 @@ for REPO in $REPOS; do
       # so later runs cannot start" for every aged run. For the zombies
       # that was simply false, and an hourly false alarm is how a
       # monitor teaches you to stop reading it. So test the claim: has a
-      # LATER run of this same workflow actually executed since? If yes,
-      # the group is demonstrably not blocked.
+      # LATER run of this same workflow actually executed since? If not,
+      # the run is blocking. If yes, that is necessary for an exemption
+      # but no longer sufficient: see the job gate and KNOWN_ZOMBIES.
       # Ask the API to COUNT completed runs of this workflow created
       # after the stuck one, rather than fetching the newest and
       # comparing timestamps. Two traps avoided:
@@ -400,10 +524,48 @@ for REPO in $REPOS; do
         if [ "$EXECUTED" -eq 0 ]; then BLOCKED=yes; else BLOCKED=no; fi
       fi
 
+      # Job gate (#867). The run-level probe above can only ever be made
+      # LOUDER from here. A queued run that still has a job which has not
+      # started is a finding, whatever later runs did.
+      #
+      # There is no sound way to exempt it. The REST API does not expose
+      # a job's concurrency group (checked 2026-12-09 against the run,
+      # job, check-run and annotation payloads), and a later job of the
+      # same NAME running is not proof the group is free: a group may be
+      # keyed on an input, a ref or anything else the displayed name
+      # does not carry (`group: deploy-${{ inputs.environment }}` under
+      # `name: deploy`). An earlier version of this gate accepted the
+      # same-name match and would have gone quiet on exactly that.
+      #
+      # A stuck run with no jobs AT ALL is the zombie shape, but the
+      # shape is not proof (see KNOWN_ZOMBIES): a workflow-level group
+      # blocks before any job exists. Only a run verified by hand and
+      # listed there is exempt. Any other is a finding, and so is a run
+      # that has jobs, none of them unstarted, yet is still not running:
+      # that is not the shape that was verified, listed or not.
+      UNSTARTED_BLOCK=0
+      UNLISTED=0
+      HAS_JOBS=0
+      if [ "$BLOCKED" = "no" ]; then
+        if [ "$JOBS_OK" -eq 0 ]; then
+          BLOCKED=unknown
+        elif [ -n "$UNSTARTED" ]; then
+          BLOCKED=yes
+          UNSTARTED_BLOCK=1
+        elif [ "$JOBS_TOTAL" -gt 0 ]; then
+          BLOCKED=yes
+          HAS_JOBS=1
+        elif ! printf '%s\n' "$KNOWN_ZOMBIES" | grep -Fxq -- "${REPO}:${RUNID}"; then
+          BLOCKED=yes
+          UNLISTED=1
+        fi
+      fi
+
       case "$BLOCKED" in
         no)
-          # A NOTE, not a finding — see note() above. The probe has just
-          # proved a later run executed, so there is nothing wrong and,
+          # A NOTE, not a finding — see note() above. This run is a
+          # verified zombie (KNOWN_ZOMBIES) and the probe has just shown
+          # a later run executed, so there is nothing wrong and,
           # since these records are uncancellable via the API, nothing
           # anyone can do from here either. Both halves of finding()'s
           # contract fail, so it goes to the log and the step summary
@@ -411,10 +573,22 @@ for REPO in $REPOS; do
           note "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**, but a later run of the same workflow${BRANCH_D:+ on \`${BRANCH_D}\`} has actually executed since — it is a GitHub zombie record, not a concurrency block. Nothing is stalled. It cannot be cancelled via the API; clear it from the repo's Actions UI if you want it gone: ${URL}"
           ;;
         yes)
+          if [ "$UNSTARTED_BLOCK" -eq 1 ]; then
+            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** with job(s) ${JOBS_D} still not started. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed, but that does not show these jobs' concurrency groups are free: the API does not expose the group, so a job left unstarted this long is treated as blocked or blocking (#867). Approve or cancel it: ${URL}"
+            continue
+          fi
+          if [ "$HAS_JOBS" -eq 1 ]; then
+            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
+            continue
+          fi
+          if [ "$UNLISTED" -eq 1 ]; then
+            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** with no job assigned. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed, so this may be a GitHub zombie record that blocks nothing. It may also be a real block on a workflow-level concurrency group those later runs did not use; the API cannot tell the two apart. Try to cancel it. List it as \`${REPO}:${RUNID}\` in KNOWN_ZOMBIES in watchdog-liveness.sh only after checking the conditions written there, including the workflow's concurrency key: ${URL}"
+            continue
+          fi
           finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** and NO later run of that workflow${BRANCH_D:+ on \`${BRANCH_D}\`} has executed since (nothing reached success, failure or timed_out, and nothing is running now) — it is holding its concurrency group, so later runs cannot start. Approve or cancel it: ${URL}"
           ;;
         *)
-          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. Could not list later runs for workflow \`${WFID}\`, so whether it is blocking the concurrency group is UNVERIFIED — treat as blocking until checked: ${URL}"
+          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**${JOBS_D:+ (unstarted job(s): ${JOBS_D})}. Could not establish from its jobs and the later runs of workflow \`${WFID}\` whether it is blocking its concurrency group. This is UNVERIFIED — treat as blocking until checked: ${URL}"
           ;;
       esac
     done <<< "$RUNS"
@@ -424,7 +598,7 @@ for REPO in $REPOS; do
   # above: newest-first means one page truncates from the old end, and
   # the oldest in_progress run is the one most likely to be hung.
   if ! RUNS=$(gh api --paginate "repos/${REPO}/actions/runs?status=in_progress&per_page=100" \
-       --jq '.workflow_runs[] | [.created_at, .name, .html_url] | @tsv' 2>err.txt); then
+       --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url] | @tsv' 2>err.txt); then
     finding "Could not list \`in_progress\` runs for \`${REPO}\` — $(head -c 200 err.txt | tr -d '\n'). Hung-run detection for this repo is UNVERIFIED."
   else
     while IFS=$'\t' read -r CREATED NAME URL; do
