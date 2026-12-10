@@ -11,8 +11,8 @@
 # it; `gh workflow run` is what surfaced it.
 #
 # Run from the repo root with the job's env (GH_TOKEN, HOME_REPO, the threshold
-# vars) exported. Writes findings.txt in the working directory and its two
-# outputs to $GITHUB_OUTPUT.
+# vars) exported. Writes findings.txt and finding-keys.txt in the working
+# directory and its two outputs to $GITHUB_OUTPUT.
 
 set +e -u +o pipefail
 # `set +e` and `+o pipefail` are deliberate and load-bearing, NOT sloppy.
@@ -100,7 +100,29 @@ adrianwedd/adrianwedd.com|content-integrity.yml|200|yes
 adrianwedd/adrianwedd.com|monitor-watchdog.yml|4|yes
 "
 
-finding() { echo "- $1" >> findings.txt; }
+# finding KEY MESSAGE. The message is what a person reads. The key is the
+# fault's identity, and it is what the issue step compares between runs to
+# tell "the same faults as last hour" from "something changed" (#875).
+#
+# A key names the kind of fault and the thing it is about: repo, workflow
+# file, and for a stuck run its run id. It must NOT contain anything that
+# moves while the fault stands still: ages, error text, timestamps, job
+# lists, this run's own id. Comparing the rendered messages instead would
+# call a waiting approval a new fault every hour, because its age changes.
+#
+# One stuck run keeps one key across the branches of the queued-run
+# analysis below, so an API hiccup that moves it from "jobs not started"
+# to "could not establish" is not reported as a change. A run that moves
+# from `queued` to `waiting` does change key: it now needs an approval.
+#
+# Keys are written one per line to finding-keys.txt, in step with
+# findings.txt. Anything outside a conservative character set becomes `_`:
+# keys are embedded in an HTML comment on the issue.
+: > finding-keys.txt
+finding() {
+  printf '%s\n' "$1" | tr -c 'A-Za-z0-9_.:|/\n-' '_' >> finding-keys.txt
+  echo "- $2" >> findings.txt
+}
 NL=$'\n'
 
 # Queued runs verified to be GitHub zombie records, as `owner/repo:run_id`.
@@ -193,7 +215,7 @@ for REPO in $REPOS; do
        --jq '.workflows[] | "\(.path)\t\(.state)"' 2>err.txt); then
     # An unreadable repo is itself a finding: silently skipping is how
     # a check passes while the thing it measures is broken.
-    finding "Could not read workflows for \`${REPO}\` — $(errtext). Monitoring for this repo is UNVERIFIED."
+    finding "workflows-unreadable|${REPO}" "Could not read workflows for \`${REPO}\` — $(errtext). Monitoring for this repo is UNVERIFIED."
     continue
   fi
   echo "$WORKFLOWS"
@@ -202,7 +224,7 @@ for REPO in $REPOS; do
   # Every one of these repos has workflows, so empty means the response
   # shape changed under us.
   if [ -z "$WORKFLOWS" ]; then
-    finding "\`${REPO}\` returned NO workflows — the API response shape may have changed. Monitoring for this repo is UNVERIFIED."
+    finding "workflows-empty|${REPO}" "\`${REPO}\` returned NO workflows — the API response shape may have changed. Monitoring for this repo is UNVERIFIED."
     continue
   fi
   while IFS=$'\t' read -r WF STATE; do
@@ -210,11 +232,11 @@ for REPO in $REPOS; do
     case "$STATE" in
       active) ;;
       disabled_inactivity)
-        finding "\`${REPO}\` → \`${WF}\` is **disabled_inactivity** — GitHub auto-disabled it after 60 days without repo activity. Re-enable it in the Actions tab (any push to the repo also resets the clock)." ;;
+        finding "workflow-state|${REPO}|${WF}|disabled_inactivity" "\`${REPO}\` → \`${WF}\` is **disabled_inactivity** — GitHub auto-disabled it after 60 days without repo activity. Re-enable it in the Actions tab (any push to the repo also resets the clock)." ;;
       disabled_manually)
-        finding "\`${REPO}\` → \`${WF}\` is **disabled_manually**. If that was deliberate, ignore; if not, re-enable it." ;;
+        finding "workflow-state|${REPO}|${WF}|disabled_manually" "\`${REPO}\` → \`${WF}\` is **disabled_manually**. If that was deliberate, ignore; if not, re-enable it." ;;
       *)
-        finding "\`${REPO}\` → \`${WF}\` has unexpected state \`${STATE}\`." ;;
+        finding "workflow-state|${REPO}|${WF}|${STATE}" "\`${REPO}\` → \`${WF}\` has unexpected state \`${STATE}\`." ;;
     esac
   done <<< "$WORKFLOWS"
 done
@@ -256,7 +278,7 @@ echo "$FRESHNESS" | while IFS='|' read -r REPO WF MAXH ALERT_ON_FAIL; do
   # page of queued runs ahead of its last completed one would report
   # an empty conclusion, i.e. silently healthy.
   if ! RUNSJSON=$(gh api "repos/${REPO}/actions/workflows/${WF}/runs?per_page=100" 2>err.txt); then
-    finding "Could not read runs for \`${REPO}\` → \`${WF}\` — $(errtext)."
+    finding "runs-unreadable|${REPO}|${WF}" "Could not read runs for \`${REPO}\` → \`${WF}\` — $(errtext)."
     continue
   fi
   # jq's own exit status matters here. Ignoring it (pipefail is off,
@@ -266,7 +288,7 @@ echo "$FRESHNESS" | while IFS='|' read -r REPO WF MAXH ALERT_ON_FAIL; do
   # was in the parse. Different problem, different message.
   if ! RUN=$(printf '%s' "$RUNSJSON" | jq -r \
     '([.workflow_runs[] | select(.id != (env.GITHUB_RUN_ID | tonumber))][0] // {}) | .created_at // ""' 2>err.txt); then
-    finding "Could not parse the runs payload for \`${REPO}\` → \`${WF}\` — $(errtext). Freshness and last-conclusion for it are UNVERIFIED."
+    finding "runs-unparseable|${REPO}|${WF}" "Could not parse the runs payload for \`${REPO}\` → \`${WF}\` — $(errtext). Freshness and last-conclusion for it are UNVERIFIED."
     continue
   fi
   DONEINFO=$(printf '%s' "$RUNSJSON" | jq -r \
@@ -274,25 +296,25 @@ echo "$FRESHNESS" | while IFS='|' read -r REPO WF MAXH ALERT_ON_FAIL; do
      | [(.created_at // ""), (.conclusion // "")] | @tsv' 2>/dev/null)
   RUN_CONCLUSION=$(printf '%s' "$DONEINFO" | cut -f2)
   if [ -z "$RUN" ]; then
-    finding "\`${REPO}\` → \`${WF}\` has **no runs at all** (excluding this watchdog run)."
+    finding "no-runs|${REPO}|${WF}" "\`${REPO}\` → \`${WF}\` has **no runs at all** (excluding this watchdog run)."
     continue
   fi
   if [ "${ALERT_ON_FAIL:-no}" = "yes" ] && [ -n "${RUN_CONCLUSION:-}" ]; then
     case "$RUN_CONCLUSION" in
       success|skipped|cancelled) ;;
       *)
-        finding "\`${REPO}\` → \`${WF}\` last COMPLETED run concluded **${RUN_CONCLUSION}**. The schedule is still firing, so a freshness check alone would call this healthy — but the check itself is failing, so whatever it monitors is UNVERIFIED." ;;
+        finding "last-run-failed|${REPO}|${WF}|${RUN_CONCLUSION}" "\`${REPO}\` → \`${WF}\` last COMPLETED run concluded **${RUN_CONCLUSION}**. The schedule is still firing, so a freshness check alone would call this healthy — but the check itself is failing, so whatever it monitors is UNVERIFIED." ;;
     esac
   fi
   LAST=$(date -u -d "$RUN" +%s 2>/dev/null || echo 0)
   if [ "$LAST" -eq 0 ]; then
-    finding "Could not parse last-run timestamp \`${RUN}\` for \`${REPO}\` → \`${WF}\`."
+    finding "run-time-unparseable|${REPO}|${WF}" "Could not parse last-run timestamp \`${RUN}\` for \`${REPO}\` → \`${WF}\`."
     continue
   fi
   AGEH=$(( (NOW - LAST) / 3600 ))
   echo "=== ${REPO}/${WF}: last run ${AGEH}h ago (max ${MAXH}h)"
   if [ "$AGEH" -gt "$MAXH" ]; then
-    finding "\`${REPO}\` → \`${WF}\` last ran **${AGEH}h ago** (threshold ${MAXH}h). The schedule has stopped firing — check for a disabled workflow, a stuck run holding the concurrency group, or a billing/permissions problem."
+    finding "schedule-stale|${REPO}|${WF}" "\`${REPO}\` → \`${WF}\` last ran **${AGEH}h ago** (threshold ${MAXH}h). The schedule has stopped firing — check for a disabled workflow, a stuck run holding the concurrency group, or a billing/permissions problem."
   fi
 done
 
@@ -313,7 +335,7 @@ for REPO in $REPOS; do
   # minutes, in the same sweep. A stuck run that discovery misses can't
   # be reported at all.
   if ! WFIDS=$(gh api --paginate "repos/${REPO}/actions/workflows" --jq '.workflows[].id' 2>err.txt); then
-    finding "Could not list workflow ids for \`${REPO}\` — $(errtext). Per-workflow stuck-run discovery for this repo is UNVERIFIED; only the repo-wide listing was used."
+    finding "workflow-ids-unreadable|${REPO}" "Could not list workflow ids for \`${REPO}\` — $(errtext). Per-workflow stuck-run discovery for this repo is UNVERIFIED; only the repo-wide listing was used."
     WFIDS=""
   fi
   # `pending` and `requested` are the other two statuses a run can hold
@@ -333,7 +355,7 @@ for REPO in $REPOS; do
     # it carries a placeholder instead of "".
     if ! RUNS=$(gh api --paginate "repos/${REPO}/actions/runs?status=${STATUS}&per_page=100" \
          --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url, .workflow_id, .id, (.head_branch // "")] | @tsv' 2>err.txt); then
-      finding "Could not list \`${STATUS}\` runs for \`${REPO}\` — $(errtext). Stuck-run detection for this repo is UNVERIFIED (the token may have workflow read but not run read)."
+      finding "stuck-list-unreadable|${REPO}|${STATUS}" "Could not list \`${STATUS}\` runs for \`${REPO}\` — $(errtext). Stuck-run detection for this repo is UNVERIFIED (the token may have workflow read but not run read)."
       continue
     fi
     # A failed workflow listing is counted, then reported once per status:
@@ -352,7 +374,7 @@ for REPO in $REPOS; do
       [ -n "$WRUNS" ] && RUNS="${RUNS:+${RUNS}${NL}}${WRUNS}"
     done
     if [ "$WF_FAILED" -gt 0 ]; then
-      finding "Could not list \`${STATUS}\` runs for ${WF_FAILED} workflow(s) in \`${REPO}\` (first: ${WF_FIRST}). Per-workflow stuck-run discovery for them is UNVERIFIED; only the repo-wide listing covered them."
+      finding "stuck-list-partial|${REPO}|${STATUS}" "Could not list \`${STATUS}\` runs for ${WF_FAILED} workflow(s) in \`${REPO}\` (first: ${WF_FIRST}). Per-workflow stuck-run discovery for them is UNVERIFIED; only the repo-wide listing covered them."
     fi
     # Same run from both listings → keep the first. Field 5 is the run id.
     RUNS=$(printf '%s\n' "$RUNS" | awk -F'\t' 'NF && !seen[$5]++')
@@ -365,7 +387,7 @@ for REPO in $REPOS; do
       # unparseable timestamp instead.
       START=$(date -u -d "$CREATED" +%s 2>/dev/null || echo 0)
       if [ "$START" -eq 0 ]; then
-        finding "\`${REPO}\`: could not parse \`created_at\` \`${CREATED}\` for \`${STATUS}\` run **${NAME_D}** — stuck-run age is UNKNOWN for it: ${URL}"
+        finding "stuck-age-unknown|${REPO}|${RUNID}" "\`${REPO}\`: could not parse \`created_at\` \`${CREATED}\` for \`${STATUS}\` run **${NAME_D}** — stuck-run age is UNKNOWN for it: ${URL}"
         continue
       fi
       AGEH=$(( (NOW - START) / 3600 ))
@@ -413,7 +435,7 @@ for REPO in $REPOS; do
       # was free. They never touch the deploy job's group: the concurrency
       # is job-level, so a later run of the WORKFLOW proves nothing about it.
       if [ "$STATUS" = "waiting" ]; then
-        finding "\`${REPO}\`: run **${NAME_D}** has been \`waiting\` for **${AGEH}h**${JOBS_D:+ (job(s) ${JOBS_D})}. A waiting run is an unanswered approval or wait timer. If its jobs declare a concurrency group they hold it meanwhile, and later runs of those jobs cannot start. Later runs of the workflow are not evidence otherwise (#867). Approve or cancel it: ${URL}"
+        finding "awaiting-approval|${REPO}|${RUNID}" "\`${REPO}\`: run **${NAME_D}** has been \`waiting\` for **${AGEH}h**${JOBS_D:+ (job(s) ${JOBS_D})}. A waiting run is an unanswered approval or wait timer. If its jobs declare a concurrency group they hold it meanwhile, and later runs of those jobs cannot start. Later runs of the workflow are not evidence otherwise (#867). Approve or cancel it: ${URL}"
         continue
       fi
 
@@ -588,21 +610,21 @@ for REPO in $REPOS; do
           ;;
         yes)
           if [ "$UNSTARTED_BLOCK" -eq 1 ]; then
-            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** with job(s) ${JOBS_D} still not started. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed, but that does not show these jobs' concurrency groups are free: the API does not expose the group, so a job left unstarted this long is treated as blocked or blocking (#867). Approve or cancel it: ${URL}"
+            finding "stuck-${STATUS}|${REPO}|${RUNID}" "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** with job(s) ${JOBS_D} still not started. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed, but that does not show these jobs' concurrency groups are free: the API does not expose the group, so a job left unstarted this long is treated as blocked or blocking (#867). Approve or cancel it: ${URL}"
             continue
           fi
           if [ "$HAS_JOBS" -eq 1 ]; then
-            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) in its latest attempt and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
+            finding "stuck-${STATUS}|${REPO}|${RUNID}" "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) in its latest attempt and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
             continue
           fi
           if [ "$UNLISTED" -eq 1 ]; then
-            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** with no job assigned. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed, so this may be a GitHub zombie record that blocks nothing. It may also be a real block on a workflow-level concurrency group those later runs did not use; the API cannot tell the two apart. Try to cancel it. List it as \`${REPO}:${RUNID}\` in KNOWN_ZOMBIES in watchdog-liveness.sh only after checking the conditions written there, including the workflow's concurrency key: ${URL}"
+            finding "stuck-${STATUS}|${REPO}|${RUNID}" "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** with no job assigned. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed, so this may be a GitHub zombie record that blocks nothing. It may also be a real block on a workflow-level concurrency group those later runs did not use; the API cannot tell the two apart. Try to cancel it. List it as \`${REPO}:${RUNID}\` in KNOWN_ZOMBIES in watchdog-liveness.sh only after checking the conditions written there, including the workflow's concurrency key: ${URL}"
             continue
           fi
-          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** and NO later run of that workflow${BRANCH_D:+ on \`${BRANCH_D}\`} has executed since (nothing reached success, failure or timed_out, and nothing is running now) — it is holding its concurrency group, so later runs cannot start. Approve or cancel it: ${URL}"
+          finding "stuck-${STATUS}|${REPO}|${RUNID}" "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** and NO later run of that workflow${BRANCH_D:+ on \`${BRANCH_D}\`} has executed since (nothing reached success, failure or timed_out, and nothing is running now) — it is holding its concurrency group, so later runs cannot start. Approve or cancel it: ${URL}"
           ;;
         *)
-          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**${JOBS_D:+ (unstarted job(s): ${JOBS_D})}. Could not establish from its jobs and the later runs of workflow \`${WFID}\` whether it is blocking its concurrency group${JOBS_ERR:+ (its jobs could not be read: ${JOBS_ERR})}. This is UNVERIFIED — treat as blocking until checked: ${URL}"
+          finding "stuck-${STATUS}|${REPO}|${RUNID}" "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**${JOBS_D:+ (unstarted job(s): ${JOBS_D})}. Could not establish from its jobs and the later runs of workflow \`${WFID}\` whether it is blocking its concurrency group${JOBS_ERR:+ (its jobs could not be read: ${JOBS_ERR})}. This is UNVERIFIED — treat as blocking until checked: ${URL}"
           ;;
       esac
     done <<< "$RUNS"
@@ -613,7 +635,7 @@ for REPO in $REPOS; do
   # the oldest in_progress run is the one most likely to be hung.
   if ! RUNS=$(gh api --paginate "repos/${REPO}/actions/runs?status=in_progress&per_page=100" \
        --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url] | @tsv' 2>err.txt); then
-    finding "Could not list \`in_progress\` runs for \`${REPO}\` — $(errtext). Hung-run detection for this repo is UNVERIFIED."
+    finding "hung-list-unreadable|${REPO}" "Could not list \`in_progress\` runs for \`${REPO}\` — $(errtext). Hung-run detection for this repo is UNVERIFIED."
   else
     while IFS=$'\t' read -r CREATED NAME URL; do
       [ -z "${CREATED:-}" ] && continue
@@ -625,12 +647,12 @@ for REPO in $REPOS; do
       # Same reasoning as the waiting/queued loop above.
       START=$(date -u -d "$CREATED" +%s 2>/dev/null || echo 0)
       if [ "$START" -eq 0 ]; then
-        finding "\`${REPO}\`: could not parse \`created_at\` \`${CREATED}\` for \`in_progress\` run **${NAME_D}** — hung-run age is UNKNOWN for it: ${URL}"
+        finding "hung-age-unknown|${REPO}|${URL##*/}" "\`${REPO}\`: could not parse \`created_at\` \`${CREATED}\` for \`in_progress\` run **${NAME_D}** — hung-run age is UNKNOWN for it: ${URL}"
         continue
       fi
       AGEH=$(( (NOW - START) / 3600 ))
       if [ "$AGEH" -ge "$STUCK_RUNNING_HOURS" ]; then
-        finding "\`${REPO}\`: run **${NAME_D}** has been \`in_progress\` for **${AGEH}h** — likely hung and holding its concurrency group. Cancel it: ${URL}"
+        finding "hung|${REPO}|${URL##*/}" "\`${REPO}\`: run **${NAME_D}** has been \`in_progress\` for **${AGEH}h** — likely hung and holding its concurrency group. Cancel it: ${URL}"
       fi
     done <<< "$RUNS"
   fi
@@ -663,13 +685,13 @@ done
 UPPTIME_FRESH=no
 if ! LASTRUN=$(gh api "repos/adrianwedd/status/actions/workflows/uptime.yml/runs?per_page=1" \
      --jq '.workflow_runs[0].created_at // ""' 2>upperr.txt); then
-  finding "Could not read \`adrianwedd/status\` uptime.yml runs — $(errtext upperr.txt). Upptime freshness is UNVERIFIED, so the relay is withheld and the Cloudflare watchdog will escalate: check \`PIPELINE_PAT\` before assuming Upptime is dark."
+  finding "upptime-unreadable" "Could not read \`adrianwedd/status\` uptime.yml runs — $(errtext upperr.txt). Upptime freshness is UNVERIFIED, so the relay is withheld and the Cloudflare watchdog will escalate: check \`PIPELINE_PAT\` before assuming Upptime is dark."
 elif [ -z "$LASTRUN" ]; then
-  finding "\`adrianwedd/status\` uptime.yml reports NO runs at all. Upptime freshness is UNVERIFIED and the relay is withheld."
+  finding "upptime-no-runs" "\`adrianwedd/status\` uptime.yml reports NO runs at all. Upptime freshness is UNVERIFIED and the relay is withheld."
 else
   LAST=$(date -u -d "$LASTRUN" +%s 2>/dev/null || echo 0)
   if [ "$LAST" -eq 0 ]; then
-    finding "Could not parse \`created_at\` \`${LASTRUN}\` for the last \`uptime.yml\` run — Upptime freshness is UNKNOWN and the relay is withheld."
+    finding "upptime-time-unparseable" "Could not parse \`created_at\` \`${LASTRUN}\` for the last \`uptime.yml\` run — Upptime freshness is UNKNOWN and the relay is withheld."
   else
     AGEM=$(( (NOW - LAST) / 60 ))
     echo "=== upptime last run ${AGEM}m ago"
