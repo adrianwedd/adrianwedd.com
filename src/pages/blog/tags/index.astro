@@ -32,7 +32,7 @@ const sortedTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].l
         sortedTags.map(([tag, count]) => (
           <a
             href={`/blog/tag/${tag}/`}
-            class="hover:bg-accent/15 group bg-surface-raised hover:text-accent flex items-center gap-2 rounded-full px-4 py-2 no-underline transition-colors"
+            class="hover:bg-accent/15 group bg-surface-raised hover:text-accent-hover flex items-center gap-2 rounded-full px-4 py-2 no-underline transition-colors"
           >
             <span class="text-text group-hover:text-accent text-sm transition-colors">{tag}</span>
             <span class="bg-surface text-text-muted rounded-full px-2 py-0.5 text-xs">{count}</span>

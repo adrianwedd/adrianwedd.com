@@ -52,7 +52,7 @@ const nextUrl = page.currentPage < page.lastPage ? `${basePath}${page.currentPag
     <nav class="mt-8 flex flex-wrap gap-2" aria-label="Filter by tag">
       <a
         href="/blog/"
-        class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent rounded-full px-3 py-1 text-xs no-underline transition-colors"
+        class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors"
       >
         All
       </a>
@@ -64,7 +64,7 @@ const nextUrl = page.currentPage < page.lastPage ? `${basePath}${page.currentPag
               'rounded-full px-3 py-1 text-xs no-underline',
               t === tag
                 ? 'bg-accent/15 text-accent font-medium'
-                : 'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent transition-colors',
+                : 'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover transition-colors',
             ]}
           >
             {t}
