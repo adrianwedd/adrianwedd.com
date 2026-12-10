@@ -171,6 +171,18 @@ note() { echo "- $1" >> notes.txt; }
 # colon there is no scheme to link.
 safe() { local s="${1//[\`\[\]()@<>*_|:]/ }"; printf '%.120s' "$s"; }
 
+# The reason a `gh api` call failed, for a finding: the first 200 bytes of
+# its stderr (err.txt unless another file is named), through safe(), which
+# keeps at most 120 characters, and inside a code span. gh's stderr is not
+# attacker-controlled on these routes, but it is still text this bot posts.
+# safe() removes backticks, so nothing can close the span early, and inside
+# it `~~` and bare `www.` links do not render.
+errtext() {
+  local t
+  t=$(safe "$(head -c 200 "${1:-err.txt}" | tr -d '\n\r')")
+  printf '`%s`' "${t:-no error text}"
+}
+
 # ── 1. Disabled workflows ────────────────────────────────────────────
 # `state` is disabled_inactivity when GitHub auto-disables after 60
 # days, or disabled_manually if a human switched it off. Both mean the
@@ -181,7 +193,7 @@ for REPO in $REPOS; do
        --jq '.workflows[] | "\(.path)\t\(.state)"' 2>err.txt); then
     # An unreadable repo is itself a finding: silently skipping is how
     # a check passes while the thing it measures is broken.
-    finding "Could not read workflows for \`${REPO}\` — $(head -c 200 err.txt | tr -d '\n'). Monitoring for this repo is UNVERIFIED."
+    finding "Could not read workflows for \`${REPO}\` — $(errtext). Monitoring for this repo is UNVERIFIED."
     continue
   fi
   echo "$WORKFLOWS"
@@ -244,7 +256,7 @@ echo "$FRESHNESS" | while IFS='|' read -r REPO WF MAXH ALERT_ON_FAIL; do
   # page of queued runs ahead of its last completed one would report
   # an empty conclusion, i.e. silently healthy.
   if ! RUNSJSON=$(gh api "repos/${REPO}/actions/workflows/${WF}/runs?per_page=100" 2>err.txt); then
-    finding "Could not read runs for \`${REPO}\` → \`${WF}\` — $(head -c 200 err.txt | tr -d '\n')."
+    finding "Could not read runs for \`${REPO}\` → \`${WF}\` — $(errtext)."
     continue
   fi
   # jq's own exit status matters here. Ignoring it (pipefail is off,
@@ -254,7 +266,7 @@ echo "$FRESHNESS" | while IFS='|' read -r REPO WF MAXH ALERT_ON_FAIL; do
   # was in the parse. Different problem, different message.
   if ! RUN=$(printf '%s' "$RUNSJSON" | jq -r \
     '([.workflow_runs[] | select(.id != (env.GITHUB_RUN_ID | tonumber))][0] // {}) | .created_at // ""' 2>err.txt); then
-    finding "Could not parse the runs payload for \`${REPO}\` → \`${WF}\` — $(head -c 200 err.txt | tr -d '\n'). Freshness and last-conclusion for it are UNVERIFIED."
+    finding "Could not parse the runs payload for \`${REPO}\` → \`${WF}\` — $(errtext). Freshness and last-conclusion for it are UNVERIFIED."
     continue
   fi
   DONEINFO=$(printf '%s' "$RUNSJSON" | jq -r \
@@ -301,7 +313,7 @@ for REPO in $REPOS; do
   # minutes, in the same sweep. A stuck run that discovery misses can't
   # be reported at all.
   if ! WFIDS=$(gh api --paginate "repos/${REPO}/actions/workflows" --jq '.workflows[].id' 2>err.txt); then
-    finding "Could not list workflow ids for \`${REPO}\` — $(head -c 200 err.txt | tr -d '\n'). Per-workflow stuck-run discovery for this repo is UNVERIFIED; only the repo-wide listing was used."
+    finding "Could not list workflow ids for \`${REPO}\` — $(errtext). Per-workflow stuck-run discovery for this repo is UNVERIFIED; only the repo-wide listing was used."
     WFIDS=""
   fi
   # `pending` and `requested` are the other two statuses a run can hold
@@ -321,7 +333,7 @@ for REPO in $REPOS; do
     # it carries a placeholder instead of "".
     if ! RUNS=$(gh api --paginate "repos/${REPO}/actions/runs?status=${STATUS}&per_page=100" \
          --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url, .workflow_id, .id, (.head_branch // "")] | @tsv' 2>err.txt); then
-      finding "Could not list \`${STATUS}\` runs for \`${REPO}\` — $(head -c 200 err.txt | tr -d '\n'). Stuck-run detection for this repo is UNVERIFIED (the token may have workflow read but not run read)."
+      finding "Could not list \`${STATUS}\` runs for \`${REPO}\` — $(errtext). Stuck-run detection for this repo is UNVERIFIED (the token may have workflow read but not run read)."
       continue
     fi
     # A failed workflow listing is counted, then reported once per status:
@@ -333,7 +345,7 @@ for REPO in $REPOS; do
       if ! WRUNS=$(gh api --paginate "repos/${REPO}/actions/workflows/${W}/runs?status=${STATUS}&per_page=100" \
            --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url, .workflow_id, .id, (.head_branch // "")] | @tsv' 2>err.txt); then
         WF_FAILED=$(( WF_FAILED + 1 ))
-        [ -z "$WF_FIRST" ] && WF_FIRST="\`${W}\` — $(head -c 200 err.txt | tr -d '\n')"
+        [ -z "$WF_FIRST" ] && WF_FIRST="\`${W}\` — $(errtext)"
         continue
       fi
       # $'\n' does not expand inside double quotes, hence the variable.
@@ -371,19 +383,21 @@ for REPO in $REPOS; do
       # A probe failure is remembered, not treated as "no jobs": a
       # failed read must never be mistaken for an empty list.
       JOBS_OK=1
+      JOBS_ERR=""
       if ! JOBS=$(gh api --paginate "repos/${REPO}/actions/runs/${RUNID}/jobs?filter=latest&per_page=100" \
            --jq '.jobs[] | [(if .status == "queued" or .status == "waiting" or .status == "pending" or .status == "requested" then "U" else "S" end), ((.name // "") | if . == "" then "unnamed" else . end)] | @tsv' 2>err.txt); then
         JOBS_OK=0
         JOBS=""
+        JOBS_ERR=$(errtext)
       fi
       JOBS_TOTAL=0
-      UNSTARTED=""
+      UNSTARTED_COUNT=0
       JOBS_D=""
       while IFS=$'\t' read -r JFLAG J; do
         [ -z "${JFLAG:-}" ] && continue
         JOBS_TOTAL=$(( JOBS_TOTAL + 1 ))
         [ "$JFLAG" = "U" ] || continue
-        UNSTARTED="${UNSTARTED:+${UNSTARTED}${NL}}${J}"
+        UNSTARTED_COUNT=$(( UNSTARTED_COUNT + 1 ))
         JOBS_D="${JOBS_D:+${JOBS_D}, }\`$(safe "$J")\`"
       done <<< "$JOBS"
 
@@ -549,7 +563,7 @@ for REPO in $REPOS; do
       if [ "$BLOCKED" = "no" ]; then
         if [ "$JOBS_OK" -eq 0 ]; then
           BLOCKED=unknown
-        elif [ -n "$UNSTARTED" ]; then
+        elif [ "$UNSTARTED_COUNT" -gt 0 ]; then
           BLOCKED=yes
           UNSTARTED_BLOCK=1
         elif [ "$JOBS_TOTAL" -gt 0 ]; then
@@ -578,7 +592,7 @@ for REPO in $REPOS; do
             continue
           fi
           if [ "$HAS_JOBS" -eq 1 ]; then
-            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
+            finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**. It has ${JOBS_TOTAL} job(s) in its latest attempt and none of them is waiting to start, yet the run has not finished. Later runs of the workflow${BRANCH_D:+ on \`${BRANCH_D}\`} executed. This is not the no-jobs shape of a GitHub zombie record, so it is not exempt; whether it blocks anything is UNVERIFIED. Look at it and cancel it if it is stuck: ${URL}"
             continue
           fi
           if [ "$UNLISTED" -eq 1 ]; then
@@ -588,7 +602,7 @@ for REPO in $REPOS; do
           finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h** and NO later run of that workflow${BRANCH_D:+ on \`${BRANCH_D}\`} has executed since (nothing reached success, failure or timed_out, and nothing is running now) — it is holding its concurrency group, so later runs cannot start. Approve or cancel it: ${URL}"
           ;;
         *)
-          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**${JOBS_D:+ (unstarted job(s): ${JOBS_D})}. Could not establish from its jobs and the later runs of workflow \`${WFID}\` whether it is blocking its concurrency group. This is UNVERIFIED — treat as blocking until checked: ${URL}"
+          finding "\`${REPO}\`: run **${NAME_D}** has been \`${STATUS}\` for **${AGEH}h**${JOBS_D:+ (unstarted job(s): ${JOBS_D})}. Could not establish from its jobs and the later runs of workflow \`${WFID}\` whether it is blocking its concurrency group${JOBS_ERR:+ (its jobs could not be read: ${JOBS_ERR})}. This is UNVERIFIED — treat as blocking until checked: ${URL}"
           ;;
       esac
     done <<< "$RUNS"
@@ -599,7 +613,7 @@ for REPO in $REPOS; do
   # the oldest in_progress run is the one most likely to be hung.
   if ! RUNS=$(gh api --paginate "repos/${REPO}/actions/runs?status=in_progress&per_page=100" \
        --jq '.workflow_runs[] | [.created_at, ((.name // "") | if . == "" then "unnamed" else . end), .html_url] | @tsv' 2>err.txt); then
-    finding "Could not list \`in_progress\` runs for \`${REPO}\` — $(head -c 200 err.txt | tr -d '\n'). Hung-run detection for this repo is UNVERIFIED."
+    finding "Could not list \`in_progress\` runs for \`${REPO}\` — $(errtext). Hung-run detection for this repo is UNVERIFIED."
   else
     while IFS=$'\t' read -r CREATED NAME URL; do
       [ -z "${CREATED:-}" ] && continue
@@ -649,7 +663,7 @@ done
 UPPTIME_FRESH=no
 if ! LASTRUN=$(gh api "repos/adrianwedd/status/actions/workflows/uptime.yml/runs?per_page=1" \
      --jq '.workflow_runs[0].created_at // ""' 2>upperr.txt); then
-  finding "Could not read \`adrianwedd/status\` uptime.yml runs — $(head -c 200 upperr.txt | tr -d '\n'). Upptime freshness is UNVERIFIED, so the relay is withheld and the Cloudflare watchdog will escalate: check \`PIPELINE_PAT\` before assuming Upptime is dark."
+  finding "Could not read \`adrianwedd/status\` uptime.yml runs — $(errtext upperr.txt). Upptime freshness is UNVERIFIED, so the relay is withheld and the Cloudflare watchdog will escalate: check \`PIPELINE_PAT\` before assuming Upptime is dark."
 elif [ -z "$LASTRUN" ]; then
   finding "\`adrianwedd/status\` uptime.yml reports NO runs at all. Upptime freshness is UNVERIFIED and the relay is withheld."
 else
