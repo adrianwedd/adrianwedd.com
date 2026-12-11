@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { assertSocialHealth, assertCsp, assertMtaSts } from '../../scripts/verify-worker.mjs';
+import { assertSocialHealth, assertCsp, assertMtaSts, assertLinks } from '../../scripts/verify-worker.mjs';
 
 describe('assertSocialHealth (liveness)', () => {
   it('passes on 200 + the unauth {"ok":true} body', () => {
@@ -56,5 +56,15 @@ describe('assertMtaSts', () => {
   });
   it('fails when the body lacks the version line', () => {
     expect(assertMtaSts(200, 'mode: enforce\n').ok).toBe(false);
+  });
+});
+
+
+describe('assertLinks', () => {
+  it('passes only on the expected Spotify vanity redirect', () => {
+    expect(assertLinks(302, 'https://open.spotify.com/show/033SDw0Swsx8u32z6uoqP1').ok).toBe(true);
+    expect(assertLinks(301, 'https://open.spotify.com/show/033SDw0Swsx8u32z6uoqP1').ok).toBe(false);
+    expect(assertLinks(302, 'https://evil.example/').ok).toBe(false);
+    expect(assertLinks(302, null).ok).toBe(false);
   });
 });
