@@ -86,11 +86,13 @@ it — the watchdog reports runs left waiting.
 
 ## Limitations
 
-- Rollback restores the worker **version** only. Routes, custom domains and
-  cron triggers are applied by `wrangler deploy` outside the version; a deploy
-  that changed them in `wrangler.toml` and then failed leaves them changed. The
-  step warns on every rollback and neither captures nor checks them. "Version
-  unchanged" after a failed deploy says nothing about them either.
+- Cloudflare's current rollback semantics restore the selected Worker version
+  and apply its routes/domains. Cron schedules remain separate trigger state and
+  are not restored or verified by the rollback step. Also, a failed deploy that
+  leaves the previous version live may still have changed routes/domains/triggers
+  before returning non-zero; "version unchanged" is therefore not "configuration
+  unchanged". The live-state drift check verifies schedules afterwards, but zone
+  routes remain outside its current read scope.
 - Rollback targets the explicit pre-deploy version. If it cannot be confirmed
   live afterwards (a Durable Object migration can block it), the run prints
   "MANUAL INTERVENTION REQUIRED" and the failed version may be live — roll back
