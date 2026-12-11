@@ -26,12 +26,7 @@ describe('worker live-state normalisation', () => {
       { type: 'kv_namespace', name: 'KV', namespace_id: 'kv-id' },
       { type: 'plain_text', name: 'EMPTY', text: '' },
       { type: 'plain_text', name: 'FOO', text: 'bar' },
-      {
-        type: 'ratelimit',
-        name: 'LIMIT',
-        namespace_id: '1001',
-        simple: { limit: 30, period: 60 },
-      },
+      { type: 'ratelimit', name: 'LIMIT', namespace_id: '1001', simple: { limit: 30, period: 60 } },
       { type: 'send_email', name: 'MAIL', destination_address: 'a@example.com' },
       { type: 'version_metadata', name: 'VERSION' },
     ]);
@@ -106,11 +101,7 @@ describe('compareState', () => {
   });
 
   it('reports configuration and cron drift independently', () => {
-    const live = {
-      ...empty,
-      compatibility_date: '2026-01-01',
-      schedules: ['0 * * * *'],
-    };
+    const live = { ...empty, compatibility_date: '2026-01-01', schedules: ['0 * * * *'] };
     const diffs = compareState({
       desiredCode: Buffer.from('x'),
       liveCode: Buffer.from('x'),
@@ -152,8 +143,6 @@ describe('mainModuleBytes', () => {
   });
 
   it('fails rather than comparing the wrong module', () => {
-    expect(() => mainModuleBytes({ main_module: 'missing.js', modules: [] })).toThrow(
-      /missing main module/,
-    );
+    expect(() => mainModuleBytes({ main_module: 'missing.js', modules: [] })).toThrow(/missing main module/);
   });
 });
