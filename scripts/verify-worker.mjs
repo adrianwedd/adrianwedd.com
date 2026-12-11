@@ -45,6 +45,13 @@ export function assertMtaSts(status, body) {
   return { ok: true };
 }
 
+export function assertLinks(status, location) {
+  const expected = 'https://open.spotify.com/show/033SDw0Swsx8u32z6uoqP1';
+  if (status !== 302) return { ok: false, reason: `expected 302, got ${status}` };
+  if (location !== expected) return { ok: false, reason: `expected Location ${expected}, got ${location ?? '<none>'}` };
+  return { ok: true };
+}
+
 const TARGETS = {
   social: {
     url: 'https://social.adrianwedd.com/api/health',
@@ -53,6 +60,10 @@ const TARGETS = {
   csp: {
     url: 'https://adrianwedd.com/',
     check: async (res) => assertCsp(res.status, res.headers.get('content-security-policy'), await res.text()),
+  },
+  links: {
+    url: 'https://spotify.adrianwedd.com/',
+    check: async (res) => assertLinks(res.status, res.headers.get('location')),
   },
   'mta-sts': {
     url: 'https://mta-sts.adrianwedd.com/.well-known/mta-sts.txt',
