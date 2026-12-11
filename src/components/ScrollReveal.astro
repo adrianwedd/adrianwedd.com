@@ -8,7 +8,7 @@ interface Props {
 const { class: className = '', as: Tag = 'div', stagger } = Astro.props as any;
 ---
 
-<Tag class:list={['scroll-reveal', className]} {...stagger ? { style: `transition-delay: ${stagger}ms` } : {}}>
+<Tag class:list={['scroll-reveal', className]} {...(stagger ? { style: `transition-delay: ${stagger}ms` } : {})}>
   <slot />
 </Tag>
 

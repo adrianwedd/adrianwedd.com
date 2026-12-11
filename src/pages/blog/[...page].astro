@@ -35,23 +35,21 @@ const nextUrl = page.currentPage < page.lastPage ? `/blog/${page.currentPage + 1
   description="Writing where the thinking shows. Research notes, failure analysis, and ideas still taking shape."
   heroAnimation="ink"
 >
-  {
-    isFirst && (
-      <section class="relative flex min-h-[100dvh] items-center px-4 sm:px-6 lg:px-8">
-        <div class="relative z-10 mx-auto max-w-3xl">
-          <h1 class="text-text">
-            Writing where the thinking shows.
-            <br />
-            <span class="text-text-muted">Research notes, failure analysis, and ideas still taking shape.</span>
-          </h1>
-          <p class="text-text-muted mt-6 max-w-prose">
-            What actually breaks, and why. Who knew about it before it broke. What the gap between demonstrated risk and
-            organisational response looks like from the inside.
-          </p>
-        </div>
-      </section>
-    )
-  }
+  {isFirst && (
+    <section class="relative flex min-h-[100dvh] items-center px-4 sm:px-6 lg:px-8">
+      <div class="relative z-10 mx-auto max-w-3xl">
+        <h1 class="text-text">
+          Writing where the thinking shows.
+          <br />
+          <span class="text-text-muted">Research notes, failure analysis, and ideas still taking shape.</span>
+        </h1>
+        <p class="text-text-muted mt-6 max-w-prose">
+          What actually breaks, and why. Who knew about it before it broke. What the gap between demonstrated risk and
+          organisational response looks like from the inside.
+        </p>
+      </div>
+    </section>
+  )}
 
   {
     /* Pages 2+ skip the full-height hero, but must still carry an <h1> —
@@ -70,102 +68,94 @@ const nextUrl = page.currentPage < page.lastPage ? `/blog/${page.currentPage + 1
 
   <section class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
     {/* Tag filter */}
-    {
-      allTags.length > 0 && (
-        <nav class="mt-8" aria-label="Filter by tag">
-          <div class="flex flex-wrap gap-2" id="blog-tags">
+    {allTags.length > 0 && (
+      <nav class="mt-8" aria-label="Filter by tag">
+        <div class="flex flex-wrap gap-2" id="blog-tags">
+          <a
+            href="/blog/"
+            class="bg-accent/15 text-accent-hover rounded-full px-3 py-1 text-xs font-medium no-underline"
+          >
+            All
+          </a>
+          {allTags.map((tag, i) => (
             <a
-              href="/blog/"
-              class="bg-accent/15 text-accent-hover rounded-full px-3 py-1 text-xs font-medium no-underline"
+              href={`/blog/tag/${tagSlug(tag)}/`}
+              class:list={[
+                'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors',
+                i >= 10 && 'blog-tag-overflow hidden',
+              ]}
             >
-              All
+              {tag}
             </a>
-            {allTags.map((tag, i) => (
-              <a
-                href={`/blog/tag/${tagSlug(tag)}/`}
-                class:list={[
-                  'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors',
-                  i >= 10 && 'blog-tag-overflow hidden',
-                ]}
-              >
-                {tag}
-              </a>
-            ))}
-            {allTags.length > 10 && (
-              <button
-                type="button"
-                id="blog-tags-toggle"
-                aria-expanded="false"
-                class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
-              >
-                +{allTags.length - 10} more
-              </button>
-            )}
-            <a
-              href="/blog/tags/"
-              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors"
+          ))}
+          {allTags.length > 10 && (
+            <button
+              type="button"
+              id="blog-tags-toggle"
+              aria-expanded="false"
+              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
             >
-              Browse all tags
-            </a>
-          </div>
-        </nav>
-      )
-    }
+              +{allTags.length - 10} more
+            </button>
+          )}
+          <a
+            href="/blog/tags/"
+            class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors"
+          >
+            Browse all tags
+          </a>
+        </div>
+      </nav>
+    )}
 
     {/* Post list */}
     <div class="mt-10 space-y-8" data-post-list>
-      {
-        page.data.map((post) => {
-          const words = post.body ? post.body.split(/\s+/).length : 0;
-          const readingTime = Math.max(1, Math.ceil(words / 200));
-          return (
-            <article data-post-item>
-              <ScrollReveal>
-                <a
-                  href={`/blog/${slug(post.id)}/`}
-                  class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block rounded-xl border p-6 no-underline transition-all"
-                >
-                  <div class="flex items-start justify-between gap-4">
-                    <div>
-                      <h2 class="text-text group-hover:text-accent text-xl font-semibold transition-colors">
-                        {post.data.title}
-                      </h2>
-                      <p class="text-text-muted mt-1 text-sm leading-relaxed">{post.data.description}</p>
-                      <div class="mt-3 flex flex-wrap items-center gap-2">
-                        {post.data.tags.map((tag: string) => (
-                          <span class="bg-surface-raised text-text-muted rounded-full px-2.5 py-0.5 text-xs">
-                            {tag}
-                          </span>
-                        ))}
-                        <span class="text-text-muted text-xs">&middot; {readingTime} min read</span>
-                      </div>
+      {page.data.map((post) => {
+        const words = post.body ? post.body.split(/\s+/).length : 0;
+        const readingTime = Math.max(1, Math.ceil(words / 200));
+        return (
+          <article data-post-item>
+            <ScrollReveal>
+              <a
+                href={`/blog/${slug(post.id)}/`}
+                class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block rounded-xl border p-6 no-underline transition-all"
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 class="text-text group-hover:text-accent text-xl font-semibold transition-colors">
+                      {post.data.title}
+                    </h2>
+                    <p class="text-text-muted mt-1 text-sm leading-relaxed">{post.data.description}</p>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                      {post.data.tags.map((tag: string) => (
+                        <span class="bg-surface-raised text-text-muted rounded-full px-2.5 py-0.5 text-xs">{tag}</span>
+                      ))}
+                      <span class="text-text-muted text-xs">&middot; {readingTime} min read</span>
                     </div>
-                    <time class="text-text-muted text-xs whitespace-nowrap" datetime={post.data.date.toISOString()}>
-                      {post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </time>
                   </div>
-                </a>
-              </ScrollReveal>
-            </article>
-          );
-        })
-      }
+                  <time class="text-text-muted text-xs whitespace-nowrap" datetime={post.data.date.toISOString()}>
+                    {post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </time>
+                </div>
+              </a>
+            </ScrollReveal>
+          </article>
+        );
+      })}
     </div>
 
-    {
-      isFirst ? (
-        <InfiniteScroll nextUrl={nextUrl} />
-      ) : (
-        <Pagination
-          currentPage={page.currentPage}
-          lastPage={page.lastPage}
-          prevUrl={prevUrl}
-          nextUrl={nextUrl}
-          basePath="/blog/"
-          numbers={false}
-        />
-      )
-    }
+    {isFirst ? (
+      <InfiniteScroll nextUrl={nextUrl} />
+    ) : (
+      <Pagination
+        currentPage={page.currentPage}
+        lastPage={page.lastPage}
+        prevUrl={prevUrl}
+        nextUrl={nextUrl}
+        basePath="/blog/"
+        numbers={false}
+      />
+    )}
   </section>
 
   <script is:inline>

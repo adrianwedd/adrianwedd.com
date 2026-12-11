@@ -95,70 +95,77 @@ const finals = [
       <h1 class="text-text mt-2">The production record</h1>
       <p class="text-text-muted mt-4 text-lg leading-relaxed">
         How the film was made, as it happened: 6 December 2026, from 11:25 am to 3:10 pm Hobart time (AEDT), in one
-        Claude Code session with Fable 5.2. This is evidence for <a
-          href="/blog/one-good-thermometer/"
-          class="text-accent">the essay</a
-        >, published so you don't have to take the essay's word for anything.
+        Claude Code session with Fable 5.2. This is evidence for{' '}
+        <a href="/blog/one-good-thermometer/" class="text-accent">
+          the essay
+        </a>
+        , published so you don't have to take the essay's word for anything.
       </p>
     </header>
 
     <section class="text-text space-y-4 leading-relaxed" aria-labelledby="whats-here">
-      <h2 id="whats-here" class="text-text text-xl font-semibold">The production record</h2>
+      <h2 id="whats-here" class="text-text text-xl font-semibold">
+        The production record
+      </h2>
       <ul class="list-disc space-y-2 pl-5">
         <li>
-          <strong>Included, verbatim:</strong> the commission; all {counts.fable} messages Fable wrote; all {
-            counts.verdict
-          } verdicts from the goal's evaluator; the {counts.write} files it created with its file-writing tool, as first written
-          (files it created with shell commands appear only in their final form, where the essay relies on them); and the
+          <strong>Included, verbatim:</strong> the commission; all {counts.fable} messages Fable wrote; all{' '}
+          {counts.verdict} verdicts from the goal's evaluator; the {counts.write} files it created with its file-writing
+          tool, as first written (files it created with shell commands appear only in their final form, where the essay
+          relies on them); and the
           {counts.look} images Fable looked at, at the moment it looked.
         </li>
         <li>
-          <strong>Included as a description only:</strong> each of its {counts.tool} other tool calls, shown by the one-line
-          description Fable wrote for it (“Render six test stills of the opening sequence”).
+          <strong>Included as a description only:</strong> each of its {counts.tool} other tool calls, shown by the
+          one-line description Fable wrote for it (“Render six test stills of the opening sequence”).
         </li>
         <li>
-          <strong>Withheld:</strong> the commands themselves and their output, and the reports of its two scouting agents.
-          They name private machines, paths and other projects. The film's final sources that the essay quotes are linked
-          below in full.
+          <strong>Withheld:</strong> the commands themselves and their output, and the reports of its two scouting
+          agents. They name private machines, paths and other projects. The film's final sources that the essay quotes
+          are linked below in full.
         </li>
         <li>
-          <strong>Not available to anyone:</strong> Fable's reasoning. It was stored encrypted, with only a signature, and
-          can't be read back. What it did and said is all there is.
+          <strong>Not available to anyone:</strong> Fable's reasoning. It was stored encrypted, with only a signature,
+          and can't be read back. What it did and said is all there is.
         </li>
         <li>
-          <strong>Redacted:</strong> machine names and private paths. Every change is in square brackets, such as “the [shared]
-          GPU”. Three short excerpts from withheld material are included because the essay's claims rest on them: a sentence
-          from each scouting agent's brief, and two from the summary written when the conversation was compacted.
+          <strong>Redacted:</strong> machine names and private paths. Every change is in square brackets, such as “the
+          [shared] GPU”. Three short excerpts from withheld material are included because the essay's claims rest on
+          them: a sentence from each scouting agent's brief, and two from the summary written when the conversation was
+          compacted.
         </li>
         <li>
-          <strong>Times</strong> are Hobart time, AEDT (UTC+11). “T+” is elapsed time from the commission at 11:25:27 am.
-          The downloadable data and the links keep UTC: an entry at 1:31:03 pm is <code>#t023103</code>. Every entry has
-          a link you can share.
+          <strong>Times</strong> are Hobart time, AEDT (UTC+11). “T+” is elapsed time from the commission at 11:25:27
+          am. The downloadable data and the links keep UTC: an entry at 1:31:03 pm is <code>#t023103</code>. Every entry
+          has a link you can share.
         </li>
       </ul>
       <p class="text-text-muted text-sm">
-        Final sources: {
-          finals.map(([f, n, d], i) => (
-            <>
-              <a href={`/one-good-thermometer/record/${f}`} class="text-accent">
-                <code>{n}</code>
-              </a>{' '}
-              ({d}){i < finals.length - 1 ? '; ' : '.'}{' '}
-            </>
-          ))
-        }
+        Final sources:{' '}
+        {finals.map(([f, n, d], i) => (
+          <>
+            <a href={`/one-good-thermometer/record/${f}`} class="text-accent">
+              <code>{n}</code>
+            </a>{' '}
+            ({d}){i < finals.length - 1 ? '; ' : '.'}{' '}
+          </>
+        ))}
       </p>
     </section>
 
     <EvidenceDownload />
 
     <section class="mt-12" aria-labelledby="commission">
-      <h2 id="commission" class="text-text text-xl font-semibold">The commission</h2>
+      <h2 id="commission" class="text-text text-xl font-semibold">
+        The commission
+      </h2>
       <Commission />
     </section>
 
     <section class="mt-12" aria-labelledby="log">
-      <h2 id="log" class="text-text text-xl font-semibold">The session</h2>
+      <h2 id="log" class="text-text text-xl font-semibold">
+        The session
+      </h2>
       <div
         class="sticky top-16 z-30 -mx-2 mt-4 mb-6 flex flex-wrap items-center gap-2 px-2 py-2"
         style="background:var(--color-surface)"
@@ -166,123 +173,127 @@ const finals = [
         aria-label="Show in the record"
       >
         <span class="ogt-mono text-text-muted mr-1">show</span>
-        <button type="button" class="ogt-btn" data-ogt-filter="all" aria-pressed="true">everything</button>
-        <button type="button" class="ogt-btn" data-ogt-filter="fable" aria-pressed="false">Fable's words</button>
-        <button type="button" class="ogt-btn" data-ogt-filter="verdict" aria-pressed="false">verdicts</button>
-        <button type="button" class="ogt-btn" data-ogt-filter="write" aria-pressed="false">files</button>
-        <button type="button" class="ogt-btn" data-ogt-filter="look" aria-pressed="false">what it looked at</button>
+        <button type="button" class="ogt-btn" data-ogt-filter="all" aria-pressed="true">
+          everything
+        </button>
+        <button type="button" class="ogt-btn" data-ogt-filter="fable" aria-pressed="false">
+          Fable's words
+        </button>
+        <button type="button" class="ogt-btn" data-ogt-filter="verdict" aria-pressed="false">
+          verdicts
+        </button>
+        <button type="button" class="ogt-btn" data-ogt-filter="write" aria-pressed="false">
+          files
+        </button>
+        <button type="button" class="ogt-btn" data-ogt-filter="look" aria-pressed="false">
+          what it looked at
+        </button>
       </div>
       <ol class="m-0 list-none space-y-6 p-0" data-ogt-log>
-        {
-          beats.map((b) => (
-            <li class="ogt-beat" data-has={[b.head.kind, ...b.items.map((i) => i.kind)].join(' ')}>
-              {b.head.kind === 'fable' && (
-                <div id={b.head.id} class="ogt-entry scroll-mt-32" data-kind="fable">
-                  <a href={`#${b.head.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
-                    T+{b.head.tp} · {aedt(b.head.t)}
-                  </a>
-                  <span class="ogt-label ogt-label--read ml-2">Fable</span>
-                  <div class="text-text mt-1 leading-relaxed" set:html={md(b.head.text ?? '')} />
-                </div>
-              )}
-              {b.head.kind === 'verdict' && (
-                <div
-                  id={b.head.id}
-                  class="ogt-entry ogt-card scroll-mt-32"
-                  data-kind="verdict"
-                  style="border-color:var(--color-status-experiment)"
-                >
-                  <a href={`#${b.head.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
-                    T+{b.head.tp} · {aedt(b.head.t)}
-                  </a>
-                  <span class="ogt-label ogt-label--guess ml-2">goal evaluator · not met</span>
-                  <p class="text-text mt-2 mb-0 text-sm leading-relaxed">{b.head.text}</p>
-                </div>
-              )}
-              {b.head.kind === 'compact' && (
-                <p
-                  id={b.head.id}
-                  class="ogt-entry ogt-mono text-text-muted border-border scroll-mt-32 border-y border-dashed py-2 text-center"
-                  data-kind="compact"
-                >
-                  T+{b.head.tp} · {aedt(b.head.t)} · context compacted: the conversation is summarised to fit, and
-                  earlier detail leaves it
-                  {b.head.excerpt && (
-                    <span class="mt-2 block text-left normal-case">
-                      Two passages from the summary, which is otherwise withheld:
-                      {b.head.excerpt.map((x) => (
-                        <span class="ogt-excerpt">“{x}”</span>
-                      ))}
-                    </span>
-                  )}
-                </p>
-              )}
-              {[
-                b.head.kind === 'tool' || b.head.kind === 'agent' || b.head.kind === 'write' || b.head.kind === 'look'
-                  ? [b.head]
-                  : [],
-                b.items,
-              ].flat().length > 0 && (
-                <ul class="border-border mt-2 ml-1 list-none space-y-1 border-l p-0 pl-4">
-                  {[
-                    ...(b.head.kind === 'fable' || b.head.kind === 'verdict' || b.head.kind === 'compact'
-                      ? []
-                      : [b.head]),
-                    ...b.items,
-                  ].map((r) => (
-                    <li id={r.id} class="ogt-entry scroll-mt-32 text-sm" data-kind={r.kind}>
-                      <a href={`#${r.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
-                        {aedt(r.t)}
-                      </a>{' '}
-                      {r.kind === 'tool' && (
-                        <span class="text-text-muted">
-                          {r.tool}: <span class="text-text">{r.text || '(no description)'}</span>
-                        </span>
-                      )}
-                      {r.kind === 'agent' && (
-                        <span class="text-text-muted">
-                          scouting agent: <span class="text-text">{r.text}</span> <em>(report withheld)</em>
-                          {r.excerpt && r.excerpt.map((x) => <span class="ogt-excerpt">from its brief: “{x}”</span>)}
-                        </span>
-                      )}
-                      {r.kind === 'write' && (
-                        <span class="text-text-muted">
-                          wrote{' '}
-                          <a href={`/one-good-thermometer/record/${r.file}`} class="text-accent">
-                            <code>{r.path}</code>
+        {beats.map((b) => (
+          <li class="ogt-beat" data-has={[b.head.kind, ...b.items.map((i) => i.kind)].join(' ')}>
+            {b.head.kind === 'fable' && (
+              <div id={b.head.id} class="ogt-entry scroll-mt-32" data-kind="fable">
+                <a href={`#${b.head.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
+                  T+{b.head.tp} · {aedt(b.head.t)}
+                </a>
+                <span class="ogt-label ogt-label--read ml-2">Fable</span>
+                <div class="text-text mt-1 leading-relaxed" set:html={md(b.head.text ?? '')} />
+              </div>
+            )}
+            {b.head.kind === 'verdict' && (
+              <div
+                id={b.head.id}
+                class="ogt-entry ogt-card scroll-mt-32"
+                data-kind="verdict"
+                style="border-color:var(--color-status-experiment)"
+              >
+                <a href={`#${b.head.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
+                  T+{b.head.tp} · {aedt(b.head.t)}
+                </a>
+                <span class="ogt-label ogt-label--guess ml-2">goal evaluator · not met</span>
+                <p class="text-text mt-2 mb-0 text-sm leading-relaxed">{b.head.text}</p>
+              </div>
+            )}
+            {b.head.kind === 'compact' && (
+              <p
+                id={b.head.id}
+                class="ogt-entry ogt-mono text-text-muted border-border scroll-mt-32 border-y border-dashed py-2 text-center"
+                data-kind="compact"
+              >
+                T+{b.head.tp} · {aedt(b.head.t)} · context compacted: the conversation is summarised to fit, and earlier
+                detail leaves it
+                {b.head.excerpt && (
+                  <span class="mt-2 block text-left normal-case">
+                    Two passages from the summary, which is otherwise withheld:
+                    {b.head.excerpt.map((x) => (
+                      <span class="ogt-excerpt">“{x}”</span>
+                    ))}
+                  </span>
+                )}
+              </p>
+            )}
+            {[
+              b.head.kind === 'tool' || b.head.kind === 'agent' || b.head.kind === 'write' || b.head.kind === 'look'
+                ? [b.head]
+                : [],
+              b.items,
+            ].flat().length > 0 && (
+              <ul class="border-border mt-2 ml-1 list-none space-y-1 border-l p-0 pl-4">
+                {[
+                  ...(b.head.kind === 'fable' || b.head.kind === 'verdict' || b.head.kind === 'compact'
+                    ? []
+                    : [b.head]),
+                  ...b.items,
+                ].map((r) => (
+                  <li id={r.id} class="ogt-entry scroll-mt-32 text-sm" data-kind={r.kind}>
+                    <a href={`#${r.id}`} class="ogt-mono text-text-muted no-underline hover:underline">
+                      {aedt(r.t)}
+                    </a>{' '}
+                    {r.kind === 'tool' && (
+                      <span class="text-text-muted">
+                        {r.tool}: <span class="text-text">{r.text || '(no description)'}</span>
+                      </span>
+                    )}
+                    {r.kind === 'agent' && (
+                      <span class="text-text-muted">
+                        scouting agent: <span class="text-text">{r.text}</span> <em>(report withheld)</em>
+                        {r.excerpt && r.excerpt.map((x) => <span class="ogt-excerpt">from its brief: “{x}”</span>)}
+                      </span>
+                    )}
+                    {r.kind === 'write' && (
+                      <span class="text-text-muted">
+                        wrote{' '}
+                        <a href={`/one-good-thermometer/record/${r.file}`} class="text-accent">
+                          <code>{r.path}</code>
+                        </a>
+                        {r.lines ? ` · ${r.lines} lines` : ''}
+                      </span>
+                    )}
+                    {r.kind === 'look' && (
+                      <span class="text-text-muted">
+                        looked at <code>{r.text}</code>
+                        {r.frame && (
+                          <a href={frameOf(r.frame).src} class="mt-2 block" aria-label={`Open ${r.text} at full size`}>
+                            <Picture
+                              src={frameOf(r.frame)}
+                              alt={`${r.text}: the image Fable inspected at ${aedt(r.t)}`}
+                              widths={[480, 768]}
+                              sizes="(max-width: 767px) calc(100vw - 3rem), 680px"
+                              formats={['avif', 'webp']}
+                              class="border-border w-full rounded-md border"
+                              loading="lazy"
+                            />
                           </a>
-                          {r.lines ? ` · ${r.lines} lines` : ''}
-                        </span>
-                      )}
-                      {r.kind === 'look' && (
-                        <span class="text-text-muted">
-                          looked at <code>{r.text}</code>
-                          {r.frame && (
-                            <a
-                              href={frameOf(r.frame).src}
-                              class="mt-2 block"
-                              aria-label={`Open ${r.text} at full size`}
-                            >
-                              <Picture
-                                src={frameOf(r.frame)}
-                                alt={`${r.text}: the image Fable inspected at ${aedt(r.t)}`}
-                                widths={[480, 768]}
-                                sizes="(max-width: 767px) calc(100vw - 3rem), 680px"
-                                formats={['avif', 'webp']}
-                                class="border-border w-full rounded-md border"
-                                loading="lazy"
-                              />
-                            </a>
-                          )}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))
-        }
+                        )}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
       </ol>
       <p class="text-text-muted mt-10 text-sm">
         At 3:10:36 pm, after a hook had stopped the turn from ending nine times in a row, Claude Code overrode it and

@@ -166,7 +166,6 @@ const facts = [
       mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(pageUrl, site).href },
     })}
   />
-
   <div class="bp-case">
     <Breadcrumb crumbs={[{ label: 'Case Studies', href: '/case-studies/' }, { label: meta.title }]} />
 
@@ -178,9 +177,12 @@ const facts = [
         machinery around it as the problem unfolded.
       </p>
       <div class="bp-signal" aria-label="The forces shaping the project">
-        <span>commercial deadline</span><span>community politics</span><span>private data</span><span
-          >money in motion</span
-        ><span>no stable requirements</span><strong>working system</strong>
+        <span>commercial deadline</span>
+        <span>community politics</span>
+        <span>private data</span>
+        <span>money in motion</span>
+        <span>no stable requirements</span>
+        <strong>working system</strong>
       </div>
     </header>
 
@@ -208,16 +210,14 @@ const facts = [
         </div>
 
         <dl class="bp-facts">
-          {
-            facts.map(([value, label]) => (
-              <div>
-                <>
-                  <dt>{value}</dt>
-                  <dd>{label}</dd>
-                </>
-              </div>
-            ))
-          }
+          {facts.map(([value, label]) => (
+            <div>
+              <>
+                <dt>{value}</dt>
+                <dd>{label}</dd>
+              </>
+            </div>
+          ))}
         </dl>
       </section>
 
@@ -229,21 +229,19 @@ const facts = [
         </p>
 
         <ol class="bp-chron" aria-label="Build chronology">
-          {
-            chronology.map((m) => (
-              <li class:list={['bp-moment', { 'bp-moment--quiet': m.quiet }]}>
-                <div class="bp-when">
-                  <span class="bp-date">{m.date}</span>
-                  {m.time && <span class="bp-time">{m.time}</span>}
-                </div>
-                <div class="bp-what">
-                  {m.built && <p class="bp-built">{m.built}</p>}
-                  <p class="bp-world">{m.world}</p>
-                </div>
-                <span class="bp-commits">{m.commits ? `${m.commits} commits` : ''}</span>
-              </li>
-            ))
-          }
+          {chronology.map((m) => (
+            <li class:list={['bp-moment', { 'bp-moment--quiet': m.quiet }]}>
+              <div class="bp-when">
+                <span class="bp-date">{m.date}</span>
+                {m.time && <span class="bp-time">{m.time}</span>}
+              </div>
+              <div class="bp-what">
+                {m.built && <p class="bp-built">{m.built}</p>}
+                <p class="bp-world">{m.world}</p>
+              </div>
+              <span class="bp-commits">{m.commits ? `${m.commits} commits` : ''}</span>
+            </li>
+          ))}
         </ol>
 
         <p class="bp-source">
@@ -307,7 +305,8 @@ const facts = [
 
         <p class="bp-final">Three months earlier, none of it existed.</p>
         <p class="bp-links">
-          <a href="https://bottom.pub/">Visit the project that survived →</a><br />
+          <a href="https://bottom.pub/">Visit the project that survived →</a>
+          <br />
           <a href="/case-studies/bottom-pub-co-op/">Read how the first guardrails were built →</a>
         </p>
       </section>

@@ -20,19 +20,17 @@ interface Props {
 const { nextUrl, label = 'Older posts' } = Astro.props;
 ---
 
-{
-  nextUrl && (
-    <a
-      href={nextUrl}
-      rel="next"
-      data-older-link
-      data-next-url={nextUrl}
-      class="bg-surface-raised text-text-muted hover:text-accent mt-12 inline-block rounded-full px-5 py-2 text-sm no-underline transition-colors"
-    >
-      {label} →
-    </a>
-  )
-}
+{nextUrl && (
+  <a
+    href={nextUrl}
+    rel="next"
+    data-older-link
+    data-next-url={nextUrl}
+    class="bg-surface-raised text-text-muted hover:text-accent mt-12 inline-block rounded-full px-5 py-2 text-sm no-underline transition-colors"
+  >
+    {label} →
+  </a>
+)}
 
 <script is:inline>
   (function () {
