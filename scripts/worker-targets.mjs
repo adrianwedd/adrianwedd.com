@@ -1,4 +1,4 @@
-// Registry of the three Cloudflare workers + pure target selection. CLI entry
+// Registry of the four Cloudflare workers + pure target selection. CLI entry
 // (guarded by import.meta.url) emits the deploy matrix to GITHUB_OUTPUT.
 import { execSync } from 'node:child_process';
 
