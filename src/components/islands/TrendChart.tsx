@@ -107,7 +107,7 @@ export default function TrendChart({ series }: { series: TrendPoint[] }) {
             aria-pressed={metric === m.key}
             class={`rounded-full px-3 py-1 text-xs transition-colors ${
               metric === m.key
-                ? 'bg-accent/15 text-accent font-medium'
+                ? 'bg-accent/15 text-accent-hover font-medium'
                 : 'bg-surface-raised text-text-muted hover:text-accent'
             }`}
           >
