@@ -9,7 +9,7 @@ const root = path.resolve(scriptDirectory, '..');
 const output = path.join(root, 'public', 'og', 'case-studies', 'bottom-pub-project.png');
 const width = 1200;
 const height = 630;
-const colors = { bg: '#1a181c', accent: '#c48b6e', text: '#e2ddd8', muted: '#968e96', border: '#3d3844' };
+const colors = { bg: '#1a181c', accent: '#c48b6e', text: '#e2ddd8', muted: '#9a929a', border: '#3d3844' };
 
 const layers = [
   ['SITE', 950, 90, 170, 64],
