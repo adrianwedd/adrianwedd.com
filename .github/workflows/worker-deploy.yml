@@ -7,13 +7,14 @@ on:
       - 'worker/**'
       - 'worker-csp/**'
       - 'worker-mta-sts/**'
+      - 'worker-links/**'
   workflow_dispatch:
     inputs:
       target:
         description: Which worker(s) to deploy
         type: choice
         default: all
-        options: [all, social, csp, mta-sts]
+        options: [all, social, csp, links, mta-sts]
       mode:
         description: deploy the target, or run a read-only drift check
         type: choice
@@ -70,11 +71,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: worker/package-lock.json
-      - name: Install pinned wrangler toolchain
+          cache-dependency-path: ${{ matrix.worker.toolDir }}/package-lock.json
+      - name: Install target Wrangler toolchain
         run: |
-          npm --prefix worker ci
-          echo "WRANGLER_BIN=${GITHUB_WORKSPACE}/worker/node_modules/.bin/wrangler" >> "$GITHUB_ENV"
+          npm --prefix "${{ matrix.worker.toolDir }}" ci
+          echo "WRANGLER_BIN=${GITHUB_WORKSPACE}/${{ matrix.worker.toolDir }}/node_modules/.bin/wrangler" >> "$GITHUB_ENV"
       - name: Install and test worker (no Cloudflare token)
         env:
           WORKER_KEY: ${{ matrix.worker.key }}
@@ -102,11 +103,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: worker/package-lock.json
-      - name: Install pinned wrangler toolchain
+          cache-dependency-path: |
+            worker/package-lock.json
+            worker-csp/package-lock.json
+            worker-links/package-lock.json
+      - name: Install Worker toolchains
         run: |
           npm --prefix worker ci
-          echo "WRANGLER_BIN=${GITHUB_WORKSPACE}/worker/node_modules/.bin/wrangler" >> "$GITHUB_ENV"
+          npm --prefix worker-csp ci
+          npm --prefix worker-links ci
       - name: Drift check
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}

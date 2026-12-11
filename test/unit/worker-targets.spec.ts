@@ -7,7 +7,7 @@ describe('selectTargets', () => {
       selectTargets({ dispatchTarget: 'all' })
         .map((w) => w.key)
         .sort(),
-    ).toEqual(['csp', 'mta-sts', 'social']);
+    ).toEqual(['csp', 'links', 'mta-sts', 'social']);
   });
   it('dispatch of a single worker returns just that one', () => {
     expect(selectTargets({ dispatchTarget: 'csp' })).toEqual([WORKERS.csp]);
@@ -23,8 +23,15 @@ describe('selectTargets', () => {
   it('push with no worker changes returns nothing', () => {
     expect(selectTargets({ changedFiles: ['src/pages/index.astro'] })).toEqual([]);
   });
-  it('mta-sts is flagged hasPkg:false', () => {
+  it('registers the links worker and per-target toolchains', () => {
+    expect(WORKERS.links.dir).toBe('worker-links');
+    expect(WORKERS.links.toolDir).toBe('worker-links');
+    expect(WORKERS.csp.toolDir).toBe('worker-csp');
+    expect(WORKERS.social.toolDir).toBe('worker');
+  });
+  it('mta-sts is package-less and deliberately borrows the social Wrangler toolchain', () => {
     expect(WORKERS['mta-sts'].hasPkg).toBe(false);
+    expect(WORKERS['mta-sts'].toolDir).toBe('worker');
     expect(WORKERS.social.hasPkg).toBe(true);
   });
 });
