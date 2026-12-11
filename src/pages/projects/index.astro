@@ -71,10 +71,11 @@ try {
   <section class="relative flex min-h-[100dvh] items-center px-4 sm:px-6 lg:px-8">
     <div class="relative z-10 mx-auto max-w-3xl">
       <h1 class="text-text">
-        Thirty-odd things built in public.<br />
-        <span class="text-text-muted"
-          >AI safety tools, autonomous agents, community infrastructure, and instruments that shouldn't work but do.</span
-        >
+        Thirty-odd things built in public.
+        <br />
+        <span class="text-text-muted">
+          AI safety tools, autonomous agents, community infrastructure, and instruments that shouldn't work but do.
+        </span>
       </h1>
       <p class="text-text-muted mt-6 max-w-prose">
         The range is deliberate. Most real problems don't stay inside one domain, and the capacity to work across them
@@ -94,73 +95,79 @@ try {
       >
         All
       </button>
-      {
-        allStatuses.map((status) => (
-          <button
-            type="button"
-            data-status={status}
-            class="status-filter hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
-            aria-pressed="false"
-          >
-            {statusLabels[status] || status}
-          </button>
-        ))
-      }
+      {allStatuses.map((status) => (
+        <button
+          type="button"
+          data-status={status}
+          class="status-filter hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
+          aria-pressed="false"
+        >
+          {statusLabels[status] || status}
+        </button>
+      ))}
     </div>
 
     {/* Status legend */}
     <details class="mt-2">
       <summary class="text-text-muted hover:text-accent cursor-pointer text-xs">What do these mean?</summary>
       <div class="text-text-muted mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-xs sm:grid-cols-4">
-        <p><span class="text-status-active">Active</span> — in development</p>
-        <p><span class="text-accent">Complete</span> — finished, stable</p>
-        <p><span class="text-text-muted">Archived</span> — no longer maintained</p>
-        <p><span class="text-status-experiment">Experiment</span> — exploratory, may not ship</p>
+        <p>
+          <span class="text-status-active">Active</span> — in development
+        </p>
+        <p>
+          <span class="text-accent">Complete</span> — finished, stable
+        </p>
+        <p>
+          <span class="text-text-muted">Archived</span> — no longer maintained
+        </p>
+        <p>
+          <span class="text-status-experiment">Experiment</span> — exploratory, may not ship
+        </p>
       </div>
     </details>
 
     {/* Tag filter */}
-    {
-      allTags.length > 0 && (
-        <div class="mt-3 flex flex-wrap gap-2" id="tag-filters" role="group" aria-label="Filter by tag">
+    {allTags.length > 0 && (
+      <div class="mt-3 flex flex-wrap gap-2" id="tag-filters" role="group" aria-label="Filter by tag">
+        <button
+          type="button"
+          data-tag=""
+          class="tag-filter bg-accent/15 text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
+          aria-pressed="true"
+        >
+          All tags
+        </button>
+        {allTags.map((tag, i) => (
           <button
             type="button"
-            data-tag=""
-            class="tag-filter bg-accent/15 text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
-            aria-pressed="true"
+            data-tag={tag}
+            class:list={[
+              'tag-filter hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors',
+              i >= 10 && 'project-tag-overflow hidden',
+            ]}
+            aria-pressed="false"
           >
-            All tags
+            {tag}
           </button>
-          {allTags.map((tag, i) => (
-            <button
-              type="button"
-              data-tag={tag}
-              class:list={[
-                'tag-filter hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors',
-                i >= 10 && 'project-tag-overflow hidden',
-              ]}
-              aria-pressed="false"
-            >
-              {tag}
-            </button>
-          ))}
-          {allTags.length > 10 && (
-            <button
-              type="button"
-              id="project-tags-toggle"
-              aria-expanded="false"
-              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
-            >
-              +{allTags.length - 10} more
-            </button>
-          )}
-        </div>
-      )
-    }
+        ))}
+        {allTags.length > 10 && (
+          <button
+            type="button"
+            id="project-tags-toggle"
+            aria-expanded="false"
+            class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
+          >
+            +{allTags.length - 10} more
+          </button>
+        )}
+      </div>
+    )}
 
     {/* Sort control */}
     <div class="mt-4 flex items-center gap-2">
-      <label for="sort-select" class="text-text-muted text-xs">Sort:</label>
+      <label for="sort-select" class="text-text-muted text-xs">
+        Sort:
+      </label>
       <select
         id="sort-select"
         class="border-border bg-surface-alt text-text-muted focus:border-accent rounded border px-2 py-1 text-xs focus:outline-none"
@@ -173,97 +180,95 @@ try {
     </div>
 
     <div class="mt-6 grid gap-6 sm:grid-cols-2" id="project-grid">
-      {
-        projects.map((project) => (
-          <article
-            data-tags={JSON.stringify(project.data.tags)}
-            data-status={project.data.status}
-            data-featured={project.data.featured ? 'true' : ''}
-            data-date={project.data.date.toISOString()}
-            data-title={project.data.title}
-            class="project-card transition-opacity duration-200"
-          >
-            <ScrollReveal>
-              <a
-                href={`/projects/${slug(project.id)}/`}
-                class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block h-full rounded-xl border p-6 no-underline transition-all"
-              >
-                <div class="flex items-start justify-between gap-3">
-                  <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
-                    {project.data.title}
-                  </h2>
-                  <span
-                    class:list={[
-                      'rounded-full border px-2 py-0.5 text-xs whitespace-nowrap',
-                      statusColors[project.data.status] || 'border-border text-text-muted',
-                    ]}
-                  >
-                    {statusLabels[project.data.status] || project.data.status}
-                  </span>
-                </div>
-                <p class="text-text-muted mt-2 text-sm leading-relaxed">{project.data.description}</p>
-                <div class="mt-4 flex flex-wrap items-center gap-2">
-                  {project.data.tags.slice(0, 4).map((tag: string) => (
-                    <span class="bg-surface-raised text-text-muted rounded-full px-2.5 py-0.5 text-xs">{tag}</span>
-                  ))}
-                  <time
-                    class="text-text-muted ml-auto text-xs whitespace-nowrap"
-                    datetime={project.data.date.toISOString()}
-                  >
-                    {project.data.date.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' })}
-                  </time>
-                </div>
-              </a>
-            </ScrollReveal>
-          </article>
-        ))
-      }
+      {projects.map((project) => (
+        <article
+          data-tags={JSON.stringify(project.data.tags)}
+          data-status={project.data.status}
+          data-featured={project.data.featured ? 'true' : ''}
+          data-date={project.data.date.toISOString()}
+          data-title={project.data.title}
+          class="project-card transition-opacity duration-200"
+        >
+          <ScrollReveal>
+            <a
+              href={`/projects/${slug(project.id)}/`}
+              class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block h-full rounded-xl border p-6 no-underline transition-all"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
+                  {project.data.title}
+                </h2>
+                <span
+                  class:list={[
+                    'rounded-full border px-2 py-0.5 text-xs whitespace-nowrap',
+                    statusColors[project.data.status] || 'border-border text-text-muted',
+                  ]}
+                >
+                  {statusLabels[project.data.status] || project.data.status}
+                </span>
+              </div>
+              <p class="text-text-muted mt-2 text-sm leading-relaxed">{project.data.description}</p>
+              <div class="mt-4 flex flex-wrap items-center gap-2">
+                {project.data.tags.slice(0, 4).map((tag: string) => (
+                  <span class="bg-surface-raised text-text-muted rounded-full px-2.5 py-0.5 text-xs">{tag}</span>
+                ))}
+                <time
+                  class="text-text-muted ml-auto text-xs whitespace-nowrap"
+                  datetime={project.data.date.toISOString()}
+                >
+                  {project.data.date.toLocaleDateString('en-AU', { month: 'short', year: 'numeric' })}
+                </time>
+              </div>
+            </a>
+          </ScrollReveal>
+        </article>
+      ))}
     </div>
 
-    <p id="no-results" class="text-text-muted mt-10 hidden text-center">No projects match these filters.</p>
+    <p id="no-results" class="text-text-muted mt-10 hidden text-center">
+      No projects match these filters.
+    </p>
 
     {/* Auto-discovered repos from GitHub */}
-    {
-      discoveredRepos.length > 0 && (
-        <section class="border-border mt-16 border-t pt-10">
-          <h2 class="text-text text-lg font-semibold">More on GitHub</h2>
-          <p class="text-text-muted mt-1 text-sm">Other public repos, auto-discovered from GitHub.</p>
-          <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {discoveredRepos.map((repo) => (
-              <a
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hover:border-accent/50 group border-border bg-surface-alt hover:shadow-card block rounded-lg border p-4 no-underline transition-all"
-              >
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="text-text group-hover:text-accent font-mono text-sm font-medium transition-colors">
-                    {repo.name}
-                  </h3>
-                  {repo.language && (
-                    <span class="bg-surface-raised text-text-muted shrink-0 rounded-full px-2.5 py-0.5 text-xs">
-                      {repo.language}
-                    </span>
-                  )}
-                </div>
-                <p class="text-text-muted mt-1 line-clamp-2 text-xs leading-relaxed">{repo.description}</p>
-                {repo.stars > 0 && <span class="text-text-muted mt-2 inline-block text-xs">★ {repo.stars}</span>}
-              </a>
-            ))}
-          </div>
-          <p class="text-text-muted mt-4 text-sm">
+    {discoveredRepos.length > 0 && (
+      <section class="border-border mt-16 border-t pt-10">
+        <h2 class="text-text text-lg font-semibold">More on GitHub</h2>
+        <p class="text-text-muted mt-1 text-sm">Other public repos, auto-discovered from GitHub.</p>
+        <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {discoveredRepos.map((repo) => (
             <a
-              href="https://github.com/adrianwedd?tab=repositories"
+              href={repo.url}
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent hover:underline"
+              class="hover:border-accent/50 group border-border bg-surface-alt hover:shadow-card block rounded-lg border p-4 no-underline transition-all"
             >
-              View all repositories →
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-text group-hover:text-accent font-mono text-sm font-medium transition-colors">
+                  {repo.name}
+                </h3>
+                {repo.language && (
+                  <span class="bg-surface-raised text-text-muted shrink-0 rounded-full px-2.5 py-0.5 text-xs">
+                    {repo.language}
+                  </span>
+                )}
+              </div>
+              <p class="text-text-muted mt-1 line-clamp-2 text-xs leading-relaxed">{repo.description}</p>
+              {repo.stars > 0 && <span class="text-text-muted mt-2 inline-block text-xs">★ {repo.stars}</span>}
             </a>
-          </p>
-        </section>
-      )
-    }
+          ))}
+        </div>
+        <p class="text-text-muted mt-4 text-sm">
+          <a
+            href="https://github.com/adrianwedd?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-accent hover:underline"
+          >
+            View all repositories →
+          </a>
+        </p>
+      </section>
+    )}
   </section>
 
   <script is:inline>

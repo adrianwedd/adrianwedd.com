@@ -45,43 +45,41 @@ const currentClass = 'bg-accent/15 rounded-full px-3 py-1 text-xs font-medium te
 const disabledClass = 'rounded-full px-3 py-1 text-xs text-text-muted opacity-40';
 ---
 
-{
-  lastPage > 1 && (
-    <nav aria-label="Pagination" class="mt-12 flex flex-wrap items-center justify-center gap-1.5">
-      {prevUrl ? (
-        <a href={prevUrl} rel="prev" class={linkClass}>
-          ← Prev
-        </a>
-      ) : (
-        <span aria-disabled="true" class={disabledClass}>
-          ← Prev
-        </span>
+{lastPage > 1 && (
+  <nav aria-label="Pagination" class="mt-12 flex flex-wrap items-center justify-center gap-1.5">
+    {prevUrl ? (
+      <a href={prevUrl} rel="prev" class={linkClass}>
+        ← Prev
+      </a>
+    ) : (
+      <span aria-disabled="true" class={disabledClass}>
+        ← Prev
+      </span>
+    )}
+
+    {numbers &&
+      items.map((n) =>
+        n === 0 ? (
+          <span class="text-text-muted px-2 py-1 text-xs">…</span>
+        ) : n === currentPage ? (
+          <a href={hrefFor(n)} aria-current="page" class={currentClass}>
+            {n}
+          </a>
+        ) : (
+          <a href={hrefFor(n)} class={linkClass}>
+            {n}
+          </a>
+        ),
       )}
 
-      {numbers &&
-        items.map((n) =>
-          n === 0 ? (
-            <span class="text-text-muted px-2 py-1 text-xs">…</span>
-          ) : n === currentPage ? (
-            <a href={hrefFor(n)} aria-current="page" class={currentClass}>
-              {n}
-            </a>
-          ) : (
-            <a href={hrefFor(n)} class={linkClass}>
-              {n}
-            </a>
-          ),
-        )}
-
-      {nextUrl ? (
-        <a href={nextUrl} rel="next" class={linkClass}>
-          Next →
-        </a>
-      ) : (
-        <span aria-disabled="true" class={disabledClass}>
-          Next →
-        </span>
-      )}
-    </nav>
-  )
-}
+    {nextUrl ? (
+      <a href={nextUrl} rel="next" class={linkClass}>
+        Next →
+      </a>
+    ) : (
+      <span aria-disabled="true" class={disabledClass}>
+        Next →
+      </span>
+    )}
+  </nav>
+)}

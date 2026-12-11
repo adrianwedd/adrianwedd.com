@@ -116,28 +116,26 @@ const shown = upto ? moments.filter((m) => mins(m.tp) <= mins(upto)) : moments;
 
 <figure class="ogt ogt-fig not-prose" aria-labelledby="ogt-clock-cap">
   <ol class="m-0 list-none p-0">
-    {
-      shown.map((m) => (
-        <li
-          class="border-border grid grid-cols-[4.25rem_1fr] gap-3 border-l py-2 pl-4"
-          style={
-            m.mark === 'critic'
-              ? 'border-color:var(--color-status-experiment)'
-              : m.mark === 'film'
-                ? 'border-color:var(--color-accent)'
-                : undefined
-          }
-        >
-          <span class="ogt-mono text-text-muted pt-0.5">T+{m.tp}</span>
-          <span>
-            <a href={R + m.id} class="text-text font-medium no-underline hover:underline">
-              {m.what}
-            </a>
-            <span class="text-text-muted block text-sm leading-snug">{m.detail}</span>
-          </span>
-        </li>
-      ))
-    }
+    {shown.map((m) => (
+      <li
+        class="border-border grid grid-cols-[4.25rem_1fr] gap-3 border-l py-2 pl-4"
+        style={
+          m.mark === 'critic'
+            ? 'border-color:var(--color-status-experiment)'
+            : m.mark === 'film'
+              ? 'border-color:var(--color-accent)'
+              : undefined
+        }
+      >
+        <span class="ogt-mono text-text-muted pt-0.5">T+{m.tp}</span>
+        <span>
+          <a href={R + m.id} class="text-text font-medium no-underline hover:underline">
+            {m.what}
+          </a>
+          <span class="text-text-muted block text-sm leading-snug">{m.detail}</span>
+        </span>
+      </li>
+    ))}
   </ol>
   <figcaption id="ogt-clock-cap">
     {upto ? 'The first three quarters of an hour. ' : ''}Elapsed time from the commission, 6 December 2026. Copper: the
