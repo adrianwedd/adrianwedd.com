@@ -157,7 +157,10 @@ describe('watchdog §3: the #867 incident, replayed from captured API data', () 
     // safe() strips markdown metacharacters, parentheses included, from names it displays.
     expect(hit[0]).toContain('`deploy  social, worker, adrianwedd-social, true `');
     expect(notes.join('\n')).not.toContain('43335753701');
-    expect(out).toMatch(/^count=2$/m);
+    expect(findings).toContainEqual(
+      expect.stringContaining('`worker-deploy.yml` last COMPLETED run concluded **failure**'),
+    );
+    expect(out).toMatch(/^count=3$/m);
   });
 
   it('reports the deploy that sat `pending` behind it for two days', () => {
