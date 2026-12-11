@@ -215,9 +215,21 @@ async function cfFetch(worker, suffix, { raw = false } = {}) {
   return body.result;
 }
 
+export function unwrapDeploymentsResult(result) {
+  const deployments = result?.deployments;
+  if (!Array.isArray(deployments)) throw new Error('deployments response is missing deployments[]');
+  return deployments;
+}
+
+export function unwrapSchedulesResult(result) {
+  const schedules = result?.schedules;
+  if (!Array.isArray(schedules)) throw new Error('schedules response is missing schedules[]');
+  return schedules;
+}
+
 async function activeDeployment(worker) {
-  const deployments = await cfFetch(worker, '/deployments');
-  if (!Array.isArray(deployments) || deployments.length === 0) {
+  const deployments = unwrapDeploymentsResult(await cfFetch(worker, '/deployments'));
+  if (deployments.length === 0) {
     throw new Error(`${worker.name}: no deployments listed`);
   }
   const newest = [...deployments].sort((a, b) => String(a.created_on ?? '').localeCompare(String(b.created_on ?? ''))).at(-1);
@@ -292,7 +304,7 @@ export async function inspectWorker(worker) {
   ]);
   const liveCode = mainModuleBytes(version);
   const desired = desiredComparable(config);
-  const live = liveComparable(version, schedules);
+  const live = liveComparable(version, unwrapSchedulesResult(schedules));
   return {
     differences: compareState({ desiredCode, liveCode, desired, live }),
     desiredCodeHash: sha256(desiredCode),
