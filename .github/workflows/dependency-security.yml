@@ -30,9 +30,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: ${{ matrix.directory }}/package-lock.json
+      # Any advisory fails, at any severity, unless it is listed in
+      # .github/audit-exceptions.json. Exceptions are narrow, expiring and
+      # machine-check assumptions behind the accepted risk.
       - name: Audit development and production dependencies
-        working-directory: ${{ matrix.directory }}
-        run: npx -y npm@11 audit --include=dev --audit-level=low
+        run: node scripts/audit-gate.mjs --dir '${{ matrix.directory }}'
 
   worker-links:
     runs-on: ubuntu-latest
