@@ -8,6 +8,16 @@ describe('assertSocialHealth (liveness)', () => {
   it('fails on non-200', () => {
     expect(assertSocialHealth(503, '{"ok":true}').ok).toBe(false);
   });
+  it('fails on a 200 JSON object that does not say ok:true', () => {
+    expect(assertSocialHealth(200, '{}').ok).toBe(false);
+    expect(assertSocialHealth(200, '{"ok":false}').ok).toBe(false);
+    expect(assertSocialHealth(200, '{"ok":"true"}').ok).toBe(false);
+    expect(assertSocialHealth(200, '{"error":"upstream"}').ok).toBe(false);
+  });
+  it('fails on a JSON array', () => {
+    expect(assertSocialHealth(200, '[]').ok).toBe(false);
+    expect(assertSocialHealth(200, '[{"ok":true}]').ok).toBe(false);
+  });
   it('fails on non-JSON body', () => {
     expect(assertSocialHealth(200, '<html>error</html>').ok).toBe(false);
   });
@@ -18,18 +28,25 @@ describe('assertCsp', () => {
   it('passes when header nonce is real AND present in the body (worker rewrote HTML)', () => {
     const header = `script-src 'nonce-${nonce}' 'strict-dynamic'`;
     const body = `<html><script nonce="${nonce}">x()</script></html>`;
-    expect(assertCsp(header, body).ok).toBe(true);
+    expect(assertCsp(200, header, body).ok).toBe(true);
+  });
+  it('fails on a nonce-rewritten error page (worker keeps the origin status)', () => {
+    const header = `script-src 'nonce-${nonce}' 'strict-dynamic'`;
+    const body = `<html><script nonce="${nonce}">x()</script></html>`;
+    expect(assertCsp(404, header, body).ok).toBe(false);
+    expect(assertCsp(500, header, body).ok).toBe(false);
+    expect(assertCsp(301, header, body).ok).toBe(false);
   });
   it('fails when there is no CSP header at all', () => {
-    expect(assertCsp(null, '<html></html>').ok).toBe(false);
+    expect(assertCsp(200, null, '<html></html>').ok).toBe(false);
   });
   it('fails on a degenerate empty nonce literal', () => {
-    expect(assertCsp("script-src 'nonce-' 'strict-dynamic'", '<html></html>').ok).toBe(false);
+    expect(assertCsp(200, "script-src 'nonce-' 'strict-dynamic'", '<html></html>').ok).toBe(false);
   });
   it('fails when the header has a nonce but the body was NOT rewritten', () => {
     const header = `script-src 'nonce-${nonce}' 'strict-dynamic'`;
     const body = '<html><script>x()</script></html>'; // no nonce in body
-    expect(assertCsp(header, body).ok).toBe(false);
+    expect(assertCsp(200, header, body).ok).toBe(false);
   });
 });
 

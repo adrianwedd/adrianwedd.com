@@ -60,9 +60,8 @@ jobs:
     concurrency:
       group: worker-deploy-${{ matrix.worker.key }}
       cancel-in-progress: false
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    # No job-level Cloudflare credentials: the deploy token is given to the one
+    # step that deploys, never to `npm ci` or the test run.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,21 +75,25 @@ jobs:
         run: |
           npm --prefix worker ci
           echo "WRANGLER_BIN=${GITHUB_WORKSPACE}/worker/node_modules/.bin/wrangler" >> "$GITHUB_ENV"
+      - name: Install and test worker (no Cloudflare token)
+        env:
+          WORKER_KEY: ${{ matrix.worker.key }}
+          WORKER_DIR: ${{ matrix.worker.dir }}
+        run: bash scripts/worker-deploy-step.sh test
       - name: Deploy, verify, rollback
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WORKER_KEY: ${{ matrix.worker.key }}
           WORKER_DIR: ${{ matrix.worker.dir }}
           WORKER_NAME: ${{ matrix.worker.name }}
           GIT_SHA: ${{ github.sha }}
-        run: bash scripts/worker-deploy-step.sh
+        run: bash scripts/worker-deploy-step.sh deploy
 
   drift-check:
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.event.inputs.mode == 'drift-only') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,4 +107,8 @@ jobs:
         run: |
           npm --prefix worker ci
           echo "WRANGLER_BIN=${GITHUB_WORKSPACE}/worker/node_modules/.bin/wrangler" >> "$GITHUB_ENV"
-      - run: node scripts/worker-drift.mjs
+      - name: Drift check
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_READONLY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/worker-drift.mjs
