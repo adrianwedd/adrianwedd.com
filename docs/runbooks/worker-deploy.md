@@ -40,18 +40,31 @@ After these three deployments complete, future drift reports will accurately fla
 ## What the deploy step guarantees
 
 `scripts/worker-deploy-step.sh` runs as two steps. `test` installs and tests
-with no Cloudflare credential in its environment (it refuses to start if it can
-see one). `deploy` holds the token and fails closed:
+with no Cloudflare API token or key in its environment (it refuses to start if
+it can see one). `deploy` holds the token and fails closed:
 
-- **No rollback target, no deploy.** If the live version or its message cannot
-  be read first, nothing is deployed.
+- **No rollback target, no deploy.** The live deployment is read once, as one
+  snapshot (deployment, version, message). If it cannot be read, or it is a
+  traffic split the step could not restore, nothing is deployed.
 - **Wrangler's exit code is not trusted either way.** After `wrangler deploy`
-  returns, the step reads the live deployment back. Non-zero with the old
-  version still live means production is unchanged. Non-zero with a new version
-  live is a partial deploy and is rolled back. Zero without this run's `gitsha:`
-  stamp on the live deployment stops with "MANUAL INTERVENTION REQUIRED".
-- **Rollback keeps the stamp.** The rollback message carries the restored
-  version's own `gitsha:`, so the drift check still knows what is live.
+  returns, the step polls the live deployment (about 25 seconds at most) and
+  acts on what it finds:
+
+  | wrangler exit | live deployment afterwards     | action                              |
+  | ------------- | ------------------------------ | ----------------------------------- |
+  | 0             | new, stamped with this run     | verify at the edge                  |
+  | 0             | same as before                 | fail; nothing was deployed          |
+  | 0             | unreadable                     | fail; MANUAL INTERVENTION, unknown  |
+  | non-zero      | same as before                 | fail; version unchanged             |
+  | non-zero      | new, stamped with this run     | partial deploy; roll back           |
+  | non-zero      | unreadable                     | roll back as a precaution           |
+  | either        | new, not stamped with this run | fail; MANUAL INTERVENTION, not ours |
+
+- **Rollback is confirmed, and keeps the stamp.** After `wrangler rollback` the
+  step reads the deployment back and reports "rolled back" only when the
+  captured version is live in a new deployment; otherwise the state is reported
+  unknown. The rollback message carries the restored version's own `gitsha:`,
+  so the drift check still knows what is live.
 
 Scoping the token to one step is defence in depth, not isolation: `wrangler` is
 itself an npm dependency installed by the tokenless steps.
@@ -66,6 +79,11 @@ it — the watchdog reports runs left waiting.
 
 ## Limitations
 
+- Rollback restores the worker **version** only. Routes, custom domains and
+  cron triggers are applied by `wrangler deploy` outside the version; a deploy
+  that changed them in `wrangler.toml` and then failed leaves them changed. The
+  step warns on every rollback and neither captures nor checks them. "Version
+  unchanged" after a failed deploy says nothing about them either.
 - Rollback targets the explicit pre-deploy version. If wrangler refuses (a
   Durable Object migration or a changed secret can block it), the run prints
   "MANUAL INTERVENTION REQUIRED" and leaves the failed version live — roll back

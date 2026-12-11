@@ -21,9 +21,10 @@ const OLD_SHA = 'a'.repeat(40);
 const NEW_SHA = 'b'.repeat(40);
 
 // Modes are read from the environment:
-//   FAKE_LIST    ok | fail | fail-after-deploy
-//   FAKE_DEPLOY  ok | fail-clean | fail-partial | ok-unstamped | ok-noop
-//   FAKE_ROLLBACK ok | fail
+//   FAKE_LIST     ok | fail | fail-after-deploy | lag (first read after a
+//                 deploy still shows the pre-deploy listing)
+//   FAKE_DEPLOY   ok | fail-clean | fail-partial | fail-foreign | ok-unstamped | ok-noop
+//   FAKE_ROLLBACK ok | fail | noop (exits 0, changes nothing)
 const FAKE_WRANGLER = `#!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
@@ -37,6 +38,8 @@ const flag = (name) => args[args.indexOf(name) + 1];
 const push = (version_id, message) => {
   const d = read();
   d.push({
+    id: 'dep-' + (d.length + 1),
+    created_on: new Date(Date.UTC(2026, 11, 11, 0, 0, d.length)).toISOString(),
     annotations: message === null ? {} : { 'workers/message': message },
     versions: [{ version_id, percentage: 100 }],
   });
@@ -49,9 +52,14 @@ if (args[0] === 'deployments') {
     process.stderr.write('Authentication error [code: 10000]\\n');
     process.exit(1);
   }
-  process.stdout.write(fs.readFileSync(file, 'utf8'));
+  const stale = path.join(dir, 'stale.json');
+  if (mode === 'lag' && fs.existsSync(stale)) {
+    process.stdout.write(fs.readFileSync(stale, 'utf8'));
+    fs.unlinkSync(stale);
+  } else process.stdout.write(fs.readFileSync(file, 'utf8'));
 } else if (args[0] === 'deploy') {
   fs.writeFileSync(path.join(dir, 'deploy-attempted'), '');
+  fs.copyFileSync(file, path.join(dir, 'stale.json'));
   const mode = process.env.FAKE_DEPLOY || 'ok';
   if (mode === 'ok') push('v-new', flag('--message'));
   else if (mode === 'ok-unstamped') push('v-other', 'deployed by hand');
@@ -60,16 +68,22 @@ if (args[0] === 'deployments') {
   } else if (mode === 'fail-partial') {
     push('v-new', flag('--message'));
     process.exit(1);
+  } else if (mode === 'fail-foreign') {
+    push('v-other', 'deployed by hand');
+    process.exit(1);
   } else process.exit(1);
 } else if (args[0] === 'rollback') {
-  if ((process.env.FAKE_ROLLBACK || 'ok') === 'fail') process.exit(1);
-  push(args[1], flag('--message'));
+  const mode = process.env.FAKE_ROLLBACK || 'ok';
+  if (mode === 'fail') process.exit(1);
+  if (mode !== 'noop') push(args[1], flag('--message'));
 } else {
   process.exit(64);
 }
 `;
 
 type Deployment = {
+  id?: string;
+  created_on?: string;
   annotations: Record<string, string>;
   versions: { version_id: string; percentage: number }[];
 };
@@ -95,6 +109,8 @@ function run(
     JSON.stringify(
       initial ?? [
         {
+          id: 'dep-1',
+          created_on: '2026-11-12T12:48:09.000Z',
           annotations: { 'workers/message': `gitsha:${OLD_SHA}` },
           versions: [{ version_id: 'v-old', percentage: 100 }],
         },
@@ -132,6 +148,7 @@ esac
       WORKER_KEY: 'social',
       WORKER_NAME: 'adrianwedd-social',
       GIT_SHA: NEW_SHA,
+      READBACK_DELAY: '0',
       ...env,
     },
   });
@@ -165,6 +182,12 @@ describe('deploy phase: the happy path', () => {
     expect(r.verifies).toBe(1);
     expect(r.did('rollback')).toEqual([]);
   });
+  it('waits out a control plane that still shows the old deployment on first read', () => {
+    const r = run('deploy', { env: { FAKE_LIST: 'lag' } });
+    expect(r.status).toBe(0);
+    expect(r.verifies).toBe(1);
+    expect(r.did('rollback')).toEqual([]);
+  });
 });
 
 describe('deploy phase: no rollback target, no deploy', () => {
@@ -176,17 +199,43 @@ describe('deploy phase: no rollback target, no deploy', () => {
     expect(r.liveVersion).toBe('v-old');
   });
   it('refuses to deploy when the list is readable but names no version', () => {
-    const r = run('deploy', { initial: [{ annotations: {}, versions: [] }] });
+    const r = run('deploy', { initial: [{ id: 'dep-1', annotations: {}, versions: [] }] });
     expect(r.status).toBe(1);
     expect(r.did('deploy')).toEqual([]);
+  });
+  it('refuses to deploy over a traffic split it could not restore', () => {
+    const r = run('deploy', {
+      initial: [
+        {
+          id: 'dep-1',
+          annotations: { 'workers/message': `gitsha:${OLD_SHA}` },
+          versions: [
+            { version_id: 'v-a', percentage: 50 },
+            { version_id: 'v-b', percentage: 50 },
+          ],
+        },
+      ],
+    });
+    expect(r.status).toBe(1);
+    expect(r.did('deploy')).toEqual([]);
+    expect(r.out).toContain('traffic split');
+  });
+  it('refuses to deploy with an empty or abbreviated GIT_SHA', () => {
+    for (const sha of ['', 'abc1234']) {
+      const r = run('deploy', { env: { GIT_SHA: sha } });
+      expect(r.status).toBe(1);
+      expect(r.calls).toEqual([]);
+    }
   });
 });
 
 describe('deploy phase: a non-zero wrangler deploy', () => {
-  it('reports production unchanged when the old version is still live', () => {
+  it('reports the version unchanged, and claims nothing about routes', () => {
     const r = run('deploy', { env: { FAKE_DEPLOY: 'fail-clean' } });
     expect(r.status).toBe(1);
-    expect(r.out).toContain('production unchanged');
+    expect(r.out).toContain('the live version is still v-old');
+    expect(r.out).toContain('were not checked');
+    expect(r.out).not.toContain('production unchanged');
     expect(r.did('rollback')).toEqual([]);
     expect(r.verifies).toBe(0);
     expect(r.liveVersion).toBe('v-old');
@@ -198,13 +247,31 @@ describe('deploy phase: a non-zero wrangler deploy', () => {
     expect(r.did('rollback')).toHaveLength(1);
     expect(r.did('rollback')[0][1]).toBe('v-old');
     expect(r.liveVersion).toBe('v-old');
+    expect(r.out).toContain('confirmed live');
   });
-  it('demands manual action when the state afterwards cannot be read', () => {
-    const r = run('deploy', { env: { FAKE_DEPLOY: 'fail-partial', FAKE_LIST: 'fail-after-deploy' } });
+  it('still finds the partial deploy when the first read lags', () => {
+    const r = run('deploy', { env: { FAKE_DEPLOY: 'fail-partial', FAKE_LIST: 'lag' } });
+    expect(r.out).toContain('partial deploy');
+    expect(r.liveVersion).toBe('v-old');
+  });
+  it('does not roll back a new deployment that is not this run’s', () => {
+    const r = run('deploy', { env: { FAKE_DEPLOY: 'fail-foreign' } });
     expect(r.status).toBe(1);
     expect(r.out).toContain('MANUAL INTERVENTION REQUIRED');
-    expect(r.out).toContain('UNKNOWN');
     expect(r.did('rollback')).toEqual([]);
+    expect(r.liveVersion).toBe('v-other');
+  });
+  it('attempts the known-good rollback when the state afterwards cannot be read', () => {
+    const r = run('deploy', {
+      env: { FAKE_DEPLOY: 'fail-partial', FAKE_LIST: 'fail-after-deploy', READBACK_ATTEMPTS: '2' },
+    });
+    expect(r.status).toBe(1);
+    expect(r.out).toContain('as a precaution');
+    expect(r.did('rollback')).toHaveLength(1);
+    expect(r.did('rollback')[0][1]).toBe('v-old');
+    // The rollback itself cannot be confirmed either, and the log must say so.
+    expect(r.out).toContain('UNKNOWN');
+    expect(r.out).not.toContain('confirmed live');
   });
 });
 
@@ -218,15 +285,34 @@ describe('deploy phase: exit 0 is not evidence', () => {
     expect(r.verifies).toBe(0);
   });
   it('fails when wrangler exits 0 having deployed nothing', () => {
-    const r = run('deploy', { env: { FAKE_DEPLOY: 'ok-noop' } });
+    const r = run('deploy', { env: { FAKE_DEPLOY: 'ok-noop', READBACK_ATTEMPTS: '2' } });
+    expect(r.status).toBe(1);
+    expect(r.out).toContain('no new deployment appeared');
+    expect(r.verifies).toBe(0);
+  });
+  it('does not accept the previous deployment because it carries the same sha', () => {
+    // A re-run of an already-deployed sha that deploys nothing must not pass on
+    // the strength of the old deployment's identical stamp.
+    const r = run('deploy', {
+      env: { FAKE_DEPLOY: 'ok-noop', READBACK_ATTEMPTS: '2' },
+      initial: [
+        {
+          id: 'dep-1',
+          created_on: '2026-11-12T12:48:09.000Z',
+          annotations: { 'workers/message': `gitsha:${NEW_SHA}` },
+          versions: [{ version_id: 'v-old', percentage: 100 }],
+        },
+      ],
+    });
     expect(r.status).toBe(1);
     expect(r.verifies).toBe(0);
   });
-  it('fails when the state after a clean exit cannot be read', () => {
-    const r = run('deploy', { env: { FAKE_LIST: 'fail-after-deploy' } });
+  it('fails, without rolling back, when the state after a clean exit cannot be read', () => {
+    const r = run('deploy', { env: { FAKE_LIST: 'fail-after-deploy', READBACK_ATTEMPTS: '2' } });
     expect(r.status).toBe(1);
     expect(r.out).toContain('UNKNOWN');
     expect(r.verifies).toBe(0);
+    expect(r.did('rollback')).toEqual([]);
   });
 });
 
@@ -235,9 +321,10 @@ describe('deploy phase: rollback', () => {
     const r = run('deploy', { verify: 'fail-once' });
     expect(r.status).toBe(1);
     expect(r.did('rollback')).toHaveLength(1);
-    expect(r.did('rollback')[0].slice(0, 3)).toEqual(['rollback', 'v-old', '--yes']);
+    expect(r.did('rollback')[0].slice(0, 2)).toEqual(['rollback', 'v-old']);
     expect(r.liveVersion).toBe('v-old');
     expect(r.verifies).toBe(2);
+    expect(r.out).toContain('confirmed live');
     expect(r.out).not.toContain('post-rollback verify still failing');
   });
   it('keeps the restored version’s gitsha stamp, so drift still knows what is live', () => {
@@ -246,16 +333,39 @@ describe('deploy phase: rollback', () => {
     // Exactly one stamp, and it is the restored version's — not the failed sha.
     expect(stamps).toEqual([`gitsha:${OLD_SHA}`]);
     expect(r.liveMessage).toContain(NEW_SHA.slice(0, 12));
-    expect(r.liveMessage.length).toBeLessThanOrEqual(100);
+    // 120 is the figure wrangler's own rollback prompt gives.
+    expect(r.liveMessage.length).toBeLessThanOrEqual(120);
   });
   it('rolls back an unstamped predecessor without inventing a stamp', () => {
     const r = run('deploy', {
       verify: 'fail-once',
-      initial: [{ annotations: { 'workers/message': 'manual' }, versions: [{ version_id: 'v-old', percentage: 100 }] }],
+      initial: [
+        {
+          id: 'dep-1',
+          created_on: '2026-11-12T12:48:09.000Z',
+          annotations: { 'workers/message': 'manual' },
+          versions: [{ version_id: 'v-old', percentage: 100 }],
+        },
+      ],
     });
     expect(r.status).toBe(1);
     expect(r.liveVersion).toBe('v-old');
     expect(r.liveMessage).not.toContain('gitsha:');
+  });
+  it('does not say "rolled back" when wrangler exits 0 but nothing was restored', () => {
+    const r = run('deploy', {
+      verify: 'fail',
+      env: { FAKE_ROLLBACK: 'noop', READBACK_ATTEMPTS: '2' },
+    });
+    expect(r.status).toBe(1);
+    expect(r.out).toContain('MANUAL INTERVENTION REQUIRED');
+    expect(r.out).toContain('UNKNOWN');
+    expect(r.out).not.toContain('confirmed live');
+    expect(r.liveVersion).toBe('v-new');
+  });
+  it('warns that routes, domains and triggers are not restored', () => {
+    const r = run('deploy', { verify: 'fail-once' });
+    expect(r.out).toContain('restores the worker version only');
   });
   it('says so when the rolled-back version does not verify either', () => {
     const r = run('deploy', { verify: 'fail' });
@@ -271,10 +381,12 @@ describe('deploy phase: rollback', () => {
 });
 
 describe('test phase and token scope', () => {
-  it('refuses to run with the Cloudflare token in its environment', () => {
-    const r = run('test', { env: { CLOUDFLARE_API_TOKEN: 'not-a-real-token' } });
-    expect(r.status).toBe(1);
-    expect(r.out).toContain('must not run with CLOUDFLARE_API_TOKEN');
+  it('refuses to run with a Cloudflare credential in its environment', () => {
+    for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_API_KEY']) {
+      const r = run('test', { env: { [name]: 'not-a-real-credential' } });
+      expect(r.status).toBe(1);
+      expect(r.out).toContain('must not run with');
+    }
   });
   it('is a no-op for a worker with no package.json, and never calls wrangler', () => {
     const r = run('test');
@@ -286,15 +398,25 @@ describe('test phase and token scope', () => {
     expect(r.status).toBe(2);
     expect(r.calls).toEqual([]);
   });
-  it('the workflow gives the deploy token to exactly one step, and to no job', () => {
+  it('the workflow gives Cloudflare credentials to steps, never to a job', () => {
     const yml = readFileSync(WORKFLOW, 'utf8');
-    const uses = yml.split('\n').filter((l) => l.includes('secrets.CLOUDFLARE_API_TOKEN }}'));
-    expect(uses).toHaveLength(1);
     // Step-level env sits at 10 spaces; job-level env would sit at 6.
-    expect(uses[0]).toMatch(/^ {10}CLOUDFLARE_API_TOKEN:/);
-    expect(yml).not.toMatch(/^ {6}CLOUDFLARE_API_TOKEN/m);
-    const deployStep = yml.slice(yml.indexOf(uses[0]));
-    expect(deployStep).toContain('worker-deploy-step.sh deploy');
-    expect(yml.indexOf('worker-deploy-step.sh test')).toBeLessThan(yml.indexOf(uses[0]));
+    expect(yml).not.toMatch(/^ {0,8}CLOUDFLARE_[A-Z_]+:/m);
+    // Split into steps; each credentialed step must be the one that needs it.
+    const steps = yml.split(/\n {6}- /).slice(1);
+    const withSecret = (name: string) => steps.filter((st) => st.includes(`secrets.${name} }}`));
+    const deploy = withSecret('CLOUDFLARE_API_TOKEN');
+    expect(deploy).toHaveLength(1);
+    expect(deploy[0]).toContain('run: bash scripts/worker-deploy-step.sh deploy');
+    const drift = withSecret('CLOUDFLARE_API_TOKEN_READONLY');
+    expect(drift).toHaveLength(1);
+    expect(drift[0]).toContain('run: node scripts/worker-drift.mjs');
+    // Account id travels with a token, nowhere else.
+    expect(withSecret('CLOUDFLARE_ACCOUNT_ID')).toEqual([deploy[0], drift[0]]);
+    // The install/test step exists, comes first, and is credential-free.
+    const test = steps.filter((st) => st.includes('worker-deploy-step.sh test'));
+    expect(test).toHaveLength(1);
+    expect(test[0]).not.toContain('secrets.');
+    expect(steps.indexOf(test[0])).toBeLessThan(steps.indexOf(deploy[0]));
   });
 });
