@@ -91,8 +91,10 @@ read_snapshot() {
 }
 
 # Poll until the newest deployment is no longer $1, or attempts run out.
-# Returns 0 if any read succeeded (SNAP_* hold the last good read — which may
-# still be $1), 1 if the state could not be read at all.
+# The return value describes the LAST read, not the best one: 0 means the final
+# read succeeded and SNAP_* are current (possibly still $1); 1 means the final
+# read failed, so nothing is known about what is live now — an earlier read
+# that still showed $1 proves nothing once a later one cannot be made.
 await_new_deployment() {
   local from="$1" i got=1
   for ((i = 1; i <= READBACK_ATTEMPTS; i++)); do
@@ -101,6 +103,8 @@ await_new_deployment() {
       if [ "$SNAP_DEPLOYMENT" != "$from" ]; then
         return 0
       fi
+    else
+      got=1
     fi
     if [ "$i" -lt "$READBACK_ATTEMPTS" ]; then
       sleep "$READBACK_DELAY"
@@ -146,14 +150,18 @@ rollback_and_exit() {
     msg="${PREV_STAMP} (${msg})"
   fi
   # Rolling back to an explicit version id, not the default heuristic. --yes is
-  # inert in wrangler 4.171; what prevents a prompt is that CI is non-interactive.
-  if ! "${WRANGLER[@]}" rollback "$PREV_VERSION" --yes --message "$msg"; then
-    echo "::error::MANUAL INTERVENTION REQUIRED for ${WORKER_NAME}: rollback to ${PREV_VERSION} failed. A Durable Object migration or a changed secret can block rollback. The deploy of gitsha:${GIT_SHA} may be live — roll back by hand."
+  # inert in wrangler 4.171; what prevents a prompt is that CI is non-interactive
+  # (which also means a changed secret does not stop the rollback: wrangler
+  # proceeds, and the restored version runs against the current secrets).
+  local rc=0
+  "${WRANGLER[@]}" rollback "$PREV_VERSION" --yes --message "$msg" || rc=$?
+  # Same rule as for deploy: the exit code is a claim. Read the result back.
+  if ! await_rollback; then
+    echo "::error::MANUAL INTERVENTION REQUIRED for ${WORKER_NAME}: wrangler rollback exited ${rc} and Cloudflare does not show ${PREV_VERSION} live in a new deployment. Production state is UNKNOWN — the deploy of gitsha:${GIT_SHA} may be live. A Durable Object migration can block rollback. Roll back by hand."
     exit 1
   fi
-  if ! await_rollback; then
-    echo "::error::MANUAL INTERVENTION REQUIRED for ${WORKER_NAME}: wrangler rollback exited 0 but Cloudflare does not show ${PREV_VERSION} live in a new deployment. Production state is UNKNOWN."
-    exit 1
+  if [ "$rc" -ne 0 ]; then
+    echo "::warning::wrangler rollback exited ${rc} for ${WORKER_NAME}, but the restored version is live"
   fi
   echo "rolled ${WORKER_NAME} back to ${PREV_VERSION}, confirmed live; re-verifying (probe retries internally)"
   echo "::warning::rollback restores the worker version only — if this deploy changed routes, custom domains or cron triggers in wrangler.toml, restore those by hand."
@@ -200,8 +208,10 @@ esac
 NEW_VERSION="$SNAP_VERSION"
 
 if [ "$DEPLOY_RC" -ne 0 ]; then
-  # The upload went live and a later step (trigger, route, migration) failed.
-  echo "::error::wrangler deploy exited ${DEPLOY_RC} for ${WORKER_NAME} but version ${NEW_VERSION} is live — partial deploy, rolling back"
+  # The upload went live and something after it failed (trigger, route,
+  # migration) — or wrangler failed for an unrelated reason. Either way the
+  # deploy did not complete as a whole, so it does not stay.
+  echo "::error::wrangler deploy exited ${DEPLOY_RC} for ${WORKER_NAME} but version ${NEW_VERSION} is live — treating it as a partial deploy, rolling back"
   rollback_and_exit
 fi
 

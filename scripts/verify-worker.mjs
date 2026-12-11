@@ -1,6 +1,8 @@
 // Post-deploy edge verification. Pure assertion fns + a retrying probe runner.
 // CLI: `node scripts/verify-worker.mjs <social|csp|mta-sts>` → exit 0 pass / 1 fail.
 
+import { pathToFileURL } from 'node:url';
+
 export function assertSocialHealth(status, body) {
   // Liveness/routing probe only — the unauthenticated response is {"ok":true}.
   if (status !== 200) return { ok: false, reason: `expected 200, got ${status}` };
@@ -93,4 +95,6 @@ async function main() {
   process.exit(1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+// Compare as URLs: a path needing percent-encoding would otherwise never match,
+// and a verifier that silently does nothing exits 0 — which reads as a pass.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

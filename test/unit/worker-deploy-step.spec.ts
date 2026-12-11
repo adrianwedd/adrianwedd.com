@@ -22,9 +22,11 @@ const NEW_SHA = 'b'.repeat(40);
 
 // Modes are read from the environment:
 //   FAKE_LIST     ok | fail | fail-after-deploy | lag (first read after a
-//                 deploy still shows the pre-deploy listing)
+//                 deploy still shows the pre-deploy listing) | lag-then-fail
+//                 (that stale read, then every later read fails)
 //   FAKE_DEPLOY   ok | fail-clean | fail-partial | fail-foreign | ok-unstamped | ok-noop
-//   FAKE_ROLLBACK ok | fail | noop (exits 0, changes nothing)
+//   FAKE_ROLLBACK ok | fail | noop (exits 0, changes nothing) | fail-after-change
+//                 (restores the version, then exits non-zero)
 const FAKE_WRANGLER = `#!/usr/bin/env node
 const fs = require('node:fs');
 const path = require('node:path');
@@ -48,12 +50,18 @@ const push = (version_id, message) => {
 const deployed = fs.existsSync(path.join(dir, 'deploy-attempted'));
 if (args[0] === 'deployments') {
   const mode = process.env.FAKE_LIST || 'ok';
-  if (mode === 'fail' || (mode === 'fail-after-deploy' && deployed)) {
+  const stalePath = path.join(dir, 'stale.json');
+  const staleServed = deployed && !fs.existsSync(stalePath);
+  if (
+    mode === 'fail' ||
+    (mode === 'fail-after-deploy' && deployed) ||
+    (mode === 'lag-then-fail' && staleServed)
+  ) {
     process.stderr.write('Authentication error [code: 10000]\\n');
     process.exit(1);
   }
   const stale = path.join(dir, 'stale.json');
-  if (mode === 'lag' && fs.existsSync(stale)) {
+  if ((mode === 'lag' || mode === 'lag-then-fail') && fs.existsSync(stale)) {
     process.stdout.write(fs.readFileSync(stale, 'utf8'));
     fs.unlinkSync(stale);
   } else process.stdout.write(fs.readFileSync(file, 'utf8'));
@@ -76,6 +84,7 @@ if (args[0] === 'deployments') {
   const mode = process.env.FAKE_ROLLBACK || 'ok';
   if (mode === 'fail') process.exit(1);
   if (mode !== 'noop') push(args[1], flag('--message'));
+  if (mode === 'fail-after-change') process.exit(1);
 } else {
   process.exit(64);
 }
@@ -221,7 +230,7 @@ describe('deploy phase: no rollback target, no deploy', () => {
     expect(r.out).toContain('traffic split');
   });
   it('refuses to deploy with an empty or abbreviated GIT_SHA', () => {
-    for (const sha of ['', 'abc1234']) {
+    for (const sha of ['', 'abc1234', 'g'.repeat(40), NEW_SHA.toUpperCase()]) {
       const r = run('deploy', { env: { GIT_SHA: sha } });
       expect(r.status).toBe(1);
       expect(r.calls).toEqual([]);
@@ -260,6 +269,17 @@ describe('deploy phase: a non-zero wrangler deploy', () => {
     expect(r.out).toContain('MANUAL INTERVENTION REQUIRED');
     expect(r.did('rollback')).toEqual([]);
     expect(r.liveVersion).toBe('v-other');
+  });
+  it('does not call the version unchanged on the strength of one stale read', () => {
+    // Read 1 after the deploy still shows the old deployment; every later read
+    // fails. The old deployment was seen, but nothing is known about now.
+    const r = run('deploy', {
+      env: { FAKE_DEPLOY: 'fail-partial', FAKE_LIST: 'lag-then-fail', READBACK_ATTEMPTS: '3' },
+    });
+    expect(r.status).toBe(1);
+    expect(r.out).not.toContain('the live version is still');
+    expect(r.out).toContain('as a precaution');
+    expect(r.did('rollback')).toHaveLength(1);
   });
   it('attempts the known-good rollback when the state afterwards cannot be read', () => {
     const r = run('deploy', {
@@ -305,6 +325,13 @@ describe('deploy phase: exit 0 is not evidence', () => {
       ],
     });
     expect(r.status).toBe(1);
+    expect(r.verifies).toBe(0);
+  });
+  it('reports unknown, not "nothing deployed", after one stale read and then silence', () => {
+    const r = run('deploy', { env: { FAKE_LIST: 'lag-then-fail', READBACK_ATTEMPTS: '3' } });
+    expect(r.status).toBe(1);
+    expect(r.out).not.toContain('no new deployment appeared');
+    expect(r.out).toContain('UNKNOWN');
     expect(r.verifies).toBe(0);
   });
   it('fails, without rolling back, when the state after a clean exit cannot be read', () => {
@@ -372,8 +399,18 @@ describe('deploy phase: rollback', () => {
     expect(r.status).toBe(1);
     expect(r.out).toContain('post-rollback verify still failing');
   });
+  it('reads the result back even when wrangler rollback exits non-zero', () => {
+    const r = run('deploy', { verify: 'fail-once', env: { FAKE_ROLLBACK: 'fail-after-change' } });
+    expect(r.status).toBe(1);
+    expect(r.liveVersion).toBe('v-old');
+    expect(r.out).toContain('confirmed live');
+    expect(r.out).not.toContain('MANUAL INTERVENTION REQUIRED');
+  });
   it('demands manual action when rollback itself fails', () => {
-    const r = run('deploy', { verify: 'fail', env: { FAKE_ROLLBACK: 'fail' } });
+    const r = run('deploy', {
+      verify: 'fail',
+      env: { FAKE_ROLLBACK: 'fail', READBACK_ATTEMPTS: '2' },
+    });
     expect(r.status).toBe(1);
     expect(r.out).toContain('MANUAL INTERVENTION REQUIRED');
     expect(r.liveVersion).toBe('v-new');

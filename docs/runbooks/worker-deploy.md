@@ -60,10 +60,13 @@ it can see one). `deploy` holds the token and fails closed:
   | non-zero      | unreadable                     | roll back as a precaution           |
   | either        | new, not stamped with this run | fail; MANUAL INTERVENTION, not ours |
 
-- **Rollback is confirmed, and keeps the stamp.** After `wrangler rollback` the
-  step reads the deployment back and reports "rolled back" only when the
-  captured version is live in a new deployment; otherwise the state is reported
-  unknown. The rollback message carries the restored version's own `gitsha:`,
+  "Same as before" and "new" describe the final read. If the final read fails,
+  the state is unreadable, whatever an earlier read showed.
+
+- **Rollback is confirmed, and keeps the stamp.** After `wrangler rollback`
+  returns, zero or not, the step reads the deployment back and reports "rolled
+  back" only when the captured version is live in a new deployment; otherwise
+  the state is reported unknown. The rollback message carries the restored version's own `gitsha:`,
   so the drift check still knows what is live.
 
 Scoping the token to one step is defence in depth, not isolation: `wrangler` is
@@ -84,10 +87,12 @@ it — the watchdog reports runs left waiting.
   that changed them in `wrangler.toml` and then failed leaves them changed. The
   step warns on every rollback and neither captures nor checks them. "Version
   unchanged" after a failed deploy says nothing about them either.
-- Rollback targets the explicit pre-deploy version. If wrangler refuses (a
-  Durable Object migration or a changed secret can block it), the run prints
-  "MANUAL INTERVENTION REQUIRED" and leaves the failed version live — roll back
-  by hand. Only `worker/` has a Durable Object migration.
+- Rollback targets the explicit pre-deploy version. If it cannot be confirmed
+  live afterwards (a Durable Object migration can block it), the run prints
+  "MANUAL INTERVENTION REQUIRED" and the failed version may be live — roll back
+  by hand. Only `worker/` has a Durable Object migration. A changed secret does
+  not block a rollback in CI: wrangler proceeds without prompting, so the
+  restored version runs against the current secrets.
 - Edge verification is a liveness and routing probe. Social's unauthenticated
   `/api/health` must answer 200 `{"ok":true}`, which it does without touching
   KV, the Durable Object, email or any platform; token health is owned by
