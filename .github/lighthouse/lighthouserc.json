@@ -22,7 +22,7 @@
         "categories:seo": ["warn", { "minScore": 0.9 }],
         "image-size-responsive": "warn",
         "unsized-images": "warn",
-        "uses-responsive-images": "warn",
+        "image-delivery-insight": "warn",
         "meta-description": "error",
         "document-title": "error",
         "html-has-lang": "error",
