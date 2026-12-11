@@ -1,5 +1,5 @@
 // Post-deploy edge verification. Pure assertion fns + a retrying probe runner.
-// CLI: `node scripts/verify-worker.mjs <social|csp|mta-sts>` → exit 0 pass / 1 fail.
+// CLI: `node scripts/verify-worker.mjs <social|csp|links|mta-sts>` → exit 0 pass / 1 fail.
 
 import { pathToFileURL } from 'node:url';
 
