@@ -172,13 +172,13 @@ export function desiredComparable(config) {
   };
 }
 
-export function liveComparable(settings, schedules) {
+export function liveComparable(version, worker, schedules) {
   return {
-    compatibility_date: settings.compatibility_date ?? null,
-    compatibility_flags: sorted(settings.compatibility_flags ?? []),
-    bindings: liveBindings(settings.bindings),
-    migration_tag: liveMigrationTag(settings),
-    observability_enabled: Boolean(settings.observability?.enabled),
+    compatibility_date: version.compatibility_date ?? null,
+    compatibility_flags: sorted(version.compatibility_flags ?? []),
+    bindings: liveBindings(version.bindings),
+    migration_tag: liveMigrationTag(version),
+    observability_enabled: Boolean(worker.observability?.enabled),
     schedules: sorted((schedules ?? []).map((s) => s.cron)),
   };
 }
@@ -203,15 +203,15 @@ function credentialEnv() {
   return { token, account };
 }
 
-async function cfFetch(worker, suffix, { raw = false } = {}) {
+async function cfFetch(worker, resource, suffix = '') {
   const { token, account } = credentialEnv();
-  const res = await fetch(`${API}/accounts/${account}/workers/scripts/${worker.name}${suffix}`, {
+  const path = `/workers/${resource}/${worker.name}${suffix}`;
+  const res = await fetch(`${API}/accounts/${account}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) throw new Error(`${worker.name} ${suffix}: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
-  if (raw) return res;
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
   const body = await res.json();
-  if (!body?.success) throw new Error(`${worker.name} ${suffix}: Cloudflare API returned success=false`);
+  if (!body?.success || !body.result) throw new Error(`${path}: Cloudflare API returned no successful result`);
   return body.result;
 }
 
@@ -228,7 +228,7 @@ export function unwrapSchedulesResult(result) {
 }
 
 async function activeDeployment(worker) {
-  const deployments = unwrapDeploymentsResult(await cfFetch(worker, '/deployments'));
+  const deployments = unwrapDeploymentsResult(await cfFetch(worker, 'scripts', '/deployments'));
   if (deployments.length === 0) {
     throw new Error(`${worker.name}: no deployments listed`);
   }
@@ -241,16 +241,6 @@ async function activeDeployment(worker) {
     deploymentId: newest.id ?? newest.created_on,
     versionId: versions[0].version_id,
   };
-}
-
-async function activeVersion(worker, versionId) {
-  const { token, account } = credentialEnv();
-  const url = `${API}/accounts/${account}/workers/workers/${worker.name}/versions/${versionId}?include=modules`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw new Error(`${worker.name} version ${versionId}: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
-  const body = await res.json();
-  if (!body?.success || !body.result) throw new Error(`${worker.name} version ${versionId}: Cloudflare API returned success=false`);
-  return body.result;
 }
 
 export function mainModuleBytes(version) {
@@ -298,13 +288,15 @@ export async function inspectWorker(worker) {
   const config = await readConfig(worker);
   const desiredCode = desiredMainModule(worker);
   const deployment = await activeDeployment(worker);
-  const [version, schedules] = await Promise.all([
-    activeVersion(worker, deployment.versionId),
-    cfFetch(worker, '/schedules'),
+  // Observability is Worker metadata, separate from the active version.
+  const [version, workerSettings, schedules] = await Promise.all([
+    cfFetch(worker, 'workers', `/versions/${deployment.versionId}?include=modules`),
+    cfFetch(worker, 'workers'),
+    cfFetch(worker, 'scripts', '/schedules'),
   ]);
   const liveCode = mainModuleBytes(version);
   const desired = desiredComparable(config);
-  const live = liveComparable(version, unwrapSchedulesResult(schedules));
+  const live = liveComparable(version, workerSettings, unwrapSchedulesResult(schedules));
   return {
     differences: compareState({ desiredCode, liveCode, desired, live }),
     desiredCodeHash: sha256(desiredCode),

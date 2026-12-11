@@ -45,7 +45,7 @@ describe('worker live-state normalisation', () => {
     ]);
   });
 
-  it('normalises config and live schedules independent of ordering', () => {
+  it('compares version settings with Worker-level observability and unordered schedules', () => {
     const desired = desiredComparable({
       compatibility_date: '2026-01-01',
       compatibility_flags: ['b', 'a'],
@@ -57,10 +57,10 @@ describe('worker live-state normalisation', () => {
       {
         compatibility_date: '2026-01-01',
         compatibility_flags: ['a', 'b'],
-        observability: { enabled: true },
         migration_tag: 'v1',
         bindings: [],
       },
+      { observability: { enabled: true } },
       [{ cron: '1 2 * * *' }, { cron: '23 * * * *' }],
     );
     expect(desired).toEqual(live);
