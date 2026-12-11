@@ -29,7 +29,7 @@ if [ "$PHASE" = "test" ]; then
     npm ci
     case "$WORKER_KEY" in
       social) npm test ;;
-      csp) npm test && npx tsc --noEmit ;;
+      csp|links) npm test && npx tsc --noEmit ;;
       *) ;; # a future worker with a package.json but no known test command
     esac
   fi
