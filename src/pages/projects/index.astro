@@ -89,7 +89,7 @@ try {
       <button
         type="button"
         data-status=""
-        class="status-filter bg-accent/15 text-accent cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
+        class="status-filter bg-accent/15 text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
         aria-pressed="true"
       >
         All
@@ -126,7 +126,7 @@ try {
           <button
             type="button"
             data-tag=""
-            class="tag-filter bg-accent/15 text-accent cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
+            class="tag-filter bg-accent/15 text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
             aria-pressed="true"
           >
             All tags
@@ -283,7 +283,7 @@ try {
           var match = (b.dataset[attr] || '') === value;
           b.classList.toggle('border-accent', match);
           b.classList.toggle('bg-accent/10', match);
-          b.classList.toggle('text-accent', match);
+          b.classList.toggle('text-accent-hover', match);
           b.classList.toggle('font-medium', match);
           b.classList.toggle('border-border', !match);
           b.classList.toggle('text-text-muted', !match);

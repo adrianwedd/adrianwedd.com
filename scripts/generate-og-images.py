@@ -13,7 +13,7 @@ OUTPUT_DIR = Path(__file__).parent.parent / "public" / "images" / "og"
 BG_COLOR = (26, 24, 28)        # #1a181c
 ACCENT_COLOR = (196, 139, 110) # #c48b6e
 TEXT_COLOR = (226, 221, 216)   # #e2ddd8
-MUTED_COLOR = (150, 142, 150) # #968e96
+MUTED_COLOR = (154, 146, 154) # #9a929a
 WIDTH, HEIGHT = 1200, 630
 
 

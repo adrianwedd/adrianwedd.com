@@ -129,7 +129,7 @@ Author writes Markdown → git commit → push to main
 
 ### Colour
 
-- **Dark mode (default):** Plum-tinted darks (`#1a181c`), dusty copper accent (`#c48b6e`), mauve-gray muted (`#968e96`)
+- **Dark mode (default):** Plum-tinted darks (`#1a181c`), dusty copper accent (`#c48b6e`), mauve-gray muted (`#9a929a`)
 - **Light mode:** Warm cream backgrounds (`#f7f4f1`), umber accent (`#8a5e42`)
 - **Palette:** Botanical earth tones throughout
 - **Constraint:** WCAG AA contrast ratios enforced
