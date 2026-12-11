@@ -45,7 +45,8 @@ const pillars = [
   >
     <div class="relative z-10 mx-auto max-w-3xl">
       <h1 id="local-hero-heading" class="text-text">
-        Local businesses: the digital side,<br />
+        Local businesses: the digital side,
+        <br />
         <span class="text-text-muted">done properly.</span>
       </h1>
       <p class="text-text-muted mt-6 max-w-prose text-base leading-relaxed">
@@ -57,13 +58,15 @@ const pillars = [
         <a
           href="/contact/"
           class="btn-primary bg-accent text-surface inline-block rounded-lg px-6 py-3 text-sm font-semibold no-underline hover:opacity-90"
-          >Tell me about your business</a
         >
+          Tell me about your business
+        </a>
         <a
           href="#paths"
           class="btn-secondary border-border text-text-muted hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium no-underline"
-          >See what I help with</a
         >
+          See what I help with
+        </a>
       </div>
     </div>
   </section>
@@ -71,32 +74,32 @@ const pillars = [
   <div class="section-divider mx-auto max-w-3xl px-4 sm:px-6 lg:px-8"></div>
 
   <section id="paths" aria-labelledby="paths-heading" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-    <h2 id="paths-heading" class="text-text">How working together goes</h2>
+    <h2 id="paths-heading" class="text-text">
+      How working together goes
+    </h2>
     <div class="mt-8 grid gap-6 sm:grid-cols-3">
-      {
-        paths.map(({ title, desc }) => (
-          <div class="border-border bg-surface-alt flex flex-col rounded-xl border p-5">
-            <h3 class="text-text font-semibold">{title}</h3>
-            <p class="text-text-muted mt-2 text-sm">{desc}</p>
-          </div>
-        ))
-      }
+      {paths.map(({ title, desc }) => (
+        <div class="border-border bg-surface-alt flex flex-col rounded-xl border p-5">
+          <h3 class="text-text font-semibold">{title}</h3>
+          <p class="text-text-muted mt-2 text-sm">{desc}</p>
+        </div>
+      ))}
     </div>
   </section>
 
   <div class="section-divider mx-auto max-w-3xl px-4 sm:px-6 lg:px-8"></div>
 
   <section id="how" aria-labelledby="how-heading" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-    <h2 id="how-heading" class="text-text">How I work</h2>
+    <h2 id="how-heading" class="text-text">
+      How I work
+    </h2>
     <div class="mt-8 grid gap-6 sm:grid-cols-3">
-      {
-        pillars.map(({ title, desc }) => (
-          <div class="border-border bg-surface-alt flex flex-col rounded-xl border p-5">
-            <h3 class="text-text font-semibold">{title}</h3>
-            <p class="text-text-muted mt-2 text-sm">{desc}</p>
-          </div>
-        ))
-      }
+      {pillars.map(({ title, desc }) => (
+        <div class="border-border bg-surface-alt flex flex-col rounded-xl border p-5">
+          <h3 class="text-text font-semibold">{title}</h3>
+          <p class="text-text-muted mt-2 text-sm">{desc}</p>
+        </div>
+      ))}
     </div>
     <p class="text-text-muted mt-6 text-sm">
       Scope and price are agreed upfront, in writing, before anything starts. No surprises.
@@ -106,22 +109,26 @@ const pillars = [
   <div class="section-divider mx-auto max-w-3xl px-4 sm:px-6 lg:px-8"></div>
 
   <section id="proof" aria-labelledby="proof-heading" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-    <h2 id="proof-heading" class="text-text">Free guidance</h2>
+    <h2 id="proof-heading" class="text-text">
+      Free guidance
+    </h2>
     <p class="text-text-muted mt-6 max-w-prose">
       Common website problems local businesses can fix themselves, written up as composite examples — general guidance,
       free. Broader analysis of your specific operation is what the paid diagnostic is for.
     </p>
     <div class="mt-6">
       <p class="text-text-muted mb-4 text-sm">
-        A separate limited offer: <a href="/on-fire/" class="text-accent underline"
-          >{
-            campaign.closed
-              ? 'website security advice for local businesses (free offer closed)'
-              : 'ten free initial website security exposure reviews for local businesses'
-          }</a
-        >. No purchase required; separate from the paid diagnostic. See the campaign page for current offer status.
+        A separate limited offer:{' '}
+        <a href="/on-fire/" class="text-accent underline">
+          {campaign.closed
+            ? 'website security advice for local businesses (free offer closed)'
+            : 'ten free initial website security exposure reviews for local businesses'}
+        </a>
+        . No purchase required; separate from the paid diagnostic. See the campaign page for current offer status.
       </p>
-      <a href="/fixes/" class="text-accent hover:underline">Browse the free guides &rarr;</a>
+      <a href="/fixes/" class="text-accent hover:underline">
+        Browse the free guides &rarr;
+      </a>
     </div>
   </section>
 
@@ -132,12 +139,16 @@ const pillars = [
     aria-labelledby="case-studies-heading"
     class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8"
   >
-    <h2 id="case-studies-heading" class="text-text">Bigger builds</h2>
+    <h2 id="case-studies-heading" class="text-text">
+      Bigger builds
+    </h2>
     <p class="text-text-muted mt-6 max-w-prose">
       Real projects, looked back on: what worked, what mattered, and why it translates to a smaller local business.
     </p>
     <div class="mt-6">
-      <a href="/case-studies/" class="text-accent hover:underline">Read the case studies &rarr;</a>
+      <a href="/case-studies/" class="text-accent hover:underline">
+        Read the case studies &rarr;
+      </a>
     </div>
   </section>
 </BaseLayout>

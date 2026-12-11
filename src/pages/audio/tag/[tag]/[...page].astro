@@ -33,7 +33,9 @@ const nextUrl = page.currentPage < page.lastPage ? `${basePath}${page.currentPag
 <BaseLayout title={pageTitle} description={`Audio episodes tagged with ${tag}.`} noindex>
   <section class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
     <h1 class="text-text">Tag: {tag}</h1>
-    <p class="text-text-muted mt-2">{page.total} episode{page.total !== 1 ? 's' : ''}</p>
+    <p class="text-text-muted mt-2">
+      {page.total} episode{page.total !== 1 ? 's' : ''}
+    </p>
 
     <nav class="mt-8 flex flex-wrap gap-2" aria-label="Filter by tag">
       <a
@@ -42,49 +44,45 @@ const nextUrl = page.currentPage < page.lastPage ? `${basePath}${page.currentPag
       >
         All
       </a>
-      {
-        allTags.map((t) => (
-          <a
-            href={`/audio/tag/${t}/`}
-            class:list={[
-              'rounded-full px-3 py-1 text-xs no-underline',
-              t === tag
-                ? 'bg-accent/15 text-accent-hover font-medium'
-                : 'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover transition-colors',
-            ]}
-          >
-            {t}
-          </a>
-        ))
-      }
+      {allTags.map((t) => (
+        <a
+          href={`/audio/tag/${t}/`}
+          class:list={[
+            'rounded-full px-3 py-1 text-xs no-underline',
+            t === tag
+              ? 'bg-accent/15 text-accent-hover font-medium'
+              : 'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover transition-colors',
+          ]}
+        >
+          {t}
+        </a>
+      ))}
     </nav>
 
     <div class="mt-10 space-y-6">
-      {
-        page.data.map((episode) => (
-          <article>
-            <a
-              href={`/audio/${slug(episode.id)}/`}
-              class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block rounded-xl border p-6 no-underline transition-all"
-            >
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
-                    {episode.data.title}
-                  </h2>
-                  <p class="text-text-muted mt-1 text-sm leading-relaxed">{episode.data.description}</p>
-                  {episode.data.duration && (
-                    <span class="text-text-muted mt-2 inline-block text-xs">{episode.data.duration}</span>
-                  )}
-                </div>
-                <time class="text-text-muted text-xs whitespace-nowrap" datetime={episode.data.date.toISOString()}>
-                  {episode.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
-                </time>
+      {page.data.map((episode) => (
+        <article>
+          <a
+            href={`/audio/${slug(episode.id)}/`}
+            class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block rounded-xl border p-6 no-underline transition-all"
+          >
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
+                  {episode.data.title}
+                </h2>
+                <p class="text-text-muted mt-1 text-sm leading-relaxed">{episode.data.description}</p>
+                {episode.data.duration && (
+                  <span class="text-text-muted mt-2 inline-block text-xs">{episode.data.duration}</span>
+                )}
               </div>
-            </a>
-          </article>
-        ))
-      }
+              <time class="text-text-muted text-xs whitespace-nowrap" datetime={episode.data.date.toISOString()}>
+                {episode.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
+              </time>
+            </div>
+          </a>
+        </article>
+      ))}
     </div>
 
     <Pagination

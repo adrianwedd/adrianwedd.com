@@ -49,7 +49,8 @@ const recentPosts = (await getCollection('blog'))
   <section class="relative flex min-h-[100dvh] items-center px-4 sm:px-6 lg:px-8">
     <div class="relative z-10 mx-auto max-w-3xl">
       <h1 id="about-heading" class="text-text">
-        Systems builder. Adversarial thinker.<br />
+        Systems builder. Adversarial thinker.
+        <br />
         <span class="text-text-muted">Based in Tasmania.</span>
       </h1>
     </div>
@@ -116,9 +117,9 @@ const recentPosts = (await getCollection('blog'))
       <p>
         I started at Greenpeace because I believed in the work, not because it was a career move. I built Freedom Engine
         — an AI system to help US federal inmates understand their First Step Act time credits — because those people
-        needed it and no one else was building it. I built <a href="/projects/adhdo/">ADHDo</a> and <a
-          href="/projects/neuroconnect/">NeuroConnect</a
-        > because I understand executive function failure from the inside and I wanted better tools to exist.
+        needed it and no one else was building it. I built <a href="/projects/adhdo/">ADHDo</a> and{' '}
+        <a href="/projects/neuroconnect/">NeuroConnect</a> because I understand executive function failure from the
+        inside and I wanted better tools to exist.
       </p>
 
       <p>
@@ -146,11 +147,9 @@ const recentPosts = (await getCollection('blog'))
         public institutions — including nearly eight at Homes Tasmania — taught me how policy, operational work and
         large systems collide. I wrote the department's first Generative AI policy before deployment, worked across
         integration, automation and security uplift, and investigated defects in its vendor-built Java/Spring housing
-        system. The AI evaluation work that followed —
-        {ffStats.models} models, {formatCompactNumber(ffStats.prompts)} adversarial prompts as of {
-          formatMonthYear(ffStats.asOf)
-        }, a published methodology — was the same instinct applied to systems that are harder to audit and fail in ways
-        that are harder to see.
+        system. The AI evaluation work that followed —{ffStats.models} models, {formatCompactNumber(ffStats.prompts)}{' '}
+        adversarial prompts as of {formatMonthYear(ffStats.asOf)}, a published methodology — was the same instinct
+        applied to systems that are harder to audit and fail in ways that are harder to see.
       </p>
 
       <h2 class="text-text mt-12">What I'm working on</h2>
@@ -175,26 +174,34 @@ const recentPosts = (await getCollection('blog'))
 
       <ul class="space-y-2">
         <li>
-          <a href="https://github.com/adrianwedd" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/adrianwedd" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
           <span class="text-text-muted"> — 115+ repos across AI, security, music tools, and more</span>
         </li>
         <li>
-          <a href="https://failurefirst.org" target="_blank" rel="noopener noreferrer">Failure First</a>
+          <a href="https://failurefirst.org" target="_blank" rel="noopener noreferrer">
+            Failure First
+          </a>
           <span class="text-text-muted"> — AI safety methodology and adversarial evaluation framework</span>
         </li>
         <li>
-          <a href="https://thiswasntinthebrochure.wtf" target="_blank" rel="noopener noreferrer"
-            >This Wasn't in the Brochure</a
-          >
+          <a href="https://thiswasntinthebrochure.wtf" target="_blank" rel="noopener noreferrer">
+            This Wasn't in the Brochure
+          </a>
           <span class="text-text-muted"> — a book about co-parenting neurodivergent children</span>
         </li>
         <li>
-          <a href="/services/" class="text-accent">Work with me</a>
+          <a href="/services/" class="text-accent">
+            Work with me
+          </a>
           <span class="text-text-muted"> — consulting, development, AI integration, security evaluation</span>
         </li>
       </ul>
 
-      <h2 id="privacy" class="text-text mt-12">Privacy</h2>
+      <h2 id="privacy" class="text-text mt-12">
+        Privacy
+      </h2>
 
       <p>
         This site respects your choices. No tracking happens without consent. Analytics (if enabled) uses Google
@@ -208,38 +215,34 @@ const recentPosts = (await getCollection('blog'))
     </div>
 
     {/* Connected work */}
-    {
-      featuredProjects.length > 0 && (
-        <aside class="border-border mt-16 border-t pt-8">
-          <h2 class="text-text mb-4 text-lg font-semibold">Featured Work</h2>
-          <div class="space-y-3">
-            {featuredProjects.map((project) => (
-              <a href={`/projects/${slug(project.id)}/`} class="group flex items-center gap-3 no-underline">
-                <span class="text-text group-hover:text-accent text-sm transition-colors">{project.data.title}</span>
-                <span class="text-text-muted text-xs">{project.data.description}</span>
-              </a>
-            ))}
-          </div>
-        </aside>
-      )
-    }
+    {featuredProjects.length > 0 && (
+      <aside class="border-border mt-16 border-t pt-8">
+        <h2 class="text-text mb-4 text-lg font-semibold">Featured Work</h2>
+        <div class="space-y-3">
+          {featuredProjects.map((project) => (
+            <a href={`/projects/${slug(project.id)}/`} class="group flex items-center gap-3 no-underline">
+              <span class="text-text group-hover:text-accent text-sm transition-colors">{project.data.title}</span>
+              <span class="text-text-muted text-xs">{project.data.description}</span>
+            </a>
+          ))}
+        </div>
+      </aside>
+    )}
 
-    {
-      recentPosts.length > 0 && (
-        <aside class="border-border mt-8 border-t pt-8">
-          <h2 class="text-text mb-4 text-lg font-semibold">Recent Writing</h2>
-          <div class="space-y-3">
-            {recentPosts.map((post) => (
-              <a href={`/blog/${slug(post.id)}/`} class="group flex items-center gap-3 no-underline">
-                <span class="text-text group-hover:text-accent text-sm transition-colors">{post.data.title}</span>
-                <time class="text-text-muted text-xs" datetime={post.data.date.toISOString()}>
-                  {post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}
-                </time>
-              </a>
-            ))}
-          </div>
-        </aside>
-      )
-    }
+    {recentPosts.length > 0 && (
+      <aside class="border-border mt-8 border-t pt-8">
+        <h2 class="text-text mb-4 text-lg font-semibold">Recent Writing</h2>
+        <div class="space-y-3">
+          {recentPosts.map((post) => (
+            <a href={`/blog/${slug(post.id)}/`} class="group flex items-center gap-3 no-underline">
+              <span class="text-text group-hover:text-accent text-sm transition-colors">{post.data.title}</span>
+              <time class="text-text-muted text-xs" datetime={post.data.date.toISOString()}>
+                {post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })}
+              </time>
+            </a>
+          ))}
+        </div>
+      </aside>
+    )}
   </article>
 </BaseLayout>

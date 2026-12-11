@@ -28,23 +28,21 @@ const currentPath = Astro.url.pathname;
 
     {/* Desktop nav */}
     <div class="hidden items-center gap-1 md:flex">
-      {
-        navLinks.map(({ href, label }) => (
-          <a
-            href={href}
-            data-astro-prefetch
-            class:list={[
-              'inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm no-underline transition-colors',
-              currentPath.startsWith(href)
-                ? 'bg-surface-alt text-accent font-medium'
-                : 'text-text-muted hover:bg-surface-alt hover:text-text',
-            ]}
-            aria-current={currentPath.startsWith(href) ? 'page' : undefined}
-          >
-            {label}
-          </a>
-        ))
-      }
+      {navLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          data-astro-prefetch
+          class:list={[
+            'inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm no-underline transition-colors',
+            currentPath.startsWith(href)
+              ? 'bg-surface-alt text-accent font-medium'
+              : 'text-text-muted hover:bg-surface-alt hover:text-text',
+          ]}
+          aria-current={currentPath.startsWith(href) ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
       <ThemeToggle />
     </div>
 
@@ -59,9 +57,17 @@ const currentPath = Astro.url.pathname;
         aria-label="Open menu"
       >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path class="menu-icon-open" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"
+          <path
+            class="menu-icon-open"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 6h16M4 12h16M4 18h16"
           ></path>
-          <path class="menu-icon-close hidden" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"
+          <path
+            class="menu-icon-close hidden"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18L18 6M6 6l12 12"
           ></path>
         </svg>
       </button>
@@ -76,23 +82,21 @@ const currentPath = Astro.url.pathname;
     aria-label="Mobile navigation"
   >
     <div class="space-y-1 px-4 py-3">
-      {
-        navLinks.map(({ href, label }) => (
-          <a
-            href={href}
-            data-astro-prefetch
-            class:list={[
-              'flex min-h-11 items-center rounded-lg px-3 py-2 text-sm no-underline transition-colors',
-              currentPath.startsWith(href)
-                ? 'bg-surface-alt text-accent font-medium'
-                : 'text-text-muted hover:bg-surface-alt hover:text-text',
-            ]}
-            aria-current={currentPath.startsWith(href) ? 'page' : undefined}
-          >
-            {label}
-          </a>
-        ))
-      }
+      {navLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          data-astro-prefetch
+          class:list={[
+            'flex min-h-11 items-center rounded-lg px-3 py-2 text-sm no-underline transition-colors',
+            currentPath.startsWith(href)
+              ? 'bg-surface-alt text-accent font-medium'
+              : 'text-text-muted hover:bg-surface-alt hover:text-text',
+          ]}
+          aria-current={currentPath.startsWith(href) ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
     </div>
   </div>
 </header>
