@@ -19,7 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { WORKERS } from './worker-targets.mjs';
 
@@ -215,33 +215,40 @@ async function cfFetch(worker, suffix, { raw = false } = {}) {
   return body.result;
 }
 
-async function liveMainModule(worker) {
-  const res = await cfFetch(worker, '/content/v2', { raw: true });
-  const type = res.headers.get('content-type') ?? '';
-  if (!type.includes('multipart/form-data')) return Buffer.from(await res.arrayBuffer());
-
-  const form = await res.formData();
-  let metadata = {};
-  const metaPart = form.get('metadata');
-  if (typeof metaPart === 'string') {
-    try {
-      metadata = JSON.parse(metaPart);
-    } catch {
-      throw new Error(`${worker.name}: content/v2 metadata is not valid JSON`);
-    }
-  } else if (metaPart && typeof metaPart.text === 'function') {
-    metadata = JSON.parse(await metaPart.text());
+async function activeDeployment(worker) {
+  const deployments = await cfFetch(worker, '/deployments');
+  if (!Array.isArray(deployments) || deployments.length === 0) {
+    throw new Error(`${worker.name}: no deployments listed`);
   }
-  const partName =
-    res.headers.get('cf-worker-main-module-part') ||
-    metadata.main_module ||
-    res.headers.get('cf-worker-body-part') ||
-    metadata.body_part;
-  if (!partName) throw new Error(`${worker.name}: content/v2 did not identify a main module/body part`);
-  const part = form.get(partName);
-  if (!part) throw new Error(`${worker.name}: content/v2 missing part ${partName}`);
-  if (typeof part === 'string') return Buffer.from(part);
-  return Buffer.from(await part.arrayBuffer());
+  const newest = [...deployments].sort((a, b) => String(a.created_on ?? '').localeCompare(String(b.created_on ?? ''))).at(-1);
+  const versions = newest?.versions ?? [];
+  if (versions.length !== 1 || versions[0]?.percentage !== 100 || !versions[0]?.version_id) {
+    throw new Error(`${worker.name}: active deployment is not one version at 100%`);
+  }
+  return {
+    deploymentId: newest.id ?? newest.created_on,
+    versionId: versions[0].version_id,
+  };
+}
+
+async function activeVersion(worker, versionId) {
+  const { token, account } = credentialEnv();
+  const url = `${API}/accounts/${account}/workers/workers/${worker.name}/versions/${versionId}?include=modules`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error(`${worker.name} version ${versionId}: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
+  const body = await res.json();
+  if (!body?.success || !body.result) throw new Error(`${worker.name} version ${versionId}: Cloudflare API returned success=false`);
+  return body.result;
+}
+
+export function mainModuleBytes(version) {
+  if (version.main_module) {
+    const module = (version.modules ?? []).find((m) => m.name === version.main_module);
+    if (!module?.content_base64) throw new Error(`active version is missing main module ${version.main_module}`);
+    return Buffer.from(module.content_base64, 'base64');
+  }
+  if (version.main_script_base64) return Buffer.from(version.main_script_base64, 'base64');
+  throw new Error('active version contains neither main_module nor main_script_base64');
 }
 
 async function readConfig(worker) {
@@ -256,7 +263,9 @@ async function readConfig(worker) {
 function desiredMainModule(worker) {
   const tool = resolve(ROOT, worker.toolDir, 'node_modules/.bin/wrangler');
   const out = mkdtempSync(join(tmpdir(), `worker-drift-${worker.key}-`));
-  const { CLOUDFLARE_API_TOKEN, CLOUDFLARE_API_KEY, ...safeEnv } = process.env;
+  const safeEnv = { ...process.env };
+  delete safeEnv.CLOUDFLARE_API_TOKEN;
+  delete safeEnv.CLOUDFLARE_API_KEY;
   try {
     execFileSync(tool, ['deploy', '--dry-run', '--outdir', out], {
       cwd: resolve(ROOT, worker.dir),
@@ -276,20 +285,23 @@ function desiredMainModule(worker) {
 export async function inspectWorker(worker) {
   const config = await readConfig(worker);
   const desiredCode = desiredMainModule(worker);
-  const [liveCode, settings, schedules] = await Promise.all([
-    liveMainModule(worker),
-    cfFetch(worker, '/settings'),
+  const deployment = await activeDeployment(worker);
+  const [version, schedules] = await Promise.all([
+    activeVersion(worker, deployment.versionId),
     cfFetch(worker, '/schedules'),
   ]);
+  const liveCode = mainModuleBytes(version);
   const desired = desiredComparable(config);
-  const live = liveComparable(settings, schedules);
+  const live = liveComparable(version, schedules);
   return {
     differences: compareState({ desiredCode, liveCode, desired, live }),
     desiredCodeHash: sha256(desiredCode),
     liveCodeHash: sha256(liveCode),
     desired,
     live,
-    stamp: settings.annotations?.['workers/message'] ?? '',
+    deploymentId: deployment.deploymentId,
+    versionId: deployment.versionId,
+    stamp: version.annotations?.['workers/message'] ?? '',
   };
 }
 
