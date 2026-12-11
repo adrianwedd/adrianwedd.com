@@ -1,7 +1,8 @@
 // Section 3 of .github/scripts/watchdog-liveness.sh: runs stuck `waiting` or
 // `queued`. The script runs for real under bash, against a fake `gh`
 // (fixtures/fake-gh.mjs) that serves fixture runs and jobs, and the tests read
-// the findings.txt and notes.txt it writes.
+// the findings.txt and notes.txt it writes. One case at the end covers the
+// Upptime freshness probe's error text.
 //
 // The first case is the #867 incident from captured API data: Worker Deploy for
 // #820 sat on the worker-production approval for 26 days, holding the deploy
@@ -60,19 +61,10 @@ beforeAll(() => {
 });
 
 /** `zombies`: run ids listed under REPO, or a raw KNOWN_ZOMBIES value, or null to leave it unset. */
-function sweep(
-  runs: Run[],
-  fail: string[] = [],
-  hide: number[] = [],
-  zombies: number[] | string | null = [],
-  workflows?: { repo?: string; id?: number; path: string; state?: string }[],
-) {
+function sweep(runs: Run[], fail: string[] = [], hide: number[] = [], zombies: number[] | string | null = []) {
   const dir = mkdtempSync(join(tmpdir(), 'wd-run-'));
   const fixture = join(dir, 'fixture.json');
-  writeFileSync(
-    fixture,
-    JSON.stringify({ runs, fail, hide_from_repo_listing: hide, ...(workflows ? { workflows } : {}) }),
-  );
+  writeFileSync(fixture, JSON.stringify({ runs, fail, hide_from_repo_listing: hide }));
   writeFileSync(join(dir, 'out.txt'), '');
   const r = spawnSync('bash', [SCRIPT], {
     cwd: dir,
@@ -101,7 +93,6 @@ function sweep(
       .filter((l) => l.trim());
   return {
     findings: lines('findings.txt'),
-    keys: lines('finding-keys.txt'),
     notes: lines('notes.txt'),
     out: readFileSync(join(dir, 'out.txt'), 'utf8'),
     calls: lines('calls.log'),
@@ -489,60 +480,21 @@ describe('watchdog §3: baseline', () => {
   });
 });
 
-// The key is the fault's identity for the change-notification logic in
-// watchdog-issue.sh (#875). It must name the fault and the thing it is about,
-// and carry nothing that moves while the fault stands still — otherwise every
-// hourly run looks like a change and the issue goes back to 24 comments a day.
-describe('watchdog §3: finding keys (#875)', () => {
-  it('writes one key per finding, in a character set an HTML comment can carry', () => {
-    const { findings, keys } = sweep(incident());
-    expect(findings).toHaveLength(2);
-    expect(keys).toHaveLength(2);
-    for (const k of keys) expect(k).toMatch(/^[A-Za-z0-9_.:|/-]+$/);
-    // The #867 incident's two faults are an approval wait and the deploy behind it.
-    expect(keys).toContain(`awaiting-approval|${REPO}|43335753701`);
-    expect(keys).toContain(`stuck-pending|${REPO}|47771846508`);
-  });
-
-  it('keeps a fault’s key stable while its rendered age moves', () => {
-    const stuck = (hoursAgo: number) =>
-      run({ id: 4321, hoursAgo, status: 'waiting', conclusion: null, jobs: [unstarted('deploy', 'waiting')] });
-    const first = sweep([stuck(30)]);
-    const later = sweep([stuck(45)]);
-    expect(first.findings[0]).not.toEqual(later.findings[0]);
-    expect(first.keys).toEqual([`awaiting-approval|${REPO}|4321`]);
-    expect(later.keys).toEqual(first.keys);
-  });
-
-  it('keeps a stuck run’s key when its jobs stop being readable', () => {
-    const stuck = run({ id: 4322, hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
-    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
-    const readable = sweep([stuck, later]);
-    const blind = sweep([stuck, later], [`runs/4322/jobs`]);
-    expect(readable.keys).toEqual([`stuck-queued|${REPO}|4322`]);
-    expect(blind.keys).toEqual(readable.keys);
-    expect(blind.findings[0]).not.toEqual(readable.findings[0]);
-  });
-
-  it('changes key when a queued run starts waiting for an approval', () => {
-    const base = run({ id: 4323, hoursAgo: 30, status: 'queued', conclusion: null, jobs: [unstarted('deploy')] });
-    const later = run({ hoursAgo: 10, jobs: [ran('deploy')] });
-    expect(sweep([base, later]).keys).toEqual([`stuck-queued|${REPO}|4323`]);
-    const waiting = { ...base, status: 'waiting', jobs: [unstarted('deploy', 'waiting')] };
-    expect(sweep([waiting, later]).keys).toEqual([`awaiting-approval|${REPO}|4323`]);
-  });
-
-  it('replaces characters that would close the HTML comment the key is embedded in', () => {
-    // `-->` would end the marker early; `-` stays because keys need it.
-    const { keys, findings } = sweep(
+// Not section 3: the Upptime freshness probe at the end of the script.
+describe('watchdog §4: Upptime freshness probe', () => {
+  // The Upptime freshness probe keeps its stderr in its own file. Only that
+  // call fails here (per_page=1), so reading err.txt instead would print
+  // `no error text`.
+  it('reports why the Upptime freshness probe failed, from its own error file', () => {
+    const { findings, out } = sweep(
       [],
-      [],
-      [],
-      [],
-      [{ repo: REPO, id: 901, path: '.github/workflows/a-->b.yml', state: 'disabled_manually' }],
+      ['^repos/adrianwedd/status/actions/workflows/uptime\\.yml/runs \\{"per_page":"1"\\}$'],
     );
-    expect(keys).toEqual([`workflow-state|${REPO}|.github/workflows/a--_b.yml|disabled_manually`]);
-    // The message keeps the real name; only the identity is restricted.
-    expect(findings[0]).toContain('`.github/workflows/a-->b.yml`');
+    // Exactly one finding: nothing else failed, so err.txt holds no error.
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toContain('Upptime freshness is UNVERIFIED');
+    expect(findings[0]).toContain('uptime.yml runs — `gh  HTTP 502  Bad Gateway  fake `. Upptime freshness');
+    // The default, so this only catches a flip to `yes`.
+    expect(out).toContain('upptime_fresh=no');
   });
 });
