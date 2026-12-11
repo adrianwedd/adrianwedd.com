@@ -35,7 +35,7 @@ const allMedia = [...new Set(collections.map((c) => c.data.medium).filter(Boolea
           <button
             type="button"
             data-tag=""
-            class="tag-filter bg-accent/15 text-accent cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
+            class="tag-filter bg-accent/15 text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-colors"
             aria-pressed="true"
           >
             All
@@ -44,7 +44,7 @@ const allMedia = [...new Set(collections.map((c) => c.data.medium).filter(Boolea
             <button
               type="button"
               data-tag={`medium:${medium}`}
-              class="tag-filter bg-accent/10 hover:bg-accent/20 text-accent hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs italic transition-colors"
+              class="tag-filter bg-accent/10 hover:bg-accent/20 text-accent-hover hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs italic transition-colors"
               aria-pressed="false"
             >
               {medium}
@@ -164,7 +164,7 @@ const allMedia = [...new Set(collections.map((c) => c.data.medium).filter(Boolea
           var match = (b.dataset.tag || '') === value;
           b.classList.toggle('border-accent', match);
           b.classList.toggle('bg-accent/10', match);
-          b.classList.toggle('text-accent', match);
+          b.classList.toggle('text-accent-hover', match);
           b.classList.toggle('font-medium', match);
           b.classList.toggle('border-border', !match && !b.classList.contains('italic'));
           b.classList.toggle('text-text-muted', !match && !b.classList.contains('italic'));
