@@ -37,11 +37,47 @@ Because the three workers were last deployed manually (deployment messages lack 
 
 After these three deployments complete, future drift reports will accurately flag real divergence.
 
+## What the deploy step guarantees
+
+`scripts/worker-deploy-step.sh` runs as two steps. `test` installs and tests
+with no Cloudflare credential in its environment (it refuses to start if it can
+see one). `deploy` holds the token and fails closed:
+
+- **No rollback target, no deploy.** If the live version or its message cannot
+  be read first, nothing is deployed.
+- **Wrangler's exit code is not trusted either way.** After `wrangler deploy`
+  returns, the step reads the live deployment back. Non-zero with the old
+  version still live means production is unchanged. Non-zero with a new version
+  live is a partial deploy and is rolled back. Zero without this run's `gitsha:`
+  stamp on the live deployment stops with "MANUAL INTERVENTION REQUIRED".
+- **Rollback keeps the stamp.** The rollback message carries the restored
+  version's own `gitsha:`, so the drift check still knows what is live.
+
+Scoping the token to one step is defence in depth, not isolation: `wrangler` is
+itself an npm dependency installed by the tokenless steps.
+
+## Stale approvals block newer deploys
+
+GitHub evaluates a job's concurrency group before its environment gate. An
+unapproved run holds `worker-deploy-<key>`; the next run queues behind it and
+cannot be approved; a third replaces the queued one. An unapproved run is
+failed by GitHub after 30 days. If a deploy is not going to be approved, cancel
+it — the watchdog reports runs left waiting.
+
 ## Limitations
 
 - Rollback targets the explicit pre-deploy version. If wrangler refuses (a
   Durable Object migration or a changed secret can block it), the run prints
   "MANUAL INTERVENTION REQUIRED" and leaves the failed version live — roll back
   by hand. Only `worker/` has a Durable Object migration.
-- `/api/health` verification is a liveness probe; token health is owned by
-  `social-token-alert.yml`.
+- Edge verification is a liveness and routing probe. Social's unauthenticated
+  `/api/health` must answer 200 `{"ok":true}`, which it does without touching
+  KV, the Durable Object, email or any platform; token health is owned by
+  `social-token-alert.yml`. CSP must answer 200 with a nonce in both the header
+  and the body.
+- The probe cannot tell the new version from the previous one still answering
+  at an edge location. The control-plane stamp check covers "did this run's
+  version become the live deployment"; nothing covers "is every edge serving it".
+- The drift check counts commits that touch a worker's directory since its
+  stamped deploy. It alarms on test-only and dev-dependency commits, and cannot
+  see dashboard edits, secret changes, or a hand-stamped manual deploy.

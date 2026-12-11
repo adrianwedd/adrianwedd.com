@@ -10,14 +10,20 @@ export function assertSocialHealth(status, body) {
   } catch {
     return { ok: false, reason: 'body is not valid JSON' };
   }
-  if (typeof json !== 'object' || json === null) {
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) {
     return { ok: false, reason: 'JSON body is not an object' };
   }
+  // The worker's own claim of health, not merely something JSON-shaped: an
+  // error envelope or an empty object from a proxy must not pass.
+  if (json.ok !== true) return { ok: false, reason: 'JSON body lacks "ok": true' };
   return { ok: true };
 }
 
 const CSP_NONCE_RE = /nonce-([A-Za-z0-9+/=]{20,})/;
-export function assertCsp(headerValue, body) {
+export function assertCsp(status, headerValue, body) {
+  // The worker keeps the origin's status and still injects nonces, so a
+  // nonce-rewritten 404/500 page would otherwise pass. The homepage is a 200.
+  if (status !== 200) return { ok: false, reason: `expected 200, got ${status}` };
   if (!headerValue) return { ok: false, reason: 'no Content-Security-Policy response header' };
   const m = CSP_NONCE_RE.exec(headerValue);
   if (!m) return { ok: false, reason: 'CSP header lacks a real nonce-<base64> token' };
@@ -44,7 +50,7 @@ const TARGETS = {
   },
   csp: {
     url: 'https://adrianwedd.com/',
-    check: async (res) => assertCsp(res.headers.get('content-security-policy'), await res.text()),
+    check: async (res) => assertCsp(res.status, res.headers.get('content-security-policy'), await res.text()),
   },
   'mta-sts': {
     url: 'https://mta-sts.adrianwedd.com/.well-known/mta-sts.txt',
@@ -52,13 +58,20 @@ const TARGETS = {
   },
 };
 
-export async function probe(key, { attempts = 5, delayMs = 10000 } = {}) {
+// What the probe cannot show: that the answer came from the version just
+// deployed rather than the previous one still serving at this edge. Neither
+// worker reports its version, so the deploy step confirms the new version with
+// the control plane (worker-deploy-step.sh) and this confirms the edge answers.
+export async function probe(key, { attempts = 5, delayMs = 10000, timeoutMs = 15000 } = {}) {
   const t = TARGETS[key];
   if (!t) return { ok: false, reason: `unknown worker key: ${key}` };
   let last = { ok: false, reason: 'no attempts made' };
   for (let i = 1; i <= attempts; i++) {
     try {
-      const res = await fetch(t.url, { redirect: 'manual' });
+      const res = await fetch(t.url, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
       last = await t.check(res);
     } catch (e) {
       last = { ok: false, reason: `fetch error: ${e.message}` };
