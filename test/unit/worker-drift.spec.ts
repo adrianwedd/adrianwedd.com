@@ -6,6 +6,7 @@ import {
   liveComparable,
   compareState,
   sha256,
+  mainModuleBytes,
 } from '../../scripts/worker-drift.mjs';
 
 describe('worker live-state normalisation', () => {
@@ -90,5 +91,21 @@ describe('compareState', () => {
     const diffs = compareState({ desiredCode: Buffer.from('x'), liveCode: Buffer.from('x'), desired: empty, live });
     expect(diffs.some((d) => d.startsWith('compatibility_date differs'))).toBe(true);
     expect(diffs.some((d) => d.startsWith('schedules differs'))).toBe(true);
+  });
+});
+
+
+describe('mainModuleBytes', () => {
+  it('reads the named ES module from a version response', () => {
+    expect(
+      mainModuleBytes({
+        main_module: 'index.js',
+        modules: [{ name: 'index.js', content_base64: Buffer.from('export default 1').toString('base64') }],
+      }).toString(),
+    ).toBe('export default 1');
+  });
+
+  it('fails rather than comparing the wrong module', () => {
+    expect(() => mainModuleBytes({ main_module: 'missing.js', modules: [] })).toThrow(/missing main module/);
   });
 });
