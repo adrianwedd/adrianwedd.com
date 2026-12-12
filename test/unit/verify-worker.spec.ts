@@ -1,5 +1,15 @@
-import { describe, it, expect } from 'vitest';
-import { assertSocialHealth, assertCsp, assertMtaSts, assertLinks } from '../../scripts/verify-worker.mjs';
+import { describe, it, expect, vi } from 'vitest';
+import {
+  assertSocialHealth,
+  assertCsp,
+  assertMtaSts,
+  assertLinks,
+  assertVersion,
+  assertCspRedirect,
+  assertCspAsset,
+  assertCspReportRoute,
+  probe,
+} from '../../scripts/verify-worker.mjs';
 
 describe('assertSocialHealth (liveness)', () => {
   it('passes on 200 + the unauth {"ok":true} body', () => {
@@ -65,5 +75,49 @@ describe('assertLinks', () => {
     expect(assertLinks(301, 'https://open.spotify.com/show/033SDw0Swsx8u32z6uoqP1').ok).toBe(false);
     expect(assertLinks(302, 'https://evil.example/').ok).toBe(false);
     expect(assertLinks(302, null).ok).toBe(false);
+  });
+});
+
+describe('serving version', () => {
+  it('requires an exact version when requested, and supports legacy liveness-only probes', () => {
+    expect(assertVersion('new-version', 'new-version').ok).toBe(true);
+    expect(assertVersion('new-version', 'old-version').ok).toBe(false);
+    expect(assertVersion('new-version', null).ok).toBe(false);
+    expect(assertVersion(undefined, null).ok).toBe(true);
+  });
+
+  it('does not accept a healthy response from the previous version', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('{"ok":true}', { headers: { 'X-Worker-Version': 'old-version' } }),
+    );
+    try {
+      const r = await probe('social', { attempts: 1, expectedVersion: 'new-version' });
+      expect(r.ok).toBe(false);
+      expect(r.reason).toContain('old-version');
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
+});
+
+describe('read-only CSP route checks', () => {
+  it('requires www redirect to preserve path and query', () => {
+    const expected = 'https://adrianwedd.com/colophon/?worker_probe=1';
+    expect(assertCspRedirect(301, expected).ok).toBe(true);
+    expect(assertCspRedirect(200, expected).ok).toBe(false);
+    expect(assertCspRedirect(301, 'https://adrianwedd.com/').ok).toBe(false);
+  });
+
+  it('requires a real SVG response with the pass-through nosniff header', () => {
+    expect(assertCspAsset(200, 'image/svg+xml', 'nosniff', '<svg></svg>').ok).toBe(true);
+    expect(assertCspAsset(200, 'text/html', 'nosniff', '<svg></svg>').ok).toBe(false);
+    expect(assertCspAsset(200, 'image/svg+xml', null, '<svg></svg>').ok).toBe(false);
+    expect(assertCspAsset(404, 'image/svg+xml', 'nosniff', '<svg></svg>').ok).toBe(false);
+  });
+
+  it('checks collector routing without sending a fabricated violation', () => {
+    expect(assertCspReportRoute(405, 'POST').ok).toBe(true);
+    expect(assertCspReportRoute(404, null).ok).toBe(false);
+    expect(assertCspReportRoute(405, null).ok).toBe(false);
   });
 });
