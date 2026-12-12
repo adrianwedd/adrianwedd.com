@@ -114,6 +114,10 @@ const TARGETS = {
 // New social/CSP deployments must prove the exact serving version at the
 // sampled edge. A rollback to a legacy version may lack version metadata,
 // so the rollback path remains a control-plane confirmation + liveness probe.
+/**
+ * @param {string} key
+ * @param {{ attempts?: number, delayMs?: number, timeoutMs?: number, expectedVersion?: string }} [options]
+ */
 export async function probe(key, { attempts = 5, delayMs = 10000, timeoutMs = 15000, expectedVersion } = {}) {
   const t = TARGETS[key];
   if (!t) return { ok: false, reason: `unknown worker key: ${key}` };

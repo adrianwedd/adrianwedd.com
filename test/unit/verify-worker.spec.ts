@@ -87,9 +87,8 @@ describe('serving version', () => {
   });
 
   it('does not accept a healthy response from the previous version', async () => {
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response('{"ok":true}', { headers: { 'X-Worker-Version': 'old-version' } }),
-    );
+    const response = new Response('{"ok":true}', { headers: { 'X-Worker-Version': 'old-version' } });
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);
     try {
       const r = await probe('social', { attempts: 1, expectedVersion: 'new-version' });
       expect(r.ok).toBe(false);
