@@ -30,26 +30,24 @@ const nextUrl = page.currentPage < page.lastPage ? `/audio/${page.currentPage + 
   description="Conversations with AI tools about failure modes, risk frameworks, and ideas too raw for text. The workshop extended—thinking aloud."
   heroAnimation="soundwave"
 >
-  {
-    isFirst && (
-      <section class="relative flex min-h-[100dvh] items-center px-4 sm:px-6 lg:px-8">
-        <div class="relative z-10 mx-auto max-w-3xl">
-          <h1 class="text-text">
-            The workshop extended — thinking aloud.
-            <br />
-            <span class="text-text-muted">
-              Conversations about failure modes, risk frameworks, and ideas too raw for text.
-            </span>
-          </h1>
-          <p class="mt-6">
-            <a href="/audio/feed.xml" class="text-text-muted hover:text-accent text-sm transition-colors">
-              Podcast RSS &nearr;
-            </a>
-          </p>
-        </div>
-      </section>
-    )
-  }
+  {isFirst && (
+    <section class="relative flex min-h-[100dvh] items-center px-4 sm:px-6 lg:px-8">
+      <div class="relative z-10 mx-auto max-w-3xl">
+        <h1 class="text-text">
+          The workshop extended — thinking aloud.
+          <br />
+          <span class="text-text-muted">
+            Conversations about failure modes, risk frameworks, and ideas too raw for text.
+          </span>
+        </h1>
+        <p class="mt-6">
+          <a href="/audio/feed.xml" class="text-text-muted hover:text-accent text-sm transition-colors">
+            Podcast RSS &nearr;
+          </a>
+        </p>
+      </div>
+    </section>
+  )}
 
   {
     /* Pages 2+ skip the full-height hero, but must still carry an <h1> —
@@ -68,73 +66,69 @@ const nextUrl = page.currentPage < page.lastPage ? `/audio/${page.currentPage + 
 
   <section class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
     {/* Tag chips → per-tag pages (link-based; replaces the old client-side filter) */}
-    {
-      allTags.length > 0 && (
-        <nav class="mt-8" aria-label="Filter by tag">
-          <div class="flex flex-wrap gap-2" id="audio-tags">
+    {allTags.length > 0 && (
+      <nav class="mt-8" aria-label="Filter by tag">
+        <div class="flex flex-wrap gap-2" id="audio-tags">
+          <a
+            href="/audio/"
+            class="bg-accent/15 text-accent-hover rounded-full px-3 py-1 text-xs font-medium no-underline"
+          >
+            All
+          </a>
+          {allTags.map((tag, i) => (
             <a
-              href="/audio/"
-              class="bg-accent/15 text-accent-hover rounded-full px-3 py-1 text-xs font-medium no-underline"
+              href={`/audio/tag/${tagSlug(tag)}/`}
+              class:list={[
+                'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors',
+                i >= 10 && 'audio-tag-overflow hidden',
+              ]}
             >
-              All
+              {tag}
             </a>
-            {allTags.map((tag, i) => (
-              <a
-                href={`/audio/tag/${tagSlug(tag)}/`}
-                class:list={[
-                  'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-3 py-1 text-xs no-underline transition-colors',
-                  i >= 10 && 'audio-tag-overflow hidden',
-                ]}
-              >
-                {tag}
-              </a>
-            ))}
-            {allTags.length > 10 && (
-              <button
-                type="button"
-                id="audio-tags-toggle"
-                aria-expanded="false"
-                class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
-              >
-                +{allTags.length - 10} more
-              </button>
-            )}
-          </div>
-        </nav>
-      )
-    }
+          ))}
+          {allTags.length > 10 && (
+            <button
+              type="button"
+              id="audio-tags-toggle"
+              aria-expanded="false"
+              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover cursor-pointer rounded-full px-3 py-1 text-xs transition-colors"
+            >
+              +{allTags.length - 10} more
+            </button>
+          )}
+        </div>
+      </nav>
+    )}
 
     <div class="mt-10 space-y-6">
-      {
-        page.data.map((episode) => (
-          <article>
-            <a
-              href={`/audio/${slug(episode.id)}/`}
-              class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block rounded-xl border p-6 no-underline transition-all"
-            >
-              <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0">
-                  <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
-                    {episode.data.title}
-                  </h2>
-                  <p class="text-text-muted mt-1 text-sm leading-relaxed">{episode.data.description}</p>
-                  <div class="text-text-muted mt-2 flex flex-wrap items-center gap-3 text-xs">
-                    {episode.data.duration && <span>{episode.data.duration}</span>}
-                    <div class="flex flex-wrap gap-2">
-                      {episode.data.tags.map((tag: string) => (
-                        <span class="bg-surface-raised rounded-full px-2.5 py-0.5">{tag}</span>
-                      ))}
-                    </div>
+      {page.data.map((episode) => (
+        <article>
+          <a
+            href={`/audio/${slug(episode.id)}/`}
+            class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block rounded-xl border p-6 no-underline transition-all"
+          >
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
+                  {episode.data.title}
+                </h2>
+                <p class="text-text-muted mt-1 text-sm leading-relaxed">{episode.data.description}</p>
+                <div class="text-text-muted mt-2 flex flex-wrap items-center gap-3 text-xs">
+                  {episode.data.duration && <span>{episode.data.duration}</span>}
+                  <div class="flex flex-wrap gap-2">
+                    {episode.data.tags.map((tag: string) => (
+                      <span class="bg-surface-raised rounded-full px-2.5 py-0.5">{tag}</span>
+                    ))}
                   </div>
                 </div>
-                <time class="text-text-muted text-xs whitespace-nowrap" datetime={episode.data.date.toISOString()}>
-                  {episode.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
-                </time>
               </div>
-            </a>
-          </article>
-        ))
-      }
+              <time class="text-text-muted text-xs whitespace-nowrap" datetime={episode.data.date.toISOString()}>
+                {episode.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
+              </time>
+            </div>
+          </a>
+        </article>
+      ))}
     </div>
 
     <Pagination

@@ -105,7 +105,7 @@ function run(
     initial,
   }: {
     env?: Record<string, string>;
-    verify?: 'pass' | 'fail' | 'fail-once';
+    verify?: 'pass' | 'fail' | 'fail-once' | 'foreign-then-fail';
     initial?: Deployment[];
   } = {},
 ) {
@@ -137,6 +137,9 @@ case "${verify}" in
   pass) exit 0 ;;
   fail) exit 1 ;;
   fail-once) [ "$(wc -l < "${state}/verify.log")" -gt 1 ] ;;
+  foreign-then-fail)
+    node -e 'const fs = require("node:fs"); const p = process.argv[1]; const d = JSON.parse(fs.readFileSync(p)); d.push({id:"dep-foreign",created_on:"2026-12-12T00:00:00.000Z",annotations:{"workers/message":"manual"},versions:[{version_id:"v-other",percentage:100}]}); fs.writeFileSync(p, JSON.stringify(d));' "${state}/deployments.json"
+    exit 1 ;;
 esac
 `,
   );
@@ -278,19 +281,18 @@ describe('deploy phase: a non-zero wrangler deploy', () => {
     });
     expect(r.status).toBe(1);
     expect(r.out).not.toContain('the live version is still');
-    expect(r.out).toContain('as a precaution');
-    expect(r.did('rollback')).toHaveLength(1);
+    expect(r.out).toContain('MANUAL INTERVENTION REQUIRED');
+    expect(r.did('rollback')).toEqual([]);
   });
-  it('attempts the known-good rollback when the state afterwards cannot be read', () => {
+  it('does not attempt rollback when ownership cannot be read after a failed deploy', () => {
     const r = run('deploy', {
       env: { FAKE_DEPLOY: 'fail-partial', FAKE_LIST: 'fail-after-deploy', READBACK_ATTEMPTS: '2' },
     });
     expect(r.status).toBe(1);
-    expect(r.out).toContain('as a precaution');
-    expect(r.did('rollback')).toHaveLength(1);
-    expect(r.did('rollback')[0][1]).toBe('v-old');
-    // The rollback itself cannot be confirmed either, and the log must say so.
+    expect(r.out).toContain('MANUAL INTERVENTION REQUIRED');
     expect(r.out).toContain('UNKNOWN');
+    expect(r.did('rollback')).toEqual([]);
+    expect(r.liveVersion).toBe('v-new');
     expect(r.out).not.toContain('confirmed live');
   });
 });
@@ -344,6 +346,13 @@ describe('deploy phase: exit 0 is not evidence', () => {
 });
 
 describe('deploy phase: rollback', () => {
+  it('does not overwrite a foreign deployment that appeared during verification', () => {
+    const r = run('deploy', { verify: 'foreign-then-fail' });
+    expect(r.status).toBe(1);
+    expect(r.out).toContain('MANUAL INTERVENTION REQUIRED');
+    expect(r.did('rollback')).toEqual([]);
+    expect(r.liveVersion).toBe('v-other');
+  });
   it('rolls back to the captured version when verification fails, and fails the run', () => {
     const r = run('deploy', { verify: 'fail-once' });
     expect(r.status).toBe(1);
@@ -390,9 +399,10 @@ describe('deploy phase: rollback', () => {
     expect(r.out).not.toContain('confirmed live');
     expect(r.liveVersion).toBe('v-new');
   });
-  it('warns that routes, domains and triggers are not restored', () => {
+  it('warns that rollback leaves cron schedules unverified', () => {
     const r = run('deploy', { verify: 'fail-once' });
-    expect(r.out).toContain('restores the worker version only');
+    expect(r.out).toContain('reapplies the worker version plus routes/domains');
+    expect(r.out).toContain('cron schedules are separate trigger state and were not restored or checked here');
   });
   it('says so when the rolled-back version does not verify either', () => {
     const r = run('deploy', { verify: 'fail' });

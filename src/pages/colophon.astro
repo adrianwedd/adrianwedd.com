@@ -134,10 +134,10 @@ try {
           <div>
             <dt class="text-accent font-medium">Analytics</dt>
             <dd class="text-text-muted">
-              GA4 consent-gated, with build-time data fetch for <a
-                href="/analytics/"
-                class="text-accent hover:underline">public dashboard</a
-              >
+              GA4 consent-gated, with build-time data fetch for{' '}
+              <a href="/analytics/" class="text-accent hover:underline">
+                public dashboard
+              </a>
             </dd>
           </div>
           <div>
@@ -168,29 +168,31 @@ try {
         <dl class="space-y-3">
           <div>
             <dt class="text-accent font-medium">Last Built</dt>
-            <dd class="text-text-muted">{buildDate} at {buildTime}</dd>
+            <dd class="text-text-muted">
+              {buildDate} at {buildTime}
+            </dd>
           </div>
-          {
-            gitShortSha && (
-              <div>
-                <dt class="text-accent font-medium">Commit</dt>
-                <dd class="text-text-muted">
-                  <a
-                    href={`https://github.com/adrianwedd/adrianwedd.com/commit/${gitSha}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-accent font-mono hover:underline"
-                  >
-                    {gitShortSha}
-                  </a>
-                  {gitBranch && <span> on {gitBranch}</span>}
-                </dd>
-              </div>
-            )
-          }
+          {gitShortSha && (
+            <div>
+              <dt class="text-accent font-medium">Commit</dt>
+              <dd class="text-text-muted">
+                <a
+                  href={`https://github.com/adrianwedd/adrianwedd.com/commit/${gitSha}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-accent font-mono hover:underline"
+                >
+                  {gitShortSha}
+                </a>
+                {gitBranch && <span> on {gitBranch}</span>}
+              </dd>
+            </div>
+          )}
           <div>
             <dt class="text-accent font-medium">Runtime</dt>
-            <dd class="text-text-muted">Astro {astroVersion} / Node {nodeVersion}</dd>
+            <dd class="text-text-muted">
+              Astro {astroVersion} / Node {nodeVersion}
+            </dd>
           </div>
           <div>
             <dt class="text-accent font-medium">Content</dt>
@@ -198,14 +200,12 @@ try {
               {blogCount} posts, {projectCount} projects, {galleryCount} galleries, {audioCount} episodes
             </dd>
           </div>
-          {
-            pageCount > 0 && (
-              <div>
-                <dt class="text-accent font-medium">Pages Generated</dt>
-                <dd class="text-text-muted">{pageCount} static HTML pages</dd>
-              </div>
-            )
-          }
+          {pageCount > 0 && (
+            <div>
+              <dt class="text-accent font-medium">Pages Generated</dt>
+              <dd class="text-text-muted">{pageCount} static HTML pages</dd>
+            </div>
+          )}
           <div>
             <dt class="text-accent font-medium">Build Process</dt>
             <dd class="text-text-muted">Static site generation (SSG) with CI/CD via GitHub Actions</dd>
@@ -226,50 +226,61 @@ try {
         </dl>
       </section>
 
-      {
-        deps.length > 0 && (
-          <section>
-            <h2 class="text-text mb-4 text-xl font-semibold">Dependencies</h2>
-            <p class="text-text-muted mb-3 text-sm">{deps.length} packages power this site.</p>
-            <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-xs sm:grid-cols-3">
-              {deps.map((d) => (
-                <div class="flex justify-between gap-2">
-                  <span class="text-text-muted truncate">{d.name}</span>
-                  <span class="text-accent shrink-0 font-mono">{d.version}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )
-      }
+      {deps.length > 0 && (
+        <section>
+          <h2 class="text-text mb-4 text-xl font-semibold">Dependencies</h2>
+          <p class="text-text-muted mb-3 text-sm">{deps.length} packages power this site.</p>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-xs sm:grid-cols-3">
+            {deps.map((d) => (
+              <div class="flex justify-between gap-2">
+                <span class="text-text-muted truncate">{d.name}</span>
+                <span class="text-accent shrink-0 font-mono">{d.version}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section>
         <h2 class="text-text mb-4 text-xl font-semibold">Credits</h2>
         <div class="text-text-muted space-y-4">
           <p>
-            Built by <a href="https://adrianwedd.com" class="text-accent hover:underline">Adrian Wedd</a> with assistance
-            from <a
+            Built by{' '}
+            <a href="https://adrianwedd.com" class="text-accent hover:underline">
+              Adrian Wedd
+            </a>{' '}
+            with assistance from{' '}
+            <a
               href="https://claude.ai/code"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent hover:underline">Claude Code</a
-            >, across whichever Claude model was current at the time — the site has outlived several.
+              class="text-accent hover:underline"
+            >
+              Claude Code
+            </a>
+            , across whichever Claude model was current at the time — the site has outlived several.
           </p>
           <p>
-            NotebookLM automation toolkit: <a
+            NotebookLM automation toolkit:{' '}
+            <a
               href="https://github.com/adrianwedd/notebooklm-automation"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent hover:underline">github.com/adrianwedd/notebooklm-automation</a
+              class="text-accent hover:underline"
             >
+              github.com/adrianwedd/notebooklm-automation
+            </a>
           </p>
           <p>
-            Production NotebookLM research pipeline: <a
+            Production NotebookLM research pipeline:{' '}
+            <a
               href="https://github.com/adrianwedd/failure-first-embodied-ai"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-accent hover:underline">github.com/adrianwedd/failure-first-embodied-ai</a
+              class="text-accent hover:underline"
             >
+              github.com/adrianwedd/failure-first-embodied-ai
+            </a>
           </p>
         </div>
       </section>
@@ -277,8 +288,7 @@ try {
       <section>
         <h2 class="text-text mb-4 text-xl font-semibold">Typography</h2>
         <p class="text-text-muted">System font stack. No font downloads, native rendering.</p>
-        <pre
-          class="border-border bg-surface-alt text-text mt-3 overflow-x-auto rounded border p-4 text-xs">system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif</pre>
+        <pre class="border-border bg-surface-alt text-text mt-3 overflow-x-auto rounded border p-4 text-xs">system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif</pre>
       </section>
 
       <section>
@@ -287,14 +297,12 @@ try {
           <li>Zero custom fonts</li>
           <li>Analytics: ~30KB gzipped (consent-gated)</li>
           <li>
-            Interactive islands: lazy hydration via <code class="bg-surface-alt text-text-accent rounded px-1 py-0.5"
-              >client:idle</code
-            >
+            Interactive islands: lazy hydration via{' '}
+            <code class="bg-surface-alt text-text-accent rounded px-1 py-0.5">client:idle</code>
           </li>
           <li>
-            Images: lazy loading with native <code class="bg-surface-alt text-text-accent rounded px-1 py-0.5"
-              >loading="lazy"</code
-            >
+            Images: lazy loading with native{' '}
+            <code class="bg-surface-alt text-text-accent rounded px-1 py-0.5">loading="lazy"</code>
           </li>
         </ul>
       </section>
@@ -302,30 +310,41 @@ try {
       <section>
         <h2 class="text-text mb-4 text-xl font-semibold">License</h2>
         <p class="text-text-muted">
-          Content (blog posts, project descriptions, writing) is © {new Date().getFullYear()} Adrian Wedd unless otherwise
-          noted. Code is available under MIT license.
+          Content (blog posts, project descriptions, writing) is © {new Date().getFullYear()} Adrian Wedd unless
+          otherwise noted. Code is available under MIT license.
         </p>
       </section>
 
       <section class="border-border border-t pt-8">
         <p class="text-text-muted text-sm">
-          Questions about this site's architecture or content pipeline? See <a
+          Questions about this site's architecture or content pipeline? See{' '}
+          <a
             href="https://github.com/adrianwedd/adrianwedd.com/blob/main/docs/NOTEBOOKLM_PIPELINE.md"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-accent hover:underline">NotebookLM Pipeline docs</a
-          > or <a
+            class="text-accent hover:underline"
+          >
+            NotebookLM Pipeline docs
+          </a>{' '}
+          or{' '}
+          <a
             href="https://github.com/adrianwedd/adrianwedd.com/issues"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-accent hover:underline">open an issue</a
-          >.
+            class="text-accent hover:underline"
+          >
+            open an issue
+          </a>
+          .
         </p>
       </section>
     </div>
 
     <nav class="border-border mt-16 border-t pt-8" aria-label="Back to home">
-      <a href="/" class="text-text-muted hover:text-accent text-sm transition-colors"> &larr; Home </a>
+      <a href="/" class="text-text-muted hover:text-accent text-sm transition-colors">
+        {' '}
+        &larr; Home{' '}
+      </a>
     </nav>
   </article>
 </BaseLayout>

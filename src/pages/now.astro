@@ -25,7 +25,11 @@ const totalImages = galleries.reduce((sum, g) => sum + g.data.images.length, 0);
   <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8" data-pagefind-body>
     <header class="mb-12">
       <p class="text-text-muted mt-2 text-sm">
-        This is a <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">/now page</a>.
+        This is a{' '}
+        <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">
+          /now page
+        </a>
+        .
       </p>
     </header>
 
@@ -39,14 +43,13 @@ const totalImages = galleries.reduce((sum, g) => sum + g.data.images.length, 0);
       <section>
         <h2 class="text-text">Focus</h2>
         <p>
-          Multi-agent AI safety and adversarial evaluation. The <a href="/projects/failure-first/">Failure First</a> research
-          keeps expanding; the last figures I published for it — {ffStats.models} models, {
-            formatCompactNumber(ffStats.prompts)
-          } prompts, {ffStats.techniques} attack techniques — were established in {formatMonthYear(ffStats.asOf)}.
-          Alongside it, a run of work on what happens when you hand agents a whole production pipeline rather than a
-          single task:
-          <a href="/projects/ungovernable-body/">The Ungovernable Body</a> is an agent-operable film studio in a git repo,
-          written up as a two-part production diary starting with
+          Multi-agent AI safety and adversarial evaluation. The <a href="/projects/failure-first/">Failure First</a>{' '}
+          research keeps expanding; the last figures I published for it — {ffStats.models} models,{' '}
+          {formatCompactNumber(ffStats.prompts)} prompts, {ffStats.techniques} attack techniques — were established in{' '}
+          {formatMonthYear(ffStats.asOf)}. Alongside it, a run of work on what happens when you hand agents a whole
+          production pipeline rather than a single task:
+          <a href="/projects/ungovernable-body/">The Ungovernable Body</a> is an agent-operable film studio in a git
+          repo, written up as a two-part production diary starting with
           <a href="/blog/the-ungovernable-body-part-1/">whether that can work without flattening the politics</a>.
         </p>
       </section>
@@ -63,29 +66,28 @@ const totalImages = galleries.reduce((sum, g) => sum + g.data.images.length, 0);
             Bluesky, and Twitter
           </li>
           <li>
-            <a href="/projects/spark/">SPARK</a> — a non-coercive AI companion for neurodivergent children, now with <a
-              href="/blog/giving-a-robot-three-voices/">three distinct voices</a
-            >
+            <a href="/projects/spark/">SPARK</a> — a non-coercive AI companion for neurodivergent children, now with{' '}
+            <a href="/blog/giving-a-robot-three-voices/">three distinct voices</a>
           </li>
           <li>
-            <a href="/projects/afterwords/">Afterwords</a> — local voice output for Claude Code with <a
-              href="/blog/voice-cloning-qwen3-tts-mlx/">voice cloning on Apple Silicon</a
-            >
+            <a href="/projects/afterwords/">Afterwords</a> — local voice output for Claude Code with{' '}
+            <a href="/blog/voice-cloning-qwen3-tts-mlx/">voice cloning on Apple Silicon</a>
           </li>
           <li>
-            <a href="/projects/personal-agentic-operating-system/">PAOS</a> — a local-first agentic OS that runs on your hardware
+            <a href="/projects/personal-agentic-operating-system/">PAOS</a> — a local-first agentic OS that runs on your
+            hardware
           </li>
           <li>
-            <a href="/projects/dead-air/">Dead Air</a> — a voice-agent failure eval harness that models endpointing, barge-in,
-            latency and mishearing before production does
+            <a href="/projects/dead-air/">Dead Air</a> — a voice-agent failure eval harness that models endpointing,
+            barge-in, latency and mishearing before production does
           </li>
           <li>
-            <a href="/projects/clawdcraft/">ClawdCraft</a> — Claude Code living in a Minecraft server as a crab-skinned allay
-            kids talk to in chat, with the boundaries that matter enforced in code
+            <a href="/projects/clawdcraft/">ClawdCraft</a> — Claude Code living in a Minecraft server as a crab-skinned
+            allay kids talk to in chat, with the boundaries that matter enforced in code
           </li>
           <li>
-            <a href="/projects/understory/">Understory</a> — a proposal-rigor lab stress-testing stacked low-capital income
-            streams on a Tasmanian conservation parcel
+            <a href="/projects/understory/">Understory</a> — a proposal-rigor lab stress-testing stacked low-capital
+            income streams on a Tasmanian conservation parcel
           </li>
           <li>
             Homelab — Frigate NVR with Hailo-8L AI detection on a Pi 5, Home Assistant automations, self-hosted
@@ -103,11 +105,9 @@ const totalImages = galleries.reduce((sum, g) => sum + g.data.images.length, 0);
           <a href="/blog/moral-formation-isnt-enough/">AI alignment limits</a>,
           <a href="/blog/the-bottom-pub-co-op/">community ownership models</a>,
           <a href="/blog/robot-dogs-security-nightmare/">robot dogs as security risk</a>, and
-          <a href="/blog/the-resonant-fringe/">Perth's electronic music underground</a>. Also running a <a
-            href="/projects/notebooklm-automation/">NotebookLM pipeline</a
-          > that generates audio overviews and infographics for every post and project. See <a href="/new/"
-            >what's new</a
-          > for everything in one feed.
+          <a href="/blog/the-resonant-fringe/">Perth's electronic music underground</a>. Also running a{' '}
+          <a href="/projects/notebooklm-automation/">NotebookLM pipeline</a> that generates audio overviews and
+          infographics for every post and project. See <a href="/new/">what's new</a> for everything in one feed.
         </p>
       </section>
 
@@ -116,9 +116,8 @@ const totalImages = galleries.reduce((sum, g) => sum + g.data.images.length, 0);
         <p>
           Two kinds of work: practical implementation for businesses that need reliable digital infrastructure without
           agency overhead; and specialist advisory for organisations navigating AI risk, governance, or security
-          evaluation. Both start the same way — written scope, agreed price, deposit before work proceeds. Open to <a
-            href="/services/">consulting engagements</a
-          > and conversations that start with a real problem, not a brief.
+          evaluation. Both start the same way — written scope, agreed price, deposit before work proceeds. Open to{' '}
+          <a href="/services/">consulting engagements</a> and conversations that start with a real problem, not a brief.
         </p>
       </section>
 
@@ -161,8 +160,12 @@ const totalImages = galleries.reduce((sum, g) => sum + g.data.images.length, 0);
 
     <nav class="border-border mt-16 border-t pt-8" aria-label="Related pages">
       <div class="flex gap-6">
-        <a href="/about/" class="text-text-muted hover:text-accent text-sm transition-colors">&larr; About</a>
-        <a href="/projects/" class="text-text-muted hover:text-accent text-sm transition-colors">Projects &rarr;</a>
+        <a href="/about/" class="text-text-muted hover:text-accent text-sm transition-colors">
+          &larr; About
+        </a>
+        <a href="/projects/" class="text-text-muted hover:text-accent text-sm transition-colors">
+          Projects &rarr;
+        </a>
       </div>
     </nav>
   </article>

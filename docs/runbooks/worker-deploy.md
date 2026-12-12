@@ -1,6 +1,6 @@
 # Worker deploy runbook
 
-`.github/workflows/worker-deploy.yml` auto-deploys the three workers on merge to
+`.github/workflows/worker-deploy.yml` auto-deploys the four registered workers on merge to
 `main` (path-filtered), behind an approval gate, with edge verification,
 auto-rollback, and a nightly drift check.
 
@@ -17,25 +17,31 @@ auto-rollback, and a nightly drift check.
 3. **Add repo secrets** `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN_READONLY`
    (Settings → Secrets and variables → Actions → repository secrets).
 4. **Create the `worker-production` environment** (Settings → Environments):
-   add **required reviewer = Adrian**, then add `CLOUDFLARE_API_TOKEN` as an
-   **environment** secret scoped to it.
+   add **required reviewer = Adrian**, restrict deployment branches to **main**,
+   then add `CLOUDFLARE_API_TOKEN` as an
+   **environment** secret scoped to it. The environment branch restriction is a
+   repository setting; a branch can change its own workflow.
 
 ## Flow
 
 - **push to main** touching `worker*/` → `deploy` job pauses for approval →
   approve → deploy + verify at the edge → auto-rollback on failure.
-- **nightly** → `drift-check` compares each deployed worker's stamped `gitsha:`
-  against `main` and fails red on divergence.
+- **nightly** → `drift-check` builds each worker with its own pinned Wrangler and compares the actual live Cloudflare main-module bytes, non-secret bindings, compatibility settings, Durable Object migration tag, observability setting and cron schedules against what `main` would deploy. It fails red on any mismatch or unreadable state.
 - **manual** → Actions → Worker Deploy → Run workflow → choose `mode`
   (`deploy` a `target`, or `drift-only` for a read-only check).
 
-## First run: seed deployment stamps
+## Drift evidence
 
-Because the three workers were last deployed manually (deployment messages lack `gitsha:` stamps), the first nightly drift check will report every worker as DRIFT / "unstamped" until each has been deployed once through CI. Seed the stamps after merge+setup by running:
+The deployment message's `gitsha:` remains useful provenance and is printed when available, but it is not the drift oracle. A stamp can be missing, stale or hand-written while live state differs.
 
-**Actions → Worker Deploy → Run workflow → `target: all`, `mode: deploy`** (approve each worker when prompted).
+The read-only drift check verifies the Cloudflare state it can actually observe. Two blind spots are explicit rather than treated as green:
 
-After these three deployments complete, future drift reports will accurately flag real divergence.
+- secret **values** are not returned by Cloudflare and cannot be compared;
+- zone routes and custom domains are not checked because the current read-only token has Workers Script read scope, not Zone Workers Routes read scope.
+
+If route verification becomes necessary, add the minimum read-only zone scope and extend the checker. Do not redeploy an otherwise-correct Worker merely to make bookkeeping green.
+
+`worker-links` is registered alongside social, CSP and MTA-STS. Social, CSP and links use their own local Wrangler installs; package-less MTA-STS deliberately uses the social Worker toolchain.
 
 ## What the deploy step guarantees
 
@@ -57,17 +63,21 @@ it can see one). `deploy` holds the token and fails closed:
   | 0             | unreadable                     | fail; MANUAL INTERVENTION, unknown  |
   | non-zero      | same as before                 | fail; version unchanged             |
   | non-zero      | new, stamped with this run     | partial deploy; roll back           |
-  | non-zero      | unreadable                     | roll back as a precaution           |
+  | non-zero      | unreadable                     | fail; MANUAL INTERVENTION, unknown  |
   | either        | new, not stamped with this run | fail; MANUAL INTERVENTION, not ours |
 
   "Same as before" and "new" describe the final read. If the final read fails,
   the state is unreadable, whatever an earlier read showed.
 
+- **Rollback requires an owned deployment.** The step checks the observed
+  deployment identity again immediately before rollback; an unreadable or
+  changed deployment requires manual intervention. The check and rollback are
+  not atomic, and manual deploys must not overlap CI deployments.
 - **Rollback is confirmed, and keeps the stamp.** After `wrangler rollback`
   returns, zero or not, the step reads the deployment back and reports "rolled
   back" only when the captured version is live in a new deployment; otherwise
   the state is reported unknown. The rollback message carries the restored version's own `gitsha:`,
-  so the drift check still knows what is live.
+  so provenance of the restored version is retained.
 
 Scoping the token to one step is defence in depth, not isolation: `wrangler` is
 itself an npm dependency installed by the tokenless steps.
@@ -82,11 +92,13 @@ it — the watchdog reports runs left waiting.
 
 ## Limitations
 
-- Rollback restores the worker **version** only. Routes, custom domains and
-  cron triggers are applied by `wrangler deploy` outside the version; a deploy
-  that changed them in `wrangler.toml` and then failed leaves them changed. The
-  step warns on every rollback and neither captures nor checks them. "Version
-  unchanged" after a failed deploy says nothing about them either.
+- Cloudflare's current rollback semantics restore the selected Worker version
+  and apply its routes/domains. Cron schedules remain separate trigger state and
+  are not restored or verified by the rollback step. Also, a failed deploy that
+  leaves the previous version live may still have changed routes/domains/triggers
+  before returning non-zero; "version unchanged" is therefore not "configuration
+  unchanged". The live-state drift check verifies schedules afterwards, but zone
+  routes remain outside its current read scope.
 - Rollback targets the explicit pre-deploy version. If it cannot be confirmed
   live afterwards (a Durable Object migration can block it), the run prints
   "MANUAL INTERVENTION REQUIRED" and the failed version may be live — roll back
@@ -101,6 +113,4 @@ it — the watchdog reports runs left waiting.
 - The probe cannot tell the new version from the previous one still answering
   at an edge location. The control-plane stamp check covers "did this run's
   version become the live deployment"; nothing covers "is every edge serving it".
-- The drift check counts commits that touch a worker's directory since its
-  stamped deploy. It alarms on test-only and dev-dependency commits, and cannot
-  see dashboard edits, secret changes, or a hand-stamped manual deploy.
+- The drift check verifies live Worker code/settings/schedules, not git commit counts. It still cannot compare secret values or zone route/custom-domain state with the current token. Those limitations are printed on every run.

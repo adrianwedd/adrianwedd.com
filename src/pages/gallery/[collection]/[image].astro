@@ -114,11 +114,9 @@ const site = Astro.site;
       ]}
     />
 
-    {
-      /* The alt text names the piece, so it doubles as the page's <h1>. Without
+    {/* The alt text names the piece, so it doubles as the page's <h1>. Without
         this the only heading on 58 image pages was the keyboard-shortcuts
-        dialog's <h2>. */
-    }
+        dialog's <h2>. */}
     <h1 class="text-text mt-6 mb-6 text-2xl font-semibold text-balance">{image.alt}</h1>
 
     {/* Image */}
@@ -141,20 +139,22 @@ const site = Astro.site;
 
     {/* Metadata */}
     <div class="text-text-muted mb-8 flex flex-wrap items-center gap-3 text-sm">
-      <span>{imageIndex + 1} of {total}</span>
+      <span>
+        {imageIndex + 1} of {total}
+      </span>
       <span aria-hidden="true">&middot;</span>
-      <span
-        >Collection: <a href={`/gallery/${collectionSlug}/`} class="text-accent hover:underline">{gallery.data.title}</a
-        ></span
-      >
-      {
-        gallery.data.medium && (
-          <>
-            <span aria-hidden="true">&middot;</span>
-            <span>{gallery.data.medium}</span>
-          </>
-        )
-      }
+      <span>
+        Collection:{' '}
+        <a href={`/gallery/${collectionSlug}/`} class="text-accent hover:underline">
+          {gallery.data.title}
+        </a>
+      </span>
+      {gallery.data.medium && (
+        <>
+          <span aria-hidden="true">&middot;</span>
+          <span>{gallery.data.medium}</span>
+        </>
+      )}
       <span class="ml-auto">
         <ShareButton title={image.alt} url={`/gallery/${collectionSlug}/${imageSlug(image.alt)}/`} client:idle />
       </span>
@@ -162,48 +162,42 @@ const site = Astro.site;
 
     {/* Tags */}
     <div class="mb-8 flex flex-wrap gap-2">
-      {
-        gallery.data.tags.map((tag: string) => (
-          <a
-            href={`/gallery/tag/${tagSlug(tag)}/`}
-            class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
-          >
-            {tag}
-          </a>
-        ))
-      }
+      {gallery.data.tags.map((tag: string) => (
+        <a
+          href={`/gallery/tag/${tagSlug(tag)}/`}
+          class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
+        >
+          {tag}
+        </a>
+      ))}
     </div>
 
     {/* Prev/Next navigation */}
     <nav class="border-border grid gap-4 border-t pt-8 sm:grid-cols-2" aria-label="Previous and next images">
-      {
-        prevSlug ? (
-          <a
-            href={`/gallery/${collectionSlug}/${prevSlug}/`}
-            class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors"
-          >
-            <span class="text-text-muted text-xs">&larr; Previous</span>
-            <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
-              {gallery.data.images[imageIndex - 1].alt}
-            </span>
-          </a>
-        ) : (
-          <div />
-        )
-      }
-      {
-        nextSlug && (
-          <a
-            href={`/gallery/${collectionSlug}/${nextSlug}/`}
-            class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors sm:text-right"
-          >
-            <span class="text-text-muted text-xs">Next &rarr;</span>
-            <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
-              {gallery.data.images[imageIndex + 1].alt}
-            </span>
-          </a>
-        )
-      }
+      {prevSlug ? (
+        <a
+          href={`/gallery/${collectionSlug}/${prevSlug}/`}
+          class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors"
+        >
+          <span class="text-text-muted text-xs">&larr; Previous</span>
+          <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            {gallery.data.images[imageIndex - 1].alt}
+          </span>
+        </a>
+      ) : (
+        <div />
+      )}
+      {nextSlug && (
+        <a
+          href={`/gallery/${collectionSlug}/${nextSlug}/`}
+          class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors sm:text-right"
+        >
+          <span class="text-text-muted text-xs">Next &rarr;</span>
+          <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            {gallery.data.images[imageIndex + 1].alt}
+          </span>
+        </a>
+      )}
     </nav>
   </article>
 </BaseLayout>
