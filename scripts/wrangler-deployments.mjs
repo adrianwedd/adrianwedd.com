@@ -2,6 +2,7 @@
 // CLI: `node scripts/wrangler-deployments.mjs <snapshot|current-version|message>`
 // run from within a worker dir; prints to stdout for capture by the deploy step.
 import { execSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 // The newest deployment. Wrangler sorts its --json output oldest-first, but
 // that is its choice, not a contract: when every entry carries `created_on`,
@@ -76,4 +77,4 @@ function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
