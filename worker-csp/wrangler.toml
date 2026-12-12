@@ -48,3 +48,6 @@ enabled = true
 name = "CSP_REPORT_RATE_LIMITER"
 namespace_id = "1002"
 simple = { limit = 30, period = 60 }
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"

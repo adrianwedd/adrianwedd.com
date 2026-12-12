@@ -219,7 +219,11 @@ if [ "$DEPLOY_RC" -ne 0 ]; then
   rollback_and_exit
 fi
 
-if "${VERIFY[@]}" "$WORKER_KEY"; then
+VERIFY_ARGS=("$WORKER_KEY")
+case "$WORKER_KEY" in
+  social|csp) VERIFY_ARGS+=("$NEW_VERSION") ;;
+esac
+if "${VERIFY[@]}" "${VERIFY_ARGS[@]}"; then
   echo "verification passed for ${WORKER_NAME} (version ${NEW_VERSION})"
   exit 0
 fi

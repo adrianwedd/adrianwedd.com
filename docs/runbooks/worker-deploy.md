@@ -110,7 +110,12 @@ it — the watchdog reports runs left waiting.
   KV, the Durable Object, email or any platform; token health is owned by
   `social-token-alert.yml`. CSP must answer 200 with a nonce in both the header
   and the body.
-- The probe cannot tell the new version from the previous one still answering
-  at an edge location. The control-plane stamp check covers "did this run's
-  version become the live deployment"; nothing covers "is every edge serving it".
+- New social and CSP deploys require an exact runtime version ID in
+  `X-Worker-Version`, backed by Cloudflare's version metadata binding. The
+  response must come from the version read back from the control plane at
+  the sampled edge; this is not proof of worldwide propagation. Rollback
+  verification is liveness-only to support versions without the binding.
+  CSP also checks the www redirect, SVG pass-through and the collector's
+  GET rejection. Valid collector POST handling remains a Worker test; no
+  synthetic violation is emitted in production.
 - The drift check verifies live Worker code/settings/schedules, not git commit counts. It still cannot compare secret values or zone route/custom-domain state with the current token. Those limitations are printed on every run.

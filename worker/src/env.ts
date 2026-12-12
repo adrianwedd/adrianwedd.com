@@ -13,6 +13,9 @@ export interface Env {
   // Durable Objects
   CRON_LOCK: DurableObjectNamespace;
 
+  // Runtime identity (not a secret). Optional for tests and legacy bindings.
+  CF_VERSION_METADATA?: { id: string };
+
   // Rate limiting
   API_RATE_LIMITER?: RateLimiter;
 
