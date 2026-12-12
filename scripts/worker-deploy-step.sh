@@ -143,6 +143,13 @@ PREV_STAMP="$(printf '%s' "$SNAP_MESSAGE" | grep -oE 'gitsha:[0-9a-f]{7,40}' | h
 echo "previous version for ${WORKER_NAME}: ${PREV_VERSION} (${PREV_STAMP:-unstamped})"
 
 rollback_and_exit() {
+  # A probe can take time. Recheck ownership immediately before rollback so
+  # a known concurrent/manual deploy is not overwritten. This is not atomic
+  # with the rollback API; operators must still avoid concurrent manual deploys.
+  if ! read_snapshot || [ "$SNAP_DEPLOYMENT" != "$NEW_DEPLOYMENT" ] || [ "$SNAP_VERSION" != "$NEW_VERSION" ] || [[ "$SNAP_MESSAGE" != *"gitsha:${GIT_SHA}"* ]]; then
+    echo "::error::MANUAL INTERVENTION REQUIRED for ${WORKER_NAME}: live deployment changed or could not be read before rollback. Not rolling back without evidence of ownership."
+    exit 1
+  fi
   # Stamp first: the drift check takes the first gitsha: in the message. The
   # failed sha is abbreviated and unprefixed so it can never be read as the stamp.
   local msg="auto-rollback from ${GIT_SHA:0:12}"
@@ -177,13 +184,9 @@ echo "::endgroup::"
 
 # Whatever wrangler said, ask Cloudflare what is live now.
 if ! await_new_deployment "$PREV_DEPLOYMENT"; then
-  if [ "$DEPLOY_RC" -ne 0 ]; then
-    # A failed deploy whose effect cannot be read: the known-good version is
-    # known and restoring it is safe whether or not anything changed.
-    echo "::error::wrangler deploy exited ${DEPLOY_RC} for ${WORKER_NAME} and the live deployment could not be read afterwards — restoring ${PREV_VERSION} as a precaution"
-    rollback_and_exit
-  fi
-  echo "::error::MANUAL INTERVENTION REQUIRED for ${WORKER_NAME}: wrangler deploy exited 0 but the live deployment could not be read afterwards. Production state is UNKNOWN; the pre-deploy version was ${PREV_VERSION}."
+  # An unreadable control plane cannot establish ownership, even after a
+  # non-zero exit. A precautionary rollback might overwrite a manual deploy.
+  echo "::error::MANUAL INTERVENTION REQUIRED for ${WORKER_NAME}: wrangler deploy exited ${DEPLOY_RC} but the live deployment could not be read afterwards. Production state is UNKNOWN; the pre-deploy version was ${PREV_VERSION}. Not rolling back without evidence of ownership."
   exit 1
 fi
 
@@ -206,6 +209,7 @@ case "$SNAP_MESSAGE" in
     ;;
 esac
 NEW_VERSION="$SNAP_VERSION"
+NEW_DEPLOYMENT="$SNAP_DEPLOYMENT"
 
 if [ "$DEPLOY_RC" -ne 0 ]; then
   # The upload went live and something after it failed (trigger, route,
