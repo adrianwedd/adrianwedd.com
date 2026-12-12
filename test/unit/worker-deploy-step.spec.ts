@@ -390,9 +390,10 @@ describe('deploy phase: rollback', () => {
     expect(r.out).not.toContain('confirmed live');
     expect(r.liveVersion).toBe('v-new');
   });
-  it('warns that routes, domains and triggers are not restored', () => {
+  it('warns that rollback leaves cron schedules unverified', () => {
     const r = run('deploy', { verify: 'fail-once' });
-    expect(r.out).toContain('restores the worker version only');
+    expect(r.out).toContain('reapplies the worker version plus routes/domains');
+    expect(r.out).toContain('cron schedules are separate trigger state and were not restored or checked here');
   });
   it('says so when the rolled-back version does not verify either', () => {
     const r = run('deploy', { verify: 'fail' });

@@ -128,8 +128,9 @@ const pathname = Astro.url.pathname;
   image={ogImage}
   imageWidth={ogImageWidth}
   imageHeight={ogImageHeight}
-  imageAlt={(ogImage === ogTextCard || ogImage === dedicatedOg ? `${post.data.title} — adrianwedd.com` : heroAlt) ||
-    undefined}
+  imageAlt={
+    (ogImage === ogTextCard || ogImage === dedicatedOg ? `${post.data.title} — adrianwedd.com` : heroAlt) || undefined
+  }
   type="article"
   siteNameInTitle={false}
   publishedDate={post.data.date.toISOString()}
@@ -168,70 +169,66 @@ const pathname = Astro.url.pathname;
       mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(pathname, site).href },
     })}
   />
-  {
-    (() => {
-      const ytId = youtubeId(post.data.youtubeUrl);
-      if (!post.data.videoUrl && !ytId) return null;
-      return (
-        <script
-          is:inline
-          type="application/ld+json"
-          set:html={JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'VideoObject',
-            name: post.data.title,
-            description: post.data.description,
-            ...(post.data.videoUrl && { contentUrl: new URL(post.data.videoUrl, site).href }),
-            ...(ytId && {
-              embedUrl: `https://www.youtube.com/embed/${ytId}`,
-              url: post.data.youtubeUrl,
-            }),
-            // The video's own publication date, not the post's — a drip-scheduled
-            // post dated ahead of its upload used to emit a FUTURE uploadDate.
-            uploadDate: (post.data.videoUploadDate ?? post.data.date).toISOString(),
-            thumbnailUrl: post.data.heroImage
-              ? new URL(ogSafeImage(post.data.heroImage), site).href
-              : new URL('/og-default.png', site).href,
-          })}
-        />
-      );
-    })()
-  }
-  {
-    post.data.faq && post.data.faq.length > 0 && (
+  {(() => {
+    const ytId = youtubeId(post.data.youtubeUrl);
+    if (!post.data.videoUrl && !ytId) return null;
+    return (
       <script
         is:inline
         type="application/ld+json"
         set:html={JSON.stringify({
           '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          // Kept deliberately after Google retired FAQ rich results in May 2026:
-          // it earns nothing in Google SERPs now, but is still valid schema.org,
-          // still read by Bing, and is the cleanest machine-readable Q&A signal
-          // for answer engines and LLM crawlers.
-          //
-          // Identified and bound to the Article rather than floating free — an
-          // unlinked FAQPage on a URL that also declares an Article reads as two
-          // competing claims about the same page. isPartOf targets the Article's
-          // #article @id specifically; pointing it at the bare page URL would
-          // resolve to the WebPage from mainEntityOfPage, a different entity.
-          '@id': `${new URL(pathname, site).href}#faq`,
-          url: new URL(pathname, site).href,
-          inLanguage: 'en-AU',
-          isPartOf: { '@id': `${new URL(pathname, site).href}#article` },
-          mainEntity: post.data.faq.map((item, i) => ({
-            '@type': 'Question',
-            '@id': `${new URL(pathname, site).href}#faq-${i + 1}`,
-            name: item.q,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: item.a,
-            },
-          })),
+          '@type': 'VideoObject',
+          name: post.data.title,
+          description: post.data.description,
+          ...(post.data.videoUrl && { contentUrl: new URL(post.data.videoUrl, site).href }),
+          ...(ytId && {
+            embedUrl: `https://www.youtube.com/embed/${ytId}`,
+            url: post.data.youtubeUrl,
+          }),
+          // The video's own publication date, not the post's — a drip-scheduled
+          // post dated ahead of its upload used to emit a FUTURE uploadDate.
+          uploadDate: (post.data.videoUploadDate ?? post.data.date).toISOString(),
+          thumbnailUrl: post.data.heroImage
+            ? new URL(ogSafeImage(post.data.heroImage), site).href
+            : new URL('/og-default.png', site).href,
         })}
       />
-    )
-  }
+    );
+  })()}
+  {post.data.faq && post.data.faq.length > 0 && (
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        // Kept deliberately after Google retired FAQ rich results in May 2026:
+        // it earns nothing in Google SERPs now, but is still valid schema.org,
+        // still read by Bing, and is the cleanest machine-readable Q&A signal
+        // for answer engines and LLM crawlers.
+        //
+        // Identified and bound to the Article rather than floating free — an
+        // unlinked FAQPage on a URL that also declares an Article reads as two
+        // competing claims about the same page. isPartOf targets the Article's
+        // #article @id specifically; pointing it at the bare page URL would
+        // resolve to the WebPage from mainEntityOfPage, a different entity.
+        '@id': `${new URL(pathname, site).href}#faq`,
+        url: new URL(pathname, site).href,
+        inLanguage: 'en-AU',
+        isPartOf: { '@id': `${new URL(pathname, site).href}#article` },
+        mainEntity: post.data.faq.map((item, i) => ({
+          '@type': 'Question',
+          '@id': `${new URL(pathname, site).href}#faq-${i + 1}`,
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      })}
+    />
+  )}
   {/* Reading progress bar */}
   <div
     id="reading-progress"
@@ -242,14 +239,12 @@ const pathname = Astro.url.pathname;
     aria-valuemin="0"
     aria-valuemax="100"
     aria-valuenow="0"
-  >
-  </div>
+  ></div>
   <div
     id="reading-remaining"
     class="border-border bg-surface-alt text-text-muted fixed top-[4.25rem] right-4 z-40 rounded-full border px-2.5 py-0.5 text-xs opacity-0 transition-opacity duration-300"
     aria-live="off"
-  >
-  </div>
+  ></div>
 
   <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8" data-pagefind-body>
     <Breadcrumb
@@ -260,69 +255,59 @@ const pathname = Astro.url.pathname;
         <time datetime={post.data.date.toISOString()}>
           {post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}
         </time>
-        {
-          post.data.updatedDate && (
-            <>
-              <span aria-hidden="true">&middot;</span>
-              <span>
-                Updated{' '}
-                <time datetime={post.data.updatedDate.toISOString()}>
-                  {post.data.updatedDate.toLocaleDateString('en-AU', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
-                </time>
-              </span>
-            </>
-          )
-        }
+        {post.data.updatedDate && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <span>
+              Updated{' '}
+              <time datetime={post.data.updatedDate.toISOString()}>
+                {post.data.updatedDate.toLocaleDateString('en-AU', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </time>
+            </span>
+          </>
+        )}
         <span aria-hidden="true">&middot;</span>
         <span>{readingTime} min read</span>
-        {
-          post.data.explicit && (
-            <>
-              <span aria-hidden="true">&middot;</span>
-              <span class="border-accent/40 text-accent rounded-full border px-2 py-0.5 text-xs font-medium tracking-wide uppercase">
-                Explicit
-              </span>
-            </>
-          )
-        }
-        {
-          /* The project's url/repo used to appear here as 12px muted text.
+        {post.data.explicit && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <span class="border-accent/40 text-accent rounded-full border px-2 py-0.5 text-xs font-medium tracking-wide uppercase">
+              Explicit
+            </span>
+          </>
+        )}
+        {/* The project's url/repo used to appear here as 12px muted text.
             They now render as buttons below the post via <ProjectCTA>, the
             same component the project page uses — duplicating them in the
-            metabar would give the same destination two competing weights. */
-        }
+            metabar would give the same destination two competing weights. */}
       </div>
       <h1 class="text-text">{post.data.title}</h1>
       <p class="text-text-muted mt-4 text-lg leading-relaxed">{post.data.description}</p>
       <div class="mt-4 flex flex-wrap items-center gap-2">
-        {
-          post.data.tags.map((tag: string) => (
-            <a
-              href={`/blog/tag/${tagSlug(tag)}/`}
-              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
-            >
-              {tag}
-            </a>
-          ))
-        }
+        {post.data.tags.map((tag: string) => (
+          <a
+            href={`/blog/tag/${tagSlug(tag)}/`}
+            class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
+          >
+            {tag}
+          </a>
+        ))}
         <span class="ml-auto">
           <ShareButton title={post.data.title} url={`/blog/${slug(post.id)}/`} client:idle />
         </span>
       </div>
-      {
-        post.data.audioUrl && (
-          <div class="mt-8 mb-6">
-            <p class="text-text-muted mb-2 text-sm">
-              Listen while you read{post.data.audioDuration && ` · ${post.data.audioDuration}`}
-            </p>
-            <AudioPlayer src={post.data.audioUrl} title={`${post.data.title} — Audio Overview`} client:visible />
-          </div>
-        )
-      }
+      {post.data.audioUrl && (
+        <div class="mt-8 mb-6">
+          <p class="text-text-muted mb-2 text-sm">
+            Listen while you read{post.data.audioDuration && ` · ${post.data.audioDuration}`}
+          </p>
+          <AudioPlayer src={post.data.audioUrl} title={`${post.data.title} — Audio Overview`} client:visible />
+        </div>
+      )}
       {
         /* Lyria Chronicles: the track video IS the content, so it leads — */
         /* rendered at the top with the cover as its poster, in place of the */
@@ -363,79 +348,69 @@ const pathname = Astro.url.pathname;
       }
     </header>
 
-    {
-      seriesPosts.length > 1 && (
-        <nav class="border-border bg-surface-alt mb-8 rounded-lg border p-4" aria-label="Series navigation">
-          <p class="text-text-muted mb-2 text-xs font-medium">
-            Part {seriesPosts.findIndex((p) => p.id === post.id) + 1} of {seriesPosts.length} in{' '}
-            <span class="text-accent">{post.data.series}</span>
-          </p>
-          <ol class="space-y-1">
-            {seriesPosts.map((p, i) => (
-              <li class="text-sm">
-                {p.id === post.id ? (
-                  <span class="text-accent font-medium">
-                    {i + 1}. {p.data.title}
-                  </span>
-                ) : (
-                  <a
-                    href={`/blog/${slug(p.id)}/`}
-                    class="text-text-muted hover:text-accent no-underline transition-colors"
-                  >
-                    {i + 1}. {p.data.title}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )
-    }
-
-    {
-      seriesProjectsList.length > 0 && (
-        <div class="border-border bg-surface-alt mb-8 rounded-lg border p-4">
-          <p class="text-text-muted mb-2 text-xs font-medium">
-            Projects in <span class="text-accent">{post.data.series}</span>
-          </p>
-          <ol class="space-y-1">
-            {seriesProjectsList.map((p, i) => (
-              <li class="text-sm">
+    {seriesPosts.length > 1 && (
+      <nav class="border-border bg-surface-alt mb-8 rounded-lg border p-4" aria-label="Series navigation">
+        <p class="text-text-muted mb-2 text-xs font-medium">
+          Part {seriesPosts.findIndex((p) => p.id === post.id) + 1} of {seriesPosts.length} in{' '}
+          <span class="text-accent">{post.data.series}</span>
+        </p>
+        <ol class="space-y-1">
+          {seriesPosts.map((p, i) => (
+            <li class="text-sm">
+              {p.id === post.id ? (
+                <span class="text-accent font-medium">
+                  {i + 1}. {p.data.title}
+                </span>
+              ) : (
                 <a
-                  href={`/projects/${slug(p.id)}/`}
+                  href={`/blog/${slug(p.id)}/`}
                   class="text-text-muted hover:text-accent no-underline transition-colors"
                 >
                   {i + 1}. {p.data.title}
                 </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )
-    }
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    {seriesProjectsList.length > 0 && (
+      <div class="border-border bg-surface-alt mb-8 rounded-lg border p-4">
+        <p class="text-text-muted mb-2 text-xs font-medium">
+          Projects in <span class="text-accent">{post.data.series}</span>
+        </p>
+        <ol class="space-y-1">
+          {seriesProjectsList.map((p, i) => (
+            <li class="text-sm">
+              <a
+                href={`/projects/${slug(p.id)}/`}
+                class="text-text-muted hover:text-accent no-underline transition-colors"
+              >
+                {i + 1}. {p.data.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
 
     <TableOfContents contentSelector=".prose" client:idle />
 
-    <div
-      class="prose prose-headings:mb-4 prose-headings:mt-8 prose-headings:font-semibold prose-headings:text-text prose-p:mb-4 prose-p:leading-relaxed prose-p:text-text prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-blockquote:my-4 prose-blockquote:border-accent prose-blockquote:text-text-muted prose-strong:text-text prose-code:rounded prose-code:bg-surface-alt prose-code:px-1 prose-code:py-0.5 prose-code:text-text-accent prose-pre:my-4 prose-pre:border prose-pre:border-border prose-pre:bg-surface-alt prose-ol:my-4 prose-ul:my-4 prose-li:text-text max-w-none"
-    >
+    <div class="prose prose-headings:mb-4 prose-headings:mt-8 prose-headings:font-semibold prose-headings:text-text prose-p:mb-4 prose-p:leading-relaxed prose-p:text-text prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-blockquote:my-4 prose-blockquote:border-accent prose-blockquote:text-text-muted prose-strong:text-text prose-code:rounded prose-code:bg-surface-alt prose-code:px-1 prose-code:py-0.5 prose-code:text-text-accent prose-pre:my-4 prose-pre:border prose-pre:border-border prose-pre:bg-surface-alt prose-ol:my-4 prose-ul:my-4 prose-li:text-text max-w-none">
       <Content />
     </div>
 
-    {
-      /* Same CTA the project page uses — the external site is the primary
+    {/* Same CTA the project page uses — the external site is the primary
         action, our own project page a tertiary one. Previously a post's only
-        outbound link was 12px muted text in the metabar above. */
-    }
-    {
-      matchedProject && (
-        <ProjectCTA
-          url={matchedProject.data.url}
-          repo={matchedProject.data.repo}
-          projectHref={`/projects/${slug(matchedProject.id)}/`}
-        />
-      )
-    }
+        outbound link was 12px muted text in the metabar above. */}
+    {matchedProject && (
+      <ProjectCTA
+        url={matchedProject.data.url}
+        repo={matchedProject.data.repo}
+        projectHref={`/projects/${slug(matchedProject.id)}/`}
+      />
+    )}
 
     <NotebookAssets
       videoUrl={post.data.series === 'The Lyria Chronicles' && !post.data.explicit ? undefined : post.data.videoUrl}
@@ -457,38 +432,34 @@ const pathname = Astro.url.pathname;
       class="border-border mt-16 grid gap-4 border-t pt-8 sm:grid-cols-2"
       aria-label={inSeries ? 'Previous and next in series' : 'Previous and next posts'}
     >
-      {
-        prevPost ? (
-          <a
-            href={`/blog/${slug(prevPost.id)}/`}
-            class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors"
-          >
-            <span class="text-text-muted text-xs">
-              <span aria-hidden="true">&larr;</span> {inSeries ? 'Previous in series' : 'Previous'}
-            </span>
-            <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
-              {prevPost.data.title}
-            </span>
-          </a>
-        ) : (
-          <div />
-        )
-      }
-      {
-        nextPost && (
-          <a
-            href={`/blog/${slug(nextPost.id)}/`}
-            class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors sm:text-right"
-          >
-            <span class="text-text-muted text-xs">
-              {inSeries ? 'Next in series' : 'Next'} <span aria-hidden="true">&rarr;</span>
-            </span>
-            <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
-              {nextPost.data.title}
-            </span>
-          </a>
-        )
-      }
+      {prevPost ? (
+        <a
+          href={`/blog/${slug(prevPost.id)}/`}
+          class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors"
+        >
+          <span class="text-text-muted text-xs">
+            <span aria-hidden="true">&larr;</span> {inSeries ? 'Previous in series' : 'Previous'}
+          </span>
+          <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            {prevPost.data.title}
+          </span>
+        </a>
+      ) : (
+        <div />
+      )}
+      {nextPost && (
+        <a
+          href={`/blog/${slug(nextPost.id)}/`}
+          class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors sm:text-right"
+        >
+          <span class="text-text-muted text-xs">
+            {inSeries ? 'Next in series' : 'Next'} <span aria-hidden="true">&rarr;</span>
+          </span>
+          <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            {nextPost.data.title}
+          </span>
+        </a>
+      )}
     </nav>
   </article>
 

@@ -22,44 +22,42 @@ chapters[0].start = 0;
       <track kind="captions" src="/one-good-thermometer/film.en.vtt" srclang="en" label="English" default />
       <track kind="chapters" src="/one-good-thermometer/chapters.vtt" srclang="en" label="Scenes" />
       <p class="p-6">
-        Your browser can’t play this video. <a href={ogtMedia('one-good-thermometer.mp4')}
-          >Download the film (MP4, 53 MB)</a
-        >.
+        Your browser can’t play this video.{' '}
+        <a href={ogtMedia('one-good-thermometer.mp4')}>Download the film (MP4, 53 MB)</a>.
       </p>
     </video>
     <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
       <div>
-        <p id="ogt-film-title" class="m-0 text-xl font-semibold" style="color:#fff">One good thermometer</p>
+        <p id="ogt-film-title" class="m-0 text-xl font-semibold" style="color:#fff">
+          One good thermometer
+        </p>
         <p id="ogt-film-desc" class="mt-1 mb-0 text-sm" style="color:var(--ogt-ink-muted)">
           A film in eight scenes · 8 min 20 s · narrated, with sound · English captions
         </p>
       </div>
       <nav aria-label="Scenes in the film">
         <ol class="ogt-mono m-0 grid list-none grid-cols-2 gap-x-5 gap-y-1 p-0 sm:grid-cols-3">
-          {
-            chapters.map((c, i) => (
-              <li>
-                <button
-                  type="button"
-                  class="ogt-chapter"
-                  data-ogt-seek={c.start}
-                  style="color:var(--ogt-ink);background:none;border:0;padding:0.15rem 0;cursor:pointer;text-align:left"
-                >
-                  <span style="color:var(--ogt-ink-muted)">{fmt(c.start)}</span> {i + 1}. {c.name}
-                </button>
-              </li>
-            ))
-          }
+          {chapters.map((c, i) => (
+            <li>
+              <button
+                type="button"
+                class="ogt-chapter"
+                data-ogt-seek={c.start}
+                style="color:var(--ogt-ink);background:none;border:0;padding:0.15rem 0;cursor:pointer;text-align:left"
+              >
+                <span style="color:var(--ogt-ink-muted)">{fmt(c.start)}</span> {i + 1}. {c.name}
+              </button>
+            </li>
+          ))}
         </ol>
       </nav>
     </div>
   </div>
   <p class="text-text-muted mx-auto mt-3 max-w-3xl px-1 text-sm">
     Film, sound and edit: Claude (Fable 5.2). English captions: a later Claude session (Opus 5.5). Narration: a
-    synthetic voice with no human original. Data: IMOS and Hemming et al. (2024), as on <a
-      href="https://thermometer.wedd.au/">thermometer.wedd.au</a
-    >. How it was made, and how to check it: <a href="/blog/one-good-thermometer/record/">the production record</a>.
-    Also
+    synthetic voice with no human original. Data: IMOS and Hemming et al. (2024), as on{' '}
+    <a href="https://thermometer.wedd.au/">thermometer.wedd.au</a>. How it was made, and how to check it:{' '}
+    <a href="/blog/one-good-thermometer/record/">the production record</a>. Also
     <a href="https://youtu.be/2DOZ66rqtQU">on YouTube</a>.
   </p>
 </section>
