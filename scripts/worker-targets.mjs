@@ -1,11 +1,18 @@
-// Registry of the three Cloudflare workers + pure target selection. CLI entry
+// Registry of the four Cloudflare workers + pure target selection. CLI entry
 // (guarded by import.meta.url) emits the deploy matrix to GITHUB_OUTPUT.
 import { execSync } from 'node:child_process';
 
 export const WORKERS = {
-  social: { key: 'social', dir: 'worker', name: 'adrianwedd-social', hasPkg: true },
-  csp: { key: 'csp', dir: 'worker-csp', name: 'adrianwedd-csp', hasPkg: true },
-  'mta-sts': { key: 'mta-sts', dir: 'worker-mta-sts', name: 'adrianwedd-mta-sts', hasPkg: false },
+  social: { key: 'social', dir: 'worker', toolDir: 'worker', name: 'adrianwedd-social', hasPkg: true },
+  csp: { key: 'csp', dir: 'worker-csp', toolDir: 'worker-csp', name: 'adrianwedd-csp', hasPkg: true },
+  links: { key: 'links', dir: 'worker-links', toolDir: 'worker-links', name: 'adrianwedd-links', hasPkg: true },
+  'mta-sts': {
+    key: 'mta-sts',
+    dir: 'worker-mta-sts',
+    toolDir: 'worker',
+    name: 'adrianwedd-mta-sts',
+    hasPkg: false,
+  },
 };
 
 /**

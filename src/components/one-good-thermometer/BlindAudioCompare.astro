@@ -28,21 +28,35 @@ const { sampleA, sampleB, reveal } = Astro.props;
     <fieldset>
       <legend class="text-text mb-2 text-sm font-semibold">Which narration is easier to understand?</legend>
       <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <label><input type="radio" name="ogt-intelligibility" value="a" class="mr-1" /> Sample A</label>
-        <label><input type="radio" name="ogt-intelligibility" value="b" class="mr-1" /> Sample B</label>
-        <label><input type="radio" name="ogt-intelligibility" value="same" class="mr-1" /> About the same</label>
+        <label>
+          <input type="radio" name="ogt-intelligibility" value="a" class="mr-1" /> Sample A
+        </label>
+        <label>
+          <input type="radio" name="ogt-intelligibility" value="b" class="mr-1" /> Sample B
+        </label>
+        <label>
+          <input type="radio" name="ogt-intelligibility" value="same" class="mr-1" /> About the same
+        </label>
       </div>
     </fieldset>
     <fieldset>
       <legend class="text-text mb-2 text-sm font-semibold">Which mix do you prefer?</legend>
       <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <label><input type="radio" name="ogt-preference" value="a" class="mr-1" /> Sample A</label>
-        <label><input type="radio" name="ogt-preference" value="b" class="mr-1" /> Sample B</label>
-        <label><input type="radio" name="ogt-preference" value="same" class="mr-1" /> No preference</label>
+        <label>
+          <input type="radio" name="ogt-preference" value="a" class="mr-1" /> Sample A
+        </label>
+        <label>
+          <input type="radio" name="ogt-preference" value="b" class="mr-1" /> Sample B
+        </label>
+        <label>
+          <input type="radio" name="ogt-preference" value="same" class="mr-1" /> No preference
+        </label>
       </div>
     </fieldset>
     <p class="text-text-muted m-0 text-xs">Stored only in this browser. Nothing is submitted.</p>
-    <button type="button" class="ogt-button" data-ogt-reveal>Reveal the mixes and Agy's choice</button>
+    <button type="button" class="ogt-button" data-ogt-reveal>
+      Reveal the mixes and Agy's choice
+    </button>
     <div class="text-text-muted hidden text-sm leading-relaxed" data-ogt-answer>
       <p class="m-0" set:html={reveal} />
       <p class="mt-2 mb-0">

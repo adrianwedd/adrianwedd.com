@@ -8,13 +8,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   </Fragment>
 
   <section class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-    <a href="/contact/" class="text-text-muted hover:text-accent text-sm transition-colors">&larr; Back to contact</a>
+    <a href="/contact/" class="text-text-muted hover:text-accent text-sm transition-colors">
+      &larr; Back to contact
+    </a>
 
     <h1 class="text-text mt-6 text-2xl font-semibold">Your enquiry</h1>
 
     <div id="enquiry-error" class="border-border bg-surface-alt mt-6 hidden rounded-lg border p-6 text-center">
       <p class="text-text-muted">This enquiry could not be found or has expired.</p>
-      <a href="/contact/" class="text-accent mt-4 inline-block text-sm hover:underline">Start a new enquiry</a>
+      <a href="/contact/" class="text-accent mt-4 inline-block text-sm hover:underline">
+        Start a new enquiry
+      </a>
     </div>
 
     <div id="enquiry-chat" class="mt-6 hidden">
@@ -31,13 +35,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </div>
 
       <div id="reply-section" class="mt-4 hidden">
-        <label for="reply-message" class="text-text-muted block text-xs">Reply</label>
+        <label for="reply-message" class="text-text-muted block text-xs">
+          Reply
+        </label>
         <textarea
           id="reply-message"
           rows="3"
           maxlength="2000"
           class="border-border bg-surface text-text placeholder-text-muted focus:border-accent mt-1 w-full resize-none rounded border px-3 py-2 text-sm focus:outline-none"
-          placeholder="Type your reply..."></textarea>
+          placeholder="Type your reply..."
+        ></textarea>
         <div class="mt-2 flex items-center gap-3">
           <button
             type="button"
@@ -61,7 +68,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
     <div id="enquiry-no-token" class="mt-6 hidden text-center">
       <p class="text-text-muted">No enquiry token provided.</p>
-      <a href="/contact/" class="text-accent mt-4 inline-block text-sm hover:underline">Start a new enquiry</a>
+      <a href="/contact/" class="text-accent mt-4 inline-block text-sm hover:underline">
+        Start a new enquiry
+      </a>
     </div>
   </section>
 </BaseLayout>

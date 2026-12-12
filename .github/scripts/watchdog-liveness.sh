@@ -92,7 +92,7 @@ adrianwedd/status|uptime.yml|2|yes
 adrianwedd/twitb-status|uptime.yml|2|yes
 adrianwedd/failurefirst-status|uptime.yml|2|yes
 adrianwedd/adrianwedd.com|social-cron.yml|2|yes
-adrianwedd/adrianwedd.com|worker-deploy.yml|30|no
+adrianwedd/adrianwedd.com|worker-deploy.yml|30|yes
 adrianwedd/adrianwedd.com|e2e.yml|30|no
 adrianwedd/adrianwedd.com|social-token-alert.yml|200|yes
 adrianwedd/adrianwedd.com|content-pipeline.yml|200|no

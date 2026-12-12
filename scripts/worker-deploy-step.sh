@@ -12,9 +12,9 @@
 # `wrangler deploy` or `wrangler rollback` returns — zero or not — it asks
 # Cloudflare what is live.
 #
-# What rollback restores is the worker VERSION. Routes, custom domains and cron
-# triggers are applied by `wrangler deploy` outside the version and are not
-# restored by `wrangler rollback`; this script neither captures nor checks them.
+# Cloudflare rollback restores the selected worker version and reapplies its
+# routes/domains. Cron schedules are separate trigger state: this script does
+# not capture or restore them, so the live-state drift check remains the backstop.
 set -euo pipefail
 
 PHASE="${1:-}"
@@ -29,7 +29,7 @@ if [ "$PHASE" = "test" ]; then
     npm ci
     case "$WORKER_KEY" in
       social) npm test ;;
-      csp) npm test && npx tsc --noEmit ;;
+      csp|links) npm test && npx tsc --noEmit ;;
       *) ;; # a future worker with a package.json but no known test command
     esac
   fi
@@ -164,7 +164,7 @@ rollback_and_exit() {
     echo "::warning::wrangler rollback exited ${rc} for ${WORKER_NAME}, but the restored version is live"
   fi
   echo "rolled ${WORKER_NAME} back to ${PREV_VERSION}, confirmed live; re-verifying (probe retries internally)"
-  echo "::warning::rollback restores the worker version only — if this deploy changed routes, custom domains or cron triggers in wrangler.toml, restore those by hand."
+  echo "::warning::Cloudflare rollback reapplies the worker version plus routes/domains, but cron schedules are separate trigger state and were not restored or checked here."
   "${VERIFY[@]}" "$WORKER_KEY" \
     || echo "::error::post-rollback verify still failing for ${WORKER_NAME}"
   exit 1

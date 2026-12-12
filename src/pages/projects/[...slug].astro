@@ -131,8 +131,10 @@ const pathname = Astro.url.pathname;
   image={ogImage}
   imageWidth={ogImageWidth}
   imageHeight={ogImageHeight}
-  imageAlt={(ogImage === ogTextCard || ogImage === dedicatedOg ? `${project.data.title} — adrianwedd.com` : heroAlt) ||
-    undefined}
+  imageAlt={
+    (ogImage === ogTextCard || ogImage === dedicatedOg ? `${project.data.title} — adrianwedd.com` : heroAlt) ||
+    undefined
+  }
   type="website"
   siteNameInTitle={false}
   tags={project.data.tags}
@@ -184,34 +186,32 @@ const pathname = Astro.url.pathname;
       mainEntityOfPage: { '@type': 'WebPage', '@id': new URL(pathname, site).href },
     })}
   />
-  {
-    (() => {
-      const ytId = youtubeId(project.data.youtubeUrl);
-      if (!project.data.videoUrl && !ytId) return null;
-      return (
-        <script
-          is:inline
-          type="application/ld+json"
-          set:html={JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'VideoObject',
-            name: project.data.title,
-            description: project.data.description,
-            ...(project.data.videoUrl && { contentUrl: new URL(project.data.videoUrl, site).href }),
-            ...(ytId && {
-              embedUrl: `https://www.youtube.com/embed/${ytId}`,
-              url: project.data.youtubeUrl,
-            }),
-            // The video's own publication date, not the project's — see blog template.
-            uploadDate: (project.data.videoUploadDate ?? project.data.date).toISOString(),
-            thumbnailUrl: project.data.heroImage
-              ? new URL(ogSafeImage(project.data.heroImage), site).href
-              : new URL('/og-default.png', site).href,
-          })}
-        />
-      );
-    })()
-  }
+  {(() => {
+    const ytId = youtubeId(project.data.youtubeUrl);
+    if (!project.data.videoUrl && !ytId) return null;
+    return (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'VideoObject',
+          name: project.data.title,
+          description: project.data.description,
+          ...(project.data.videoUrl && { contentUrl: new URL(project.data.videoUrl, site).href }),
+          ...(ytId && {
+            embedUrl: `https://www.youtube.com/embed/${ytId}`,
+            url: project.data.youtubeUrl,
+          }),
+          // The video's own publication date, not the project's — see blog template.
+          uploadDate: (project.data.videoUploadDate ?? project.data.date).toISOString(),
+          thumbnailUrl: project.data.heroImage
+            ? new URL(ogSafeImage(project.data.heroImage), site).href
+            : new URL('/og-default.png', site).href,
+        })}
+      />
+    );
+  })()}
   <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8" data-pagefind-body>
     <Breadcrumb
       crumbs={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects/' }, { label: project.data.title }]}
@@ -228,216 +228,191 @@ const pathname = Astro.url.pathname;
         >
           {project.data.status}
         </span>
-        {
-          project.data.updatedDate ? (
-            <span>
-              Updated{' '}
-              <time datetime={project.data.updatedDate.toISOString()}>
-                {project.data.updatedDate.toLocaleDateString('en-AU', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </time>
-            </span>
-          ) : (
-            <time datetime={project.data.date.toISOString()}>
-              {project.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}
+        {project.data.updatedDate ? (
+          <span>
+            Updated{' '}
+            <time datetime={project.data.updatedDate.toISOString()}>
+              {project.data.updatedDate.toLocaleDateString('en-AU', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
             </time>
-          )
-        }
-        {
-          project.data.url && (
-            <a
-              href={project.data.url}
-              class="text-text-muted hover:text-accent text-xs transition-colors"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit site &nearr;
-            </a>
-          )
-        }
-        {
-          project.data.repo && (
-            <a
-              href={
-                project.data.repo.startsWith('http')
-                  ? project.data.repo
-                  : `https://github.com/adrianwedd/${project.data.repo}`
-              }
-              class="text-text-muted hover:text-accent text-xs transition-colors"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Source &nearr;
-            </a>
-          )
-        }
+          </span>
+        ) : (
+          <time datetime={project.data.date.toISOString()}>
+            {project.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </time>
+        )}
+        {project.data.url && (
+          <a
+            href={project.data.url}
+            class="text-text-muted hover:text-accent text-xs transition-colors"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit site &nearr;
+          </a>
+        )}
+        {project.data.repo && (
+          <a
+            href={
+              project.data.repo.startsWith('http')
+                ? project.data.repo
+                : `https://github.com/adrianwedd/${project.data.repo}`
+            }
+            class="text-text-muted hover:text-accent text-xs transition-colors"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source &nearr;
+          </a>
+        )}
       </div>
       <div class="mt-4 flex flex-wrap items-center gap-2">
-        {
-          project.data.tags.map((tag: string) => (
-            <a
-              href={`/projects/tag/${tagSlug(tag)}/`}
-              class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
-            >
-              {tag}
-            </a>
-          ))
-        }
+        {project.data.tags.map((tag: string) => (
+          <a
+            href={`/projects/tag/${tagSlug(tag)}/`}
+            class="hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover rounded-full px-2.5 py-0.5 text-xs no-underline transition-colors"
+          >
+            {tag}
+          </a>
+        ))}
         <span class="ml-auto">
           <ShareButton title={project.data.title} url={`/projects/${slug(project.id)}/`} client:idle />
         </span>
       </div>
-      {
-        project.data.liveStream && (
-          <div class="mt-8 mb-6">
-            {/* client:load: Play is the point of this block, and a press before
+      {project.data.liveStream && (
+        <div class="mt-8 mb-6">
+          {/* client:load: Play is the point of this block, and a press before
                 hydration would otherwise be silently dropped. */}
-            <LiveRadio {...project.data.liveStream} client:load />
-          </div>
-        )
-      }
-      {
-        project.data.audioUrl && (
-          <div class="mt-8 mb-6">
-            <p class="text-text-muted mb-2 text-sm">
-              Listen while you read{project.data.audioDuration && ` · ${project.data.audioDuration}`}
-            </p>
-            <AudioPlayer src={project.data.audioUrl} title={`${project.data.title} — Audio Overview`} client:visible />
-          </div>
-        )
-      }
-      {
-        project.data.heroImage &&
-          (heroAnimated ? (
-            <picture>
-              {/* The animation is not a decorative loop added for the page: it
+          <LiveRadio {...project.data.liveStream} client:load />
+        </div>
+      )}
+      {project.data.audioUrl && (
+        <div class="mt-8 mb-6">
+          <p class="text-text-muted mb-2 text-sm">
+            Listen while you read{project.data.audioDuration && ` · ${project.data.audioDuration}`}
+          </p>
+          <AudioPlayer src={project.data.audioUrl} title={`${project.data.title} — Audio Overview`} client:visible />
+        </div>
+      )}
+      {project.data.heroImage &&
+        (heroAnimated ? (
+          <picture>
+            {/* The animation is not a decorative loop added for the page: it
                   is the project's own CSS keyframes, captured frame by frame.
                   It is 842 KB (125 frames of 1200x630) — the hero's whole point
                   at desktop size, needless weight for a 358 px phone slot — so
                   phones get the still, as do visitors who asked for reduced
                   motion. The still is the OG-safe asset either way. */}
-              <source
-                srcset={heroAnimated}
-                type="image/webp"
-                media="(prefers-reduced-motion: no-preference) and (min-width: 768px)"
-              />
-              <Image
-                src={heroStill!}
-                widths={[480, 768, Math.min(heroWidth, 1200)]}
-                sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 767px) calc(100vw - 3rem), (max-width: 1023px) 720px, 704px"
-                alt={heroAlt}
-                class="border-border mb-10 w-full rounded-lg border"
-                priority
-              />
-            </picture>
-          ) : (
-            <Picture
-              width={Math.min(heroWidth, 1200)}
-              height={Math.round((heroHeight * Math.min(heroWidth, 1200)) / heroWidth)}
-              {...(typeof heroSource === 'object'
-                ? {
-                    src: heroSource,
-                    widths: [480, 768, 1200],
-                    formats: ['avif', 'webp'] as const,
-                    fallbackFormat: 'webp' as const,
-                    sizes:
-                      '(max-width: 639px) calc(100vw - 2rem), (max-width: 767px) calc(100vw - 3rem), (max-width: 1023px) 720px, 704px',
-                  }
-                : { src: heroSource! })}
+            <source
+              srcset={heroAnimated}
+              type="image/webp"
+              media="(prefers-reduced-motion: no-preference) and (min-width: 768px)"
+            />
+            <Image
+              src={heroStill!}
+              widths={[480, 768, Math.min(heroWidth, 1200)]}
+              sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 767px) calc(100vw - 3rem), (max-width: 1023px) 720px, 704px"
               alt={heroAlt}
               class="border-border mb-10 w-full rounded-lg border"
-              loading="eager"
-              fetchpriority="high"
+              priority
             />
-          ))
-      }
+          </picture>
+        ) : (
+          <Picture
+            width={Math.min(heroWidth, 1200)}
+            height={Math.round((heroHeight * Math.min(heroWidth, 1200)) / heroWidth)}
+            {...(typeof heroSource === 'object'
+              ? {
+                  src: heroSource,
+                  widths: [480, 768, 1200],
+                  formats: ['avif', 'webp'] as const,
+                  fallbackFormat: 'webp' as const,
+                  sizes:
+                    '(max-width: 639px) calc(100vw - 2rem), (max-width: 767px) calc(100vw - 3rem), (max-width: 1023px) 720px, 704px',
+                }
+              : { src: heroSource! })}
+            alt={heroAlt}
+            class="border-border mb-10 w-full rounded-lg border"
+            loading="eager"
+            fetchpriority="high"
+          />
+        ))}
     </header>
 
-    {
-      relatedEpisodes.length > 0 && (
-        <div class="mb-10">
-          <p class="text-text-muted mb-3 text-sm font-medium">Related episodes</p>
-          <div class="space-y-2">
-            {relatedEpisodes.map((ep) => (
-              <a
-                href={`/audio/${slug(ep.id)}/`}
-                class="hover:border-accent/50 group border-border bg-surface-alt flex items-center gap-3 rounded-lg border p-3 no-underline transition-colors"
-              >
-                <svg class="text-accent h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-                </svg>
-                <div class="min-w-0">
-                  <span class="text-text group-hover:text-accent block truncate text-sm transition-colors">
-                    {ep.data.title}
-                  </span>
-                  {ep.data.duration && <span class="text-text-muted text-xs">{ep.data.duration}</span>}
-                </div>
-              </a>
-            ))}
-          </div>
+    {relatedEpisodes.length > 0 && (
+      <div class="mb-10">
+        <p class="text-text-muted mb-3 text-sm font-medium">Related episodes</p>
+        <div class="space-y-2">
+          {relatedEpisodes.map((ep) => (
+            <a
+              href={`/audio/${slug(ep.id)}/`}
+              class="hover:border-accent/50 group border-border bg-surface-alt flex items-center gap-3 rounded-lg border p-3 no-underline transition-colors"
+            >
+              <svg class="text-accent h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+              </svg>
+              <div class="min-w-0">
+                <span class="text-text group-hover:text-accent block truncate text-sm transition-colors">
+                  {ep.data.title}
+                </span>
+                {ep.data.duration && <span class="text-text-muted text-xs">{ep.data.duration}</span>}
+              </div>
+            </a>
+          ))}
         </div>
-      )
-    }
+      </div>
+    )}
 
-    {
-      seriesProjects.length > 1 && (
-        <nav class="border-border bg-surface-alt mb-8 rounded-lg border p-4" aria-label="Series navigation">
-          <p class="text-text-muted mb-2 text-xs font-medium">
-            Part {seriesProjects.findIndex((p) => p.id === project.id) + 1} of {seriesProjects.length} in{' '}
-            <span class="text-accent">{project.data.series}</span>
-          </p>
-          <ol class="space-y-1">
-            {seriesProjects.map((p, i) => (
-              <li class="text-sm">
-                {p.id === project.id ? (
-                  <span class="text-accent font-medium">
-                    {i + 1}. {p.data.title}
-                  </span>
-                ) : (
-                  <a
-                    href={`/projects/${slug(p.id)}/`}
-                    class="text-text-muted hover:text-accent no-underline transition-colors"
-                  >
-                    {i + 1}. {p.data.title}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )
-    }
-
-    {
-      allBlogPosts.length > 0 && (
-        <div class="border-border bg-surface-alt mb-8 rounded-lg border p-4">
-          <p class="text-text-muted mb-2 text-xs font-medium">
-            Blog posts in <span class="text-accent">{project.data.series}</span>
-          </p>
-          <ol class="space-y-1">
-            {allBlogPosts.map((p, i) => (
-              <li class="text-sm">
+    {seriesProjects.length > 1 && (
+      <nav class="border-border bg-surface-alt mb-8 rounded-lg border p-4" aria-label="Series navigation">
+        <p class="text-text-muted mb-2 text-xs font-medium">
+          Part {seriesProjects.findIndex((p) => p.id === project.id) + 1} of {seriesProjects.length} in{' '}
+          <span class="text-accent">{project.data.series}</span>
+        </p>
+        <ol class="space-y-1">
+          {seriesProjects.map((p, i) => (
+            <li class="text-sm">
+              {p.id === project.id ? (
+                <span class="text-accent font-medium">
+                  {i + 1}. {p.data.title}
+                </span>
+              ) : (
                 <a
-                  href={`/blog/${slug(p.id)}/`}
+                  href={`/projects/${slug(p.id)}/`}
                   class="text-text-muted hover:text-accent no-underline transition-colors"
                 >
                   {i + 1}. {p.data.title}
                 </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )
-    }
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    {allBlogPosts.length > 0 && (
+      <div class="border-border bg-surface-alt mb-8 rounded-lg border p-4">
+        <p class="text-text-muted mb-2 text-xs font-medium">
+          Blog posts in <span class="text-accent">{project.data.series}</span>
+        </p>
+        <ol class="space-y-1">
+          {allBlogPosts.map((p, i) => (
+            <li class="text-sm">
+              <a href={`/blog/${slug(p.id)}/`} class="text-text-muted hover:text-accent no-underline transition-colors">
+                {i + 1}. {p.data.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
 
     <TableOfContents contentSelector=".prose" client:idle />
 
-    <div
-      class="prose prose-headings:mb-4 prose-headings:mt-8 prose-headings:font-semibold prose-headings:text-text prose-p:mb-4 prose-p:leading-relaxed prose-p:text-text prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-blockquote:my-4 prose-blockquote:border-accent prose-blockquote:text-text-muted prose-strong:text-text prose-code:rounded prose-code:bg-surface-alt prose-code:px-1 prose-code:py-0.5 prose-code:text-text-accent prose-pre:my-4 prose-pre:border prose-pre:border-border prose-pre:bg-surface-alt prose-ol:my-4 prose-ul:my-4 prose-li:text-text max-w-none"
-    >
+    <div class="prose prose-headings:mb-4 prose-headings:mt-8 prose-headings:font-semibold prose-headings:text-text prose-p:mb-4 prose-p:leading-relaxed prose-p:text-text prose-a:text-accent prose-a:no-underline hover:prose-a:underline prose-blockquote:my-4 prose-blockquote:border-accent prose-blockquote:text-text-muted prose-strong:text-text prose-code:rounded prose-code:bg-surface-alt prose-code:px-1 prose-code:py-0.5 prose-code:text-text-accent prose-pre:my-4 prose-pre:border prose-pre:border-border prose-pre:bg-surface-alt prose-ol:my-4 prose-ul:my-4 prose-li:text-text max-w-none">
       <Content />
     </div>
 
@@ -466,40 +441,36 @@ const pathname = Astro.url.pathname;
       class="border-border mt-16 grid gap-4 border-t pt-8 sm:grid-cols-2"
       aria-label={inSeries ? 'Previous and next in series' : 'Previous and next projects'}
     >
-      {
-        prevProject ? (
-          <a
-            href={`/projects/${slug(prevProject.id)}/`}
-            class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors"
-          >
-            <span class="text-text-muted text-xs">
-              <span aria-hidden="true">&larr;</span> {inSeries ? 'Previous in series' : 'Previous'}
-            </span>
-            <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
-              {prevProject.data.title}
-            </span>
-          </a>
-        ) : (
-          <a href="/projects/" class="text-text-muted hover:text-accent flex items-center text-sm transition-colors">
-            <span aria-hidden="true">&larr;</span> All projects
-          </a>
-        )
-      }
-      {
-        nextProject && (
-          <a
-            href={`/projects/${slug(nextProject.id)}/`}
-            class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors sm:text-right"
-          >
-            <span class="text-text-muted text-xs">
-              {inSeries ? 'Next in series' : 'Next'} <span aria-hidden="true">&rarr;</span>
-            </span>
-            <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
-              {nextProject.data.title}
-            </span>
-          </a>
-        )
-      }
+      {prevProject ? (
+        <a
+          href={`/projects/${slug(prevProject.id)}/`}
+          class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors"
+        >
+          <span class="text-text-muted text-xs">
+            <span aria-hidden="true">&larr;</span> {inSeries ? 'Previous in series' : 'Previous'}
+          </span>
+          <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            {prevProject.data.title}
+          </span>
+        </a>
+      ) : (
+        <a href="/projects/" class="text-text-muted hover:text-accent flex items-center text-sm transition-colors">
+          <span aria-hidden="true">&larr;</span> All projects
+        </a>
+      )}
+      {nextProject && (
+        <a
+          href={`/projects/${slug(nextProject.id)}/`}
+          class="hover:border-accent/50 group border-border rounded-lg border p-4 no-underline transition-colors sm:text-right"
+        >
+          <span class="text-text-muted text-xs">
+            {inSeries ? 'Next in series' : 'Next'} <span aria-hidden="true">&rarr;</span>
+          </span>
+          <span class="text-text group-hover:text-accent mt-1 block text-sm font-medium transition-colors">
+            {nextProject.data.title}
+          </span>
+        </a>
+      )}
     </nav>
   </article>
 </BaseLayout>

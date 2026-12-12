@@ -27,7 +27,9 @@ const allTags = [...new Set(allGalleries.flatMap((g) => g.data.tags.map(tagSlug)
 <BaseLayout title={`Gallery tagged "${tag}"`} description={`Gallery collections tagged with ${tag}.`} noindex>
   <section class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
     <h1 class="text-text">Tag: {tag}</h1>
-    <p class="text-text-muted mt-2">{galleries.length} collection{galleries.length !== 1 ? 's' : ''}</p>
+    <p class="text-text-muted mt-2">
+      {galleries.length} collection{galleries.length !== 1 ? 's' : ''}
+    </p>
 
     <nav class="mt-8 flex flex-wrap gap-2" aria-label="Filter by tag">
       <a
@@ -36,58 +38,54 @@ const allTags = [...new Set(allGalleries.flatMap((g) => g.data.tags.map(tagSlug)
       >
         All
       </a>
-      {
-        allTags.map((t) => (
-          <a
-            href={`/gallery/tag/${t}/`}
-            class:list={[
-              'rounded-full px-3 py-1 text-xs no-underline',
-              t === tag
-                ? 'bg-accent/15 text-accent-hover font-medium'
-                : 'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover transition-colors',
-            ]}
-          >
-            {t}
-          </a>
-        ))
-      }
+      {allTags.map((t) => (
+        <a
+          href={`/gallery/tag/${t}/`}
+          class:list={[
+            'rounded-full px-3 py-1 text-xs no-underline',
+            t === tag
+              ? 'bg-accent/15 text-accent-hover font-medium'
+              : 'hover:bg-accent/15 bg-surface-raised text-text-muted hover:text-accent-hover transition-colors',
+          ]}
+        >
+          {t}
+        </a>
+      ))}
     </nav>
 
     <div class="mt-10 grid gap-6 sm:grid-cols-2">
-      {
-        galleries.map((gallery) => (
-          <a
-            href={`/gallery/${slug(gallery.id)}/`}
-            class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block overflow-hidden rounded-xl border no-underline transition-all"
-          >
-            {gallery.data.coverImage && (
-              <div class="img-placeholder aspect-[4/3] overflow-hidden">
-                <Picture
-                  src={gallery.data.coverImage}
-                  width={400}
-                  height={300}
-                  widths={[200, 400, 800]}
-                  formats={['avif', 'webp']}
-                  alt={gallery.data.title}
-                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-            )}
-            <div class="p-4">
-              <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
-                {gallery.data.title}
-              </h2>
-              <p class="text-text-muted mt-1 text-xs">
-                {gallery.data.images.length} image{gallery.data.images.length !== 1 ? 's' : ''}
-                <span aria-hidden="true"> · </span>
-                {gallery.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
-              </p>
+      {galleries.map((gallery) => (
+        <a
+          href={`/gallery/${slug(gallery.id)}/`}
+          class="card-hover hover:border-accent/50 group border-border bg-surface-alt shadow-subtle hover:shadow-card block overflow-hidden rounded-xl border no-underline transition-all"
+        >
+          {gallery.data.coverImage && (
+            <div class="img-placeholder aspect-[4/3] overflow-hidden">
+              <Picture
+                src={gallery.data.coverImage}
+                width={400}
+                height={300}
+                widths={[200, 400, 800]}
+                formats={['avif', 'webp']}
+                alt={gallery.data.title}
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-          </a>
-        ))
-      }
+          )}
+          <div class="p-4">
+            <h2 class="text-text group-hover:text-accent text-lg font-semibold transition-colors">
+              {gallery.data.title}
+            </h2>
+            <p class="text-text-muted mt-1 text-xs">
+              {gallery.data.images.length} image{gallery.data.images.length !== 1 ? 's' : ''}
+              <span aria-hidden="true"> · </span>
+              {gallery.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </p>
+          </div>
+        </a>
+      ))}
     </div>
   </section>
 </BaseLayout>

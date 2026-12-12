@@ -23,41 +23,43 @@ const description = campaign.closed
   description={description}
   siteNameInTitle={false}
   image={campaign.closed ? '/og/on-fire-closed.png' : '/og/on-fire.png'}
-  imageAlt={campaign.closed
-    ? 'The internet is on fire. Your business does not have to be. Practical advice from Adrian Wedd.'
-    : 'The internet is on fire. Your business does not have to be. Ten free local website exposure reviews.'}
+  imageAlt={
+    campaign.closed
+      ? 'The internet is on fire. Your business does not have to be. Practical advice from Adrian Wedd.'
+      : 'The internet is on fire. Your business does not have to be. Ten free local website exposure reviews.'
+  }
 >
   <section aria-labelledby="fire-heading" class="relative px-4 pt-32 pb-16 sm:px-6 sm:pt-40 lg:px-8" data-pagefind-body>
     <div class="relative z-10 mx-auto max-w-3xl">
       <p class="text-accent mb-6 font-mono text-xs tracking-widest uppercase">
         A note to our neighbours · Southern Tasmania
       </p>
-      <h1 id="fire-heading" class="text-text">THE INTERNET <br />IS <span class="text-accent">ON FIRE.</span></h1>
+      <h1 id="fire-heading" class="text-text">
+        THE INTERNET <br />
+        IS <span class="text-accent">ON FIRE.</span>
+      </h1>
       <p class="text-text mt-6 text-xl font-semibold sm:text-2xl">Your business doesn't have to be.</p>
 
       <p class="text-text mt-6 font-medium">
-        {
-          campaign.closed
-            ? 'The ten-place free offer has closed. The advice stays.'
-            : '10 local businesses. Free, personally reviewed website exposure checks.'
-        }
+        {campaign.closed
+          ? 'The ten-place free offer has closed. The advice stays.'
+          : '10 local businesses. Free, personally reviewed website exposure checks.'}
       </p>
       <div class="mt-8 flex flex-wrap gap-4">
         <a
           href={campaign.closed ? '#provider-questions' : '#request'}
           class="btn-primary bg-accent text-surface inline-block rounded-lg px-6 py-3 text-sm font-semibold no-underline hover:opacity-90"
-          >{campaign.closed ? 'Get the provider questions' : 'Request a free check'}</a
         >
-        {
-          !campaign.closed && (
-            <a
-              href="#provider-questions"
-              class="btn-secondary border-border text-text-muted hover:border-accent hover:text-accent inline-flex items-center rounded-lg border px-5 py-3 text-sm font-medium no-underline"
-            >
-              What to ask your provider
-            </a>
-          )
-        }
+          {campaign.closed ? 'Get the provider questions' : 'Request a free check'}
+        </a>
+        {!campaign.closed && (
+          <a
+            href="#provider-questions"
+            class="btn-secondary border-border text-text-muted hover:border-accent hover:text-accent inline-flex items-center rounded-lg border px-5 py-3 text-sm font-medium no-underline"
+          >
+            What to ask your provider
+          </a>
+        )}
       </div>
       <p class="text-text-muted mt-4 text-sm">No bullshit. No obligation. An enquiry doesn't reserve a place.</p>
       <p class="text-text-muted mt-6 max-w-prose leading-relaxed">
@@ -71,7 +73,9 @@ const description = campaign.closed
 
   <div class="section-divider mx-auto max-w-3xl px-4 sm:px-6 lg:px-8"></div>
   <section aria-labelledby="happened-heading" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8" data-pagefind-body>
-    <h2 id="happened-heading" class="text-text">November: what needs checking now?</h2>
+    <h2 id="happened-heading" class="text-text">
+      November: what needs checking now?
+    </h2>
     <p class="text-text-muted mt-6">
       Reviewed 13 November 2026. Hosting, trusted applications and backups: check what applies to your business.
       Incident and disclosure dates are shown separately from this review.
@@ -87,19 +91,25 @@ const description = campaign.closed
           compromised.
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Useful action:</strong> ask whoever manages your computers to apply the relevant November
-          Office security update and verify the installed build for your servicing channel. If updates are centrally managed,
-          ask for confirmation across staff computers, not just one machine. Treat unexpected files cautiously while the update
-          is being arranged.
+          <strong class="text-text">Useful action:</strong> ask whoever manages your computers to apply the relevant
+          November Office security update and verify the installed build for your servicing channel. If updates are
+          centrally managed, ask for confirmation across staff computers, not just one machine. Treat unexpected files
+          cautiously while the update is being arranged.
         </p>
         <p class="mt-4">
           <a
             href="https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/124xxx/CVE-2026-124194.json"
-            class="text-accent underline">Microsoft's CVE record and affected products</a
-          > · <a
-            href="https://github.com/cisagov/kev-data/blob/develop/known_exploited_vulnerabilities.csv"
-            class="text-accent underline">CISA's official catalogue</a
+            class="text-accent underline"
           >
+            Microsoft's CVE record and affected products
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://github.com/cisagov/kev-data/blob/develop/known_exploited_vulnerabilities.csv"
+            class="text-accent underline"
+          >
+            CISA's official catalogue
+          </a>
         </p>
       </article>
       <article class="border-border bg-surface-alt rounded-xl border p-5 sm:p-6">
@@ -112,23 +122,30 @@ const description = campaign.closed
           container.
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Useful action:</strong> ask your host whether it runs Alpine with SSH and whether the
-          advisory applies. If it does, ask them to install the vendor's fixed package and restart the SSH service, then verify
-          it. Installing the package alone leaves the old service running. Have the provider preserve working administrative
-          access while making changes.
+          <strong class="text-text">Useful action:</strong> ask your host whether it runs Alpine with SSH and whether
+          the advisory applies. If it does, ask them to install the vendor's fixed package and restart the SSH service,
+          then verify it. Installing the package alone leaves the old service running. Have the provider preserve
+          working administrative access while making changes.
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Exploitation update, 9 November:</strong> CISA added this flaw, now identified as CVE-2026-123158,
-          to its known-exploited catalogue. That strengthens the reason to check affected servers promptly; it is new exploitation
-          evidence about the 5 November disclosure, not a new flaw or proof your server was attacked. <a
+          <strong class="text-text">Exploitation update, 9 November:</strong> CISA added this flaw, now identified as
+          CVE-2026-123158, to its known-exploited catalogue. That strengthens the reason to check affected servers
+          promptly; it is new exploitation evidence about the 5 November disclosure, not a new flaw or proof your server
+          was attacked.{' '}
+          <a
             href="https://github.com/cisagov/kev-data/blob/develop/known_exploited_vulnerabilities.csv"
-            class="text-accent underline">CISA's official catalogue</a
-          >.
+            class="text-accent underline"
+          >
+            CISA's official catalogue
+          </a>
+          .
         </p>
         <a
           href="https://www.alpinelinux.org/posts/2026-11-05-openssh-password-authentication-bypass/"
-          class="text-accent mt-4 inline-block underline">Alpine's 5 November advisory →</a
+          class="text-accent mt-4 inline-block underline"
         >
+          Alpine's 5 November advisory →
+        </a>
       </article>
       <article class="border-border bg-surface-alt rounded-xl border p-5 sm:p-6">
         <p class="text-accent font-mono text-xs">OBSERVED FROM 1 NOVEMBER · REPORTED 3 NOVEMBER, UPDATED 4 NOVEMBER</p>
@@ -138,19 +155,25 @@ const description = campaign.closed
           providers' customer environments. This is credential abuse, not a newly discovered Microsoft software flaw.
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Useful action:</strong> if an IT provider manages your email or cloud files, ask them
-          to review trusted applications, delegated access and application sign-in logs, and investigate unexpected access.
-          Keep MFA enabled for people; it doesn't cover every application identity. Ask who will contain affected access and
-          replace exposed credentials if evidence is found.
+          <strong class="text-text">Useful action:</strong> if an IT provider manages your email or cloud files, ask
+          them to review trusted applications, delegated access and application sign-in logs, and investigate unexpected
+          access. Keep MFA enabled for people; it doesn't cover every application identity. Ask who will contain
+          affected access and replace exposed credentials if evidence is found.
         </p>
         <p class="mt-4">
           <a
             href="https://www.todyl.com/blog/stolen-app-credentials-real-access-an-actor-is-signing-into-entra-id-and-azure-devops-as-your-workloads"
-            class="text-accent underline">Todyl's investigation</a
-          > · <a
-            href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity"
-            class="text-accent underline">Microsoft's application-identity guidance</a
+            class="text-accent underline"
           >
+            Todyl's investigation
+          </a>{' '}
+          ·{' '}
+          <a
+            href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/workload-identity"
+            class="text-accent underline"
+          >
+            Microsoft's application-identity guidance
+          </a>
         </p>
       </article>
       <article class="border-border bg-surface-alt rounded-xl border p-5 sm:p-6">
@@ -161,142 +184,181 @@ const description = campaign.closed
           November. This is hosting security software: your provider may run it even if you've never heard of it.
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Useful action:</strong> ask whether your server received the affected update. The vendor
-          calls for cPGuard 5.88.25 or later and, where the malicious script ran or may have run, treatment as a compromise
-          and replacement of affected passwords and keys. Cleanup does not undo stolen credentials. Ask for the host's evidence
-          and recovery plan; don't try server-repair commands yourself.
+          <strong class="text-text">Useful action:</strong> ask whether your server received the affected update. The
+          vendor calls for cPGuard 5.88.25 or later and, where the malicious script ran or may have run, treatment as a
+          compromise and replacement of affected passwords and keys. Cleanup does not undo stolen credentials. Ask for
+          the host's evidence and recovery plan; don't try server-repair commands yourself.
         </p>
         <a
           href="https://opsshield.com/notice/cpguard-update-channel-compromise.html"
-          class="text-accent mt-4 inline-block underline">OPSSHIELD's response guidance →</a
+          class="text-accent mt-4 inline-block underline"
         >
+          OPSSHIELD's response guidance →
+        </a>
       </article>
       <article class="border-border bg-surface-alt rounded-xl border p-5 sm:p-6">
         <p class="text-accent font-mono text-xs">NEW EXPLOITATION LISTING · 3 NOVEMBER</p>
         <h3 class="text-text mt-3 text-xl">WordPress: check core updates, too.</h3>
         <p class="text-text-muted mt-4">
           CISA added WordPress Core CVE-2026-119977 to its known-exploited catalogue on 3 November. The flaw can allow
-          code execution during a core upgrade. WordPress released the security fix in 7.1.4 on <strong
-            class="text-text">28 October</strong
-          >; the November listing isn't a new disclosure or proof that your site was attacked.
+          code execution during a core upgrade. WordPress released the security fix in 7.1.4 on{' '}
+          <strong class="text-text">28 October</strong>; the November listing isn't a new disclosure or proof that your
+          site was attacked.
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Useful action:</strong> ask your provider to confirm that the relevant core security update
-          actually completed, alongside plugin, theme and PHP updates. Check any earlier exposure and relevant logs. “Automatic
-          updates are switched on” is not confirmation that an update succeeded.
+          <strong class="text-text">Useful action:</strong> ask your provider to confirm that the relevant core security
+          update actually completed, alongside plugin, theme and PHP updates. Check any earlier exposure and relevant
+          logs. “Automatic updates are switched on” is not confirmation that an update succeeded.
         </p>
 
         <p class="text-text-muted mt-3">
-          <strong class="text-text">If you still need the fix:</strong> Xint's 3 November research shows that the old updater
-          can remain vulnerable during the first full-package upgrade. Ask your host to protect the temporary upgrade directory
-          from public web access before that update, using a supported process. Don't indefinitely postpone patching. This
-          is added update guidance, not a new November vulnerability. <a
-            href="https://xint.io/blog/wordpress-core-update-attack"
-            class="text-accent underline">Xint's research and update guidance</a
-          >.
+          <strong class="text-text">If you still need the fix:</strong> Xint's 3 November research shows that the old
+          updater can remain vulnerable during the first full-package upgrade. Ask your host to protect the temporary
+          upgrade directory from public web access before that update, using a supported process. Don't indefinitely
+          postpone patching. This is added update guidance, not a new November vulnerability.{' '}
+          <a href="https://xint.io/blog/wordpress-core-update-attack" class="text-accent underline">
+            Xint's research and update guidance
+          </a>
+          .
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Taking bookings with LatePoint?</strong> A separate flaw, CVE-2026-118066, was disclosed
-          on 6 November UTC. Versions through 5.7.6 can allow customer-account takeover, exposing bookings and personal information.
-          Ask your provider to update the plugin to the current supported release (5.7.8 at this review) and check unexplained
-          customer-password resets or account changes. The fix shipped in 5.7.7 on 2 November. This is customer-account risk,
-          not a claim that every WordPress administrator account is vulnerable or that your site was attacked. <a
+          <strong class="text-text">Taking bookings with LatePoint?</strong> A separate flaw, CVE-2026-118066, was
+          disclosed on 6 November UTC. Versions through 5.7.6 can allow customer-account takeover, exposing bookings and
+          personal information. Ask your provider to update the plugin to the current supported release (5.7.8 at this
+          review) and check unexplained customer-password resets or account changes. The fix shipped in 5.7.7 on 2
+          November. This is customer-account risk, not a claim that every WordPress administrator account is vulnerable
+          or that your site was attacked.{' '}
+          <a
             href="https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/118xxx/CVE-2026-118066.json"
-            class="text-accent underline">Wordfence's CVE record</a
-          > · <a href="https://wordpress.org/plugins/latepoint/#developers" class="text-accent underline"
-            >LatePoint release history</a
-          >.
+            class="text-accent underline"
+          >
+            Wordfence's CVE record
+          </a>{' '}
+          ·{' '}
+          <a href="https://wordpress.org/plugins/latepoint/#developers" class="text-accent underline">
+            LatePoint release history
+          </a>
+          .
         </p>
         <p class="text-text-muted mt-3">
-          <strong class="text-text">Accepting files through Ninja Forms?</strong> The premium File Uploads add-on, not Ninja
-          Forms core generally, has a file-deletion flaw disclosed on 11 November (CVE-2026-126537). If you use this add-on,
-          ask your provider to check its version and update 3.3.36 or earlier to 3.3.37 or later. If patching is delayed,
-          agree how to disable the affected upload function without losing essential enquiries. Investigate unexplained missing
-          files; an update won't restore deleted data. <a
+          <strong class="text-text">Accepting files through Ninja Forms?</strong> The premium File Uploads add-on, not
+          Ninja Forms core generally, has a file-deletion flaw disclosed on 11 November (CVE-2026-126537). If you use
+          this add-on, ask your provider to check its version and update 3.3.36 or earlier to 3.3.37 or later. If
+          patching is delayed, agree how to disable the affected upload function without losing essential enquiries.
+          Investigate unexplained missing files; an update won't restore deleted data.{' '}
+          <a
             href="https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/126xxx/CVE-2026-126537.json"
-            class="text-accent underline">Wordfence's CVE record</a
-          > · <a
+            class="text-accent underline"
+          >
+            Wordfence's CVE record
+          </a>{' '}
+          ·{' '}
+          <a
             href="https://patchstack.com/database/wordpress/plugin/ninja-forms-uploads/vulnerability/wordpress-ninja-forms-file-uploads-plugin-3-3-36-unauthenticated-arbitrary-file-deletion-vulnerability"
-            class="text-accent underline">Affected and fixed versions</a
-          >.
+            class="text-accent underline"
+          >
+            Affected and fixed versions
+          </a>
+          .
         </p>
         <p class="mt-4">
-          <a href="https://wordpress.org/news/2026/10/wordpress-7-1-4/" class="text-accent underline"
-            >WordPress security release</a
-          > · <a
+          <a href="https://wordpress.org/news/2026/10/wordpress-7-1-4/" class="text-accent underline">
+            WordPress security release
+          </a>{' '}
+          ·{' '}
+          <a
             href="https://github.com/cisagov/kev-data/blob/develop/known_exploited_vulnerabilities.csv"
-            class="text-accent underline">CISA catalogue (official mirror)</a
+            class="text-accent underline"
           >
+            CISA catalogue (official mirror)
+          </a>
         </p>
       </article>
     </div>
     <h3 class="text-text mt-8 text-xl">Hosting updates and catch-ups</h3>
     <ul class="text-text-muted mt-4 list-disc space-y-4 pl-6">
       <li>
-        <strong class="text-text">Apache HTTP Server, security release 11 November.</strong> Apache rates CVE-2026-119618
-        critical: its HTTP/2 module can suffer memory corruption leading to code execution. Versions 2.4.55–2.4.70 are affected;
-        2.4.71 contains the fix. Ask your host whether the affected module is in use and whether 2.4.71 or a vendor-confirmed
-        backport is running. A public website supporting HTTP/2 doesn't by itself establish that its backend is affected.
-        This is a vulnerability disclosure, not evidence your site was compromised. <a
-          href="https://httpd.apache.org/security/vulnerabilities_24.html"
-          class="text-accent underline">Apache's official security advisory</a
-        >.
+        <strong class="text-text">Apache HTTP Server, security release 11 November.</strong> Apache rates
+        CVE-2026-119618 critical: its HTTP/2 module can suffer memory corruption leading to code execution. Versions
+        2.4.55–2.4.70 are affected; 2.4.71 contains the fix. Ask your host whether the affected module is in use and
+        whether 2.4.71 or a vendor-confirmed backport is running. A public website supporting HTTP/2 doesn't by itself
+        establish that its backend is affected. This is a vulnerability disclosure, not evidence your site was
+        compromised.{' '}
+        <a href="https://httpd.apache.org/security/vulnerabilities_24.html" class="text-accent underline">
+          Apache's official security advisory
+        </a>
+        .
       </li>
       <li>
-        <strong class="text-text">Linux kernel, AWS bulletin dated 30 October and updated 5 November.</strong> CVE-2026-98432
-        affects how some network traffic is handled. AWS reports demonstrated remote code execution under specific conditions,
-        but no evidence of malicious exploitation. Ask your host to check the running kernel against its distribution's advisory
-        and confirm that any required reboot has happened. Installing a kernel package alone may leave the vulnerable kernel
-        running. <a
-          href="https://aws.amazon.com/security/security-bulletins/2026-160-aws/"
-          class="text-accent underline">AWS's service-specific guidance</a
-        >.
+        <strong class="text-text">Linux kernel, AWS bulletin dated 30 October and updated 5 November.</strong>{' '}
+        CVE-2026-98432 affects how some network traffic is handled. AWS reports demonstrated remote code execution under
+        specific conditions, but no evidence of malicious exploitation. Ask your host to check the running kernel
+        against its distribution's advisory and confirm that any required reboot has happened. Installing a kernel
+        package alone may leave the vulnerable kernel running.{' '}
+        <a href="https://aws.amazon.com/security/security-bulletins/2026-160-aws/" class="text-accent underline">
+          AWS's service-specific guidance
+        </a>
+        .
       </li>
       <li>
-        <strong class="text-text">Ubuntu's APT updater, disclosed 4 November.</strong> CVE-2026-109518 can let an attacker
-        manipulating package downloads substitute software during installation. Canonical has released fixes and recommends
-        temporarily disabling download retries while applying them. Ask your provider to verify the installed APT fix using
-        its supported update process. This isn't evidence that Ubuntu's repositories or your website have been compromised.
-        <a href="https://ubuntu.com/blog/apt-vulnerability-fixes-available" class="text-accent underline"
-          >Canonical's update guidance</a
-        >.
+        <strong class="text-text">Ubuntu's APT updater, disclosed 4 November.</strong> CVE-2026-109518 can let an
+        attacker manipulating package downloads substitute software during installation. Canonical has released fixes
+        and recommends temporarily disabling download retries while applying them. Ask your provider to verify the
+        installed APT fix using its supported update process. This isn't evidence that Ubuntu's repositories or your
+        website have been compromised.
+        <a href="https://ubuntu.com/blog/apt-vulnerability-fixes-available" class="text-accent underline">
+          Canonical's update guidance
+        </a>
+        .
       </li>
     </ul>
     <h3 class="text-text mt-8 text-xl">October catch-ups: still worth resolving</h3>
     <ul class="text-text-muted mt-4 list-disc space-y-4 pl-6">
       <li>
-        <strong class="text-text">Synology backup devices, warning published 29 October.</strong> Synology confirmed ransomware
-        attacks on outdated DSM systems. If your business uses a Synology NAS for files or backups, ask your IT provider to
-        install the latest compatible DSM security updates, review internet access to its management interface, and test a
-        separate backup that the device's credentials cannot overwrite. This is an October catch-up, not a new attack disclosed
-        today. <a
+        <strong class="text-text">Synology backup devices, warning published 29 October.</strong> Synology confirmed
+        ransomware attacks on outdated DSM systems. If your business uses a Synology NAS for files or backups, ask your
+        IT provider to install the latest compatible DSM security updates, review internet access to its management
+        interface, and test a separate backup that the device's credentials cannot overwrite. This is an October
+        catch-up, not a new attack disclosed today.{' '}
+        <a
           href="https://www.synology.com/en-global/company/news/article/C3RB3R/Synology%20urges%20users%20to%20update%20DSM%20following%20ransomware%20attacks%20on%20outdated%20DSM%20versions"
-          class="text-accent underline">Synology's warning</a
-        > · <a
-          href="https://www.synology.com/en-global/security/advisory/Synology_SA_26_13"
-          class="text-accent underline">September security updates</a
-        >.
+          class="text-accent underline"
+        >
+          Synology's warning
+        </a>{' '}
+        ·{' '}
+        <a href="https://www.synology.com/en-global/security/advisory/Synology_SA_26_13" class="text-accent underline">
+          September security updates
+        </a>
+        .
       </li>
       <li>
-        <strong class="text-text">PHP, 21 and 23 October.</strong> The PHP2Shell fixes shipped in 8.2.35, 8.3.36, 8.4.27 and
-        8.5.12. Ask your host to verify the runtime or vendor backport. PHP's separate 23 October note covers a different
-        issue, CVE-2026-115560: an unusual combination of session configuration and application code that the 21 October releases
-        don't fix. Its interim advice is to switch session upload progress off until the full advisory ships; if your host
-        applied that mitigation on 21 October, keep it in place. Windows hosts should also check the 26 October package rebuild.
-        <a href="https://www.php.net/archive/2026.php#2026-10-21-5" class="text-accent underline">PHP's advisories</a>.
+        <strong class="text-text">PHP, 21 and 23 October.</strong> The PHP2Shell fixes shipped in 8.2.35, 8.3.36, 8.4.27
+        and 8.5.12. Ask your host to verify the runtime or vendor backport. PHP's separate 23 October note covers a
+        different issue, CVE-2026-115560: an unusual combination of session configuration and application code that the
+        21 October releases don't fix. Its interim advice is to switch session upload progress off until the full
+        advisory ships; if your host applied that mitigation on 21 October, keep it in place. Windows hosts should also
+        check the 26 October package rebuild.
+        <a href="https://www.php.net/archive/2026.php#2026-10-21-5" class="text-accent underline">
+          PHP's advisories
+        </a>
+        .
       </li>
       <li>
-        <strong class="text-text">LiteLLM, 21 October.</strong> The vendor's scope: the PyPI package litellm 1.107.0 and the
-        container tags v1.107.0, latest, main-latest and main-stable, for roughly two hours on 21 October. Its enterprise
-        private registry wasn't affected, and the GitHub 1.107.0 source tag is clean. If your provider ever started that version,
-        the vendor says to treat the environment as compromised and rotate everything it could reach — and not to run Python
-        in it to check, because the malware reloads on startup. This isn't evidence that an ordinary business website is affected.
-        <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026" class="text-accent underline"
-          >Vendor incident report</a
-        > · <a
-          href="https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain"
-          class="text-accent underline">Corrected investigation, 23 October</a
-        >.
+        <strong class="text-text">LiteLLM, 21 October.</strong> The vendor's scope: the PyPI package litellm 1.107.0 and
+        the container tags v1.107.0, latest, main-latest and main-stable, for roughly two hours on 21 October. Its
+        enterprise private registry wasn't affected, and the GitHub 1.107.0 source tag is clean. If your provider ever
+        started that version, the vendor says to treat the environment as compromised and rotate everything it could
+        reach — and not to run Python in it to check, because the malware reloads on startup. This isn't evidence that
+        an ordinary business website is affected.
+        <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026" class="text-accent underline">
+          Vendor incident report
+        </a>{' '}
+        ·{' '}
+        <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain" class="text-accent underline">
+          Corrected investigation, 23 October
+        </a>
+        .
       </li>
     </ul>
     <p class="text-text-muted mt-6">
@@ -312,26 +374,29 @@ const description = campaign.closed
     class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8"
     data-pagefind-body
   >
-    <h2 id="questions-heading" class="text-text">Three questions for your website provider</h2>
+    <h2 id="questions-heading" class="text-text">
+      Three questions for your website provider
+    </h2>
     <ol class="mt-8 space-y-8">
       <li>
-        <h3 class="text-text text-xl">1. Are we running affected software?</h3><p class="text-text-muted mt-2">
+        <h3 class="text-text text-xl">1. Are we running affected software?</h3>
+        <p class="text-text-muted mt-2">
           Ask for WordPress core (if used), plugins, themes, PHP, hosting security and remote-management tools to be
           checked. Are they supported and patched? Which administration services are publicly reachable, and do they
           need to be? Somebody should know what's running underneath your website.
         </p>
       </li>
       <li>
-        <h3 class="text-text text-xl">2. Were we exposed before it was patched?</h3><p class="text-text-muted mt-2">
+        <h3 class="text-text text-xl">2. Were we exposed before it was patched?</h3>
+        <p class="text-text-muted mt-2">
           What evidence exists of exploitation or compromise? Have relevant logs and alerts been reviewed? What can't be
           established from the records available? If credentials were exposed, which passwords, keys and sessions need
           replacing or revoking? A clean update alone may not remove an attacker's access.
         </p>
       </li>
       <li>
-        <h3 class="text-text text-xl">3. Who is responsible if something goes wrong?</h3><p
-          class="text-text-muted mt-2"
-        >
+        <h3 class="text-text text-xl">3. Who is responsible if something goes wrong?</h3>
+        <p class="text-text-muted mt-2">
           Who manages hosting, backups, security updates and incident response? When was a backup last successfully
           restored, and is a recoverable copy kept separately from the live site? Use multi-factor authentication for
           email, hosting and administrator accounts. Can you reach the responsible person when it matters?
@@ -340,14 +405,17 @@ const description = campaign.closed
     </ol>
     <div class="border-border bg-surface-alt mt-8 rounded-xl border p-5 sm:p-6">
       <h3 class="text-text font-semibold">Send this to your provider</h3>
-      <p id="provider-message" class="text-text-muted mt-4 leading-relaxed">{providerMessage}</p>
+      <p id="provider-message" class="text-text-muted mt-4 leading-relaxed">
+        {providerMessage}
+      </p>
       <button
         hidden
         data-fire-copy="provider-message"
         type="button"
         class="btn-secondary border-border text-text hover:border-accent mt-5 min-h-11 rounded-lg border px-5 py-3 text-sm font-medium"
-        >Copy provider message</button
       >
+        Copy provider message
+      </button>
       <p id="fire-copy-status" role="status" aria-live="polite" class="text-text-muted mt-3 text-sm"></p>
       <p class="text-text-muted mt-3 text-sm">
         You can also select the message above and copy it into an email. No registration needed.
@@ -366,11 +434,9 @@ const description = campaign.closed
       {campaign.closed ? 'The free offer has closed.' : '10 local businesses. Free exposure checks.'}
     </h2>
     <p class="text-text-muted mt-6">
-      {
-        campaign.closed
-          ? 'The free offer has closed. Existing awards remain recorded within the ten-place lifetime limit. You can keep using the provider questions above.'
-          : 'The first ten eligible businesses receive a personally reviewed initial website exposure assessment, with a short written report in plain English.'
-      }
+      {campaign.closed
+        ? 'The free offer has closed. Existing awards remain recorded within the ten-place lifetime limit. You can keep using the provider questions above.'
+        : 'The first ten eligible businesses receive a personally reviewed initial website exposure assessment, with a short written report in plain English.'}
     </p>
     <ul class="text-text-muted mt-6 list-disc space-y-2 pl-6">
       <li>Publicly observable website and hosting characteristics.</li>
@@ -388,9 +454,10 @@ const description = campaign.closed
     <p class="text-text-muted mt-3">
       Businesses in the Huon Valley and southern Tasmania with a public website. Sole traders, family businesses and
       small not-for-profits are welcome. I'll confirm local eligibility and your authority to represent the website by
-      email. No website yet? <a href="/local/" class="text-accent underline"
-        >The local services page is a better starting point.</a
-      >
+      email. No website yet?{' '}
+      <a href="/local/" class="text-accent underline">
+        The local services page is a better starting point.
+      </a>
     </p>
     <p class="text-text-muted mt-3">
       Eligible places are allocated in the order enquiries arrive, after review. Duplicate enquiries don't get extra
@@ -398,39 +465,47 @@ const description = campaign.closed
       completed assessments.
     </p>
     <p class="text-text-muted mt-3">
-      This free review is separate from my <a href="/local/" class="text-accent underline"
-        >paid business diagnostic and implementation work</a
-      >. It isn't a first step you must take towards buying anything.
+      This free review is separate from my{' '}
+      <a href="/local/" class="text-accent underline">
+        paid business diagnostic and implementation work
+      </a>
+      . It isn't a first step you must take towards buying anything.
     </p>
   </section>
 
   <section aria-labelledby="example-heading" class="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:px-8" data-pagefind-body>
-    <h2 id="example-heading" class="text-text">What you'll receive</h2>
+    <h2 id="example-heading" class="text-text">
+      What you'll receive
+    </h2>
     <div class="border-border bg-surface-alt mt-8 rounded-xl border p-5 sm:p-8">
       <p class="text-accent font-mono text-xs uppercase">Illustrative example · fictional business</p>
       <h3 class="text-text mt-4 text-xl">Initial website exposure review</h3>
       <p class="text-text-muted mt-3">
-        Example Orchard · example.invalid<br />Example assessment date: 25 October 2026
+        Example Orchard · example.invalid
+        <br />
+        Example assessment date: 25 October 2026
       </p>
       <dl class="mt-6 space-y-5">
         <div>
-          <dt class="text-text font-semibold">Observed</dt><dd class="text-text-muted mt-1">
+          <dt class="text-text font-semibold">Observed</dt>
+          <dd class="text-text-muted mt-1">
             Public site served over HTTPS. Underlying PHP runtime version not externally verifiable. Hosting ownership
             not yet confirmed.
           </dd>
         </div>
         <div>
-          <dt class="text-text font-semibold">Potential concern</dt><dd class="text-text-muted mt-1">
-            PHP2Shell exposure cannot be ruled in or out from public observations.
-          </dd>
+          <dt class="text-text font-semibold">Potential concern</dt>
+          <dd class="text-text-muted mt-1">PHP2Shell exposure cannot be ruled in or out from public observations.</dd>
         </div>
         <div>
-          <dt class="text-text font-semibold">Next action</dt><dd class="text-text-muted mt-1">
+          <dt class="text-text font-semibold">Next action</dt>
+          <dd class="text-text-muted mt-1">
             Ask the hosting provider to confirm the PHP runtime, patch status and relevant log review.
           </dd>
         </div>
         <div>
-          <dt class="text-text font-semibold">Confidence and outcome</dt><dd class="text-text-muted mt-1">
+          <dt class="text-text font-semibold">Confidence and outcome</dt>
+          <dd class="text-text-muted mt-1">
             Limited by external-only access. Provider verification required; no conclusion of compromise.
           </dd>
         </div>
@@ -451,182 +526,194 @@ const description = campaign.closed
     <h2 id="request-heading" class="text-text">
       {campaign.closed ? 'The offer has closed. Advice still available.' : 'Request a free check'}
     </h2>
-    {
-      campaign.closed ? (
+    {campaign.closed ? (
+      <p class="text-text-muted mt-6">
+        The limited free offer is closed.{' '}
+        <a href="#provider-questions" class="text-accent underline">
+          Copy the provider questions
+        </a>{' '}
+        or{' '}
+        <a href="/local/" class="text-accent underline">
+          see my local services
+        </a>
+        .
+      </p>
+    ) : (
+      <>
         <p class="text-text-muted mt-6">
-          The limited free offer is closed.{' '}
-          <a href="#provider-questions" class="text-accent underline">
-            Copy the provider questions
-          </a>{' '}
-          or{' '}
-          <a href="/local/" class="text-accent underline">
-            see my local services
-          </a>
-          .
+          Email me using the draft below. Include your business name, public website URL, town or suburb, contact name
+          and email, and confirmation that you own or are authorised to represent the website. A short concern is
+          optional.
         </p>
-      ) : (
-        <>
-          <p class="text-text-muted mt-6">
-            Email me using the draft below. Include your business name, public website URL, town or suburb, contact name
-            and email, and confirmation that you own or are authorised to represent the website. A short concern is
-            optional.
-          </p>
-          <p class="text-text mt-4 font-medium">
-            Please don't send passwords, API keys, hosting credentials, customer records, payment details or sensitive
-            files.
-          </p>
-          {/* Keep the email draft and manual fallback usable without JavaScript at the Cloudflare edge. */}
-          <Fragment set:html={'<!--email_off-->'} />
-          <a
-            href={email}
-            id="fire-email"
-            class="btn-primary bg-accent text-surface mt-6 inline-block rounded-lg px-6 py-3 text-sm font-semibold no-underline hover:opacity-90"
-          >
-            Open an email draft
-          </a>
-          <p class="text-text-muted mt-4 text-sm">
-            This opens your email app. You still need to complete and send the email. Nothing has been submitted by
-            clicking. If it doesn't open, email{' '}
-            <a href="mailto:adrian@adrianwedd.com" class="text-accent underline">
-              adrian@adrianwedd.com
-            </a>{' '}
-            with the subject “ON FIRE — free website exposure review”.
-          </p>
-          <Fragment set:html={'<!--/email_off-->'} />
-          <details class="border-border mt-6 rounded-lg border p-5">
-            <>
-              <summary class="text-text min-h-11 cursor-pointer font-medium">Show the application text to copy</summary>
-              <pre class="text-text-muted mt-4 font-sans break-words whitespace-pre-wrap">{application}</pre>
-            </>
-          </details>
-          <p class="text-text-muted mt-4">
-            I'll reply to confirm receipt and check eligibility. A place is awarded only when I confirm that separately
-            in writing. If you haven't heard back within three business days, follow up by email. Please keep any
-            follow-up in the same thread.
-          </p>
-        </>
-      )
-    }
+        <p class="text-text mt-4 font-medium">
+          Please don't send passwords, API keys, hosting credentials, customer records, payment details or sensitive
+          files.
+        </p>
+        {/* Keep the email draft and manual fallback usable without JavaScript at the Cloudflare edge. */}
+        <Fragment set:html={'<!--email_off-->'} />
+        <a
+          href={email}
+          id="fire-email"
+          class="btn-primary bg-accent text-surface mt-6 inline-block rounded-lg px-6 py-3 text-sm font-semibold no-underline hover:opacity-90"
+        >
+          Open an email draft
+        </a>
+        <p class="text-text-muted mt-4 text-sm">
+          This opens your email app. You still need to complete and send the email. Nothing has been submitted by
+          clicking. If it doesn't open, email{' '}
+          <a href="mailto:adrian@adrianwedd.com" class="text-accent underline">
+            adrian@adrianwedd.com
+          </a>{' '}
+          with the subject “ON FIRE — free website exposure review”.
+        </p>
+        <Fragment set:html={'<!--/email_off-->'} />
+        <details class="border-border mt-6 rounded-lg border p-5">
+          <>
+            <summary class="text-text min-h-11 cursor-pointer font-medium">Show the application text to copy</summary>
+            <pre class="text-text-muted mt-4 font-sans break-words whitespace-pre-wrap">{application}</pre>
+          </>
+        </details>
+        <p class="text-text-muted mt-4">
+          I'll reply to confirm receipt and check eligibility. A place is awarded only when I confirm that separately in
+          writing. If you haven't heard back within three business days, follow up by email. Please keep any follow-up
+          in the same thread.
+        </p>
+      </>
+    )}
     <p class="text-text-muted mt-6 text-sm">
       Enquiry information is used to check eligibility, allocate places and deliver the review. It is held in my
       Google-hosted email account and a private local campaign record, accessible to me and the providers operating that
       infrastructure. Participant identities and findings aren't published or added to marketing lists. Campaign records
       and assessment correspondence are scheduled for deletion 90 days after the offer closes, unless you ask me to
-      retain them or a legal requirement applies; provider backups may take longer to expire. <a
-        href="/privacy/#on-fire"
-        class="text-accent underline">Privacy details and deletion requests</a
-      >.
+      retain them or a legal requirement applies; provider backups may take longer to expire.{' '}
+      <a href="/privacy/#on-fire" class="text-accent underline">
+        Privacy details and deletion requests
+      </a>
+      .
     </p>
   </section>
 
   <div class="section-divider mx-auto max-w-3xl px-4 sm:px-6 lg:px-8"></div>
   <section aria-labelledby="adrian-heading" class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8" data-pagefind-body>
-    <h2 id="adrian-heading" class="text-text">I'm Adrian. I'm in Cygnet.</h2>
+    <h2 id="adrian-heading" class="text-text">
+      I'm Adrian. I'm in Cygnet.
+    </h2>
     <p class="text-text-muted mt-6">
       I build and investigate software systems, from local business tools to adversarial testing of AI. My work spans
       cybersecurity, reliability and finding out what systems actually do when things go wrong. This is me offering a
       bounded piece of useful work to my neighbours.
     </p>
     <p class="text-text-muted mt-4">
-      <a href="/about/" class="text-accent underline">More about my background</a> · <a
-        href="/projects/failure-first/"
-        class="text-accent underline">Adversarial evaluation work</a
-      > · <a href="/local/" class="text-accent underline">Local services</a>
+      <a href="/about/" class="text-accent underline">
+        More about my background
+      </a>{' '}
+      ·{' '}
+      <a href="/projects/failure-first/" class="text-accent underline">
+        Adversarial evaluation work
+      </a>{' '}
+      ·{' '}
+      <a href="/local/" class="text-accent underline">
+        Local services
+      </a>
     </p>
   </section>
 
   <section aria-labelledby="sources-heading" class="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:px-8" data-pagefind-body>
-    <h2 id="sources-heading" class="text-text">Sources and updates</h2>
+    <h2 id="sources-heading" class="text-text">
+      Sources and updates
+    </h2>
     <p class="text-text-muted mt-6 text-sm">
-      Prepared: <time datetime="2026-10-25">25 October 2026</time>. Last reviewed: <time datetime={campaign.reviewed}
-        >{
-          new Date(campaign.reviewed + 'T12:00:00Z').toLocaleDateString('en-AU', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-            timeZone: 'Australia/Hobart',
-          })
-        }</time
-      >. Published: <time datetime="2026-10-25">25 October 2026</time>.
+      Prepared: <time datetime="2026-10-25">25 October 2026</time>. Last reviewed:{' '}
+      <time datetime={campaign.reviewed}>
+        {new Date(campaign.reviewed + 'T12:00:00Z').toLocaleDateString('en-AU', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'Australia/Hobart',
+        })}
+      </time>
+      . Published: <time datetime="2026-10-25">25 October 2026</time>.
     </p>
     <h3 class="text-text mt-6 text-xl">Change history</h3>
     <ul class="text-text-muted mt-4 list-disc space-y-2 pl-6 text-sm">
       <li>
-        <time datetime="2026-11-17">17 November 2026</time> — named CVE-2026-115560 and its interim advice in the PHP note,
-        and recorded LiteLLM's affected artifacts and remediation scope from the vendor's incident report. No new incident.
-        Offer unchanged.
+        <time datetime="2026-11-17">17 November 2026</time> — named CVE-2026-115560 and its interim advice in the PHP
+        note, and recorded LiteLLM's affected artifacts and remediation scope from the vendor's incident report. No new
+        incident. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-13">13 November 2026</time> — added a conditional Ninja Forms File Uploads add-on check, with
-        the original 11 November disclosure date and fixed version. Offer unchanged.
+        <time datetime="2026-11-13">13 November 2026</time> — added a conditional Ninja Forms File Uploads add-on check,
+        with the original 11 November disclosure date and fixed version. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-12">12 November 2026</time> — added a targeted Apache HTTP/2 hosting check and the 2.4.71
-        security release, separate from older hosting catch-ups. Offer unchanged.
+        <time datetime="2026-11-12">12 November 2026</time> — added a targeted Apache HTTP/2 hosting check and the
+        2.4.71 security release, separate from older hosting catch-ups. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-11">11 November 2026</time> — added a targeted Outlook-on-Windows security-update check following
-        Microsoft's disclosure and CISA's 10 November UTC exploitation listing. Offer unchanged.
+        <time datetime="2026-11-11">11 November 2026</time> — added a targeted Outlook-on-Windows security-update check
+        following Microsoft's disclosure and CISA's 10 November UTC exploitation listing. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-10">10 November 2026</time> — added CISA's 9 November known-exploitation listing for the existing
-        Alpine/OpenSSH advisory. Fix guidance and offer unchanged.
+        <time datetime="2026-11-10">10 November 2026</time> — added CISA's 9 November known-exploitation listing for the
+        existing Alpine/OpenSSH advisory. Fix guidance and offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-08">8 November 2026</time> — added a targeted LatePoint booking-plugin update and customer-account
-        check, with disclosure and fix dates distinguished. Offer unchanged.
+        <time datetime="2026-11-08">8 November 2026</time> — added a targeted LatePoint booking-plugin update and
+        customer-account check, with disclosure and fix dates distinguished. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-07">7 November 2026</time> — added dated Linux-kernel and Ubuntu APT hosting catch-ups, including
-        checks that security updates are actually in effect. Offer unchanged.
+        <time datetime="2026-11-07">7 November 2026</time> — added dated Linux-kernel and Ubuntu APT hosting catch-ups,
+        including checks that security updates are actually in effect. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-06">6 November 2026</time> — added the Alpine/OpenSSH remote-login check and clarified protection
-        during the first WordPress full-package security update. Offer unchanged.
+        <time datetime="2026-11-06">6 November 2026</time> — added the Alpine/OpenSSH remote-login check and clarified
+        protection during the first WordPress full-package security update. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-05">5 November 2026</time> — added a Microsoft 365 trusted-application check and the 29 October
-        Synology ransomware warning as a historical catch-up. Offer unchanged.
+        <time datetime="2026-11-05">5 November 2026</time> — added a Microsoft 365 trusted-application check and the 29
+        October Synology ransomware warning as a historical catch-up. Offer unchanged.
       </li>
       <li>
-        <time datetime="2026-11-04">4 November 2026</time> — added cPGuard and the WordPress exploitation listing; separated
-        October catch-ups; expanded provider checks for core updates, management tools, credentials and tested recovery. Ten-place
-        offer unchanged.
+        <time datetime="2026-11-04">4 November 2026</time> — added cPGuard and the WordPress exploitation listing;
+        separated October catch-ups; expanded provider checks for core updates, management tools, credentials and tested
+        recovery. Ten-place offer unchanged.
       </li>
       <li>
-        <time datetime="2026-10-25">25 October 2026</time> — first published: PHP and LiteLLM advice, local offer and example
-        report.
+        <time datetime="2026-10-25">25 October 2026</time> — first published: PHP and LiteLLM advice, local offer and
+        example report.
       </li>
     </ul>
     <ul class="mt-4 space-y-3 text-sm">
       <li>
-        <a href="https://www.php.net/archive/2026.php#2026-10-21-5" class="text-accent underline"
-          >PHP: 21 October security advisory and fixed releases</a
-        >
+        <a href="https://www.php.net/archive/2026.php#2026-10-21-5" class="text-accent underline">
+          PHP: 21 October security advisory and fixed releases
+        </a>
       </li>
       <li>
-        <a href="https://www.php.net/archive/2026.php#2026-10-23-1" class="text-accent underline"
-          >PHP: 23 October session upload progress advisory</a
-        >
+        <a href="https://www.php.net/archive/2026.php#2026-10-23-1" class="text-accent underline">
+          PHP: 23 October session upload progress advisory
+        </a>
       </li>
       <li>
-        <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026" class="text-accent underline"
-          >LiteLLM: affected artifacts and response guidance</a
-        >
+        <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026" class="text-accent underline">
+          LiteLLM: affected artifacts and response guidance
+        </a>
       </li>
       <li>
-        <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain" class="text-accent underline"
-          >LiteLLM: canonical investigation, 23 October</a
-        >
+        <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain" class="text-accent underline">
+          LiteLLM: canonical investigation, 23 October
+        </a>
       </li>
     </ul>
     <p class="text-text-muted mt-4 text-sm">
       Advisories can change. Internet Fire Watch informs the daily editorial review; we publish when evidence or useful
       advice changes. A quiet day does not trigger a new timestamp. Incident dates above are separate from this page's
       review date. The later LiteLLM investigation corrects parts of its initial explanation. Spotted something
-      outdated? <a href="mailto:adrian@adrianwedd.com?subject=ON%20FIRE%20correction" class="text-accent underline"
-        >Email a correction</a
-      >.
+      outdated?{' '}
+      <a href="mailto:adrian@adrianwedd.com?subject=ON%20FIRE%20correction" class="text-accent underline">
+        Email a correction
+      </a>
+      .
     </p>
   </section>
 </BaseLayout>
