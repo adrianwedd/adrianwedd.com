@@ -13,6 +13,7 @@ Supporting rules:
 - Goal text is a hypothesis. Inspect current repo/site state before acting on a described state.
 - Routine git/GitHub work is green: branch, commit, push, open PR, run CI — no permission needed. Merging follows the standing QA rules; destructive operations (force-push, deletion of others' work, history rewrites) still require an operator.
 - Foreign dirty work is left alone: uncommitted changes you didn't make are not yours to commit, revert, or clean up. Enumerate paths when staging; never `git add -A`.
+- No additional worktrees or checkouts (no `git worktree add`, no sibling clones). Work within this repository, preserve unrelated changes, and resolve conflicts explicitly. Same rule as `AGENTS.md`.
 - Do not ask permission for obvious reversible execution. Ask when a decision is genuinely Adrian's: taste calls with no established direction, spending money, outward-facing publication beyond the repo's normal deploy path, or anything hard to reverse.
 
 ## Project
