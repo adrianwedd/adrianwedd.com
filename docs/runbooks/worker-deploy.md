@@ -17,8 +17,10 @@ auto-rollback, and a nightly drift check.
 3. **Add repo secrets** `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN_READONLY`
    (Settings → Secrets and variables → Actions → repository secrets).
 4. **Create the `worker-production` environment** (Settings → Environments):
-   add **required reviewer = Adrian**, then add `CLOUDFLARE_API_TOKEN` as an
-   **environment** secret scoped to it.
+   add **required reviewer = Adrian**, restrict deployment branches to **main**,
+   then add `CLOUDFLARE_API_TOKEN` as an
+   **environment** secret scoped to it. The environment branch restriction is a
+   repository setting; a branch can change its own workflow.
 
 ## Flow
 
@@ -61,17 +63,21 @@ it can see one). `deploy` holds the token and fails closed:
   | 0             | unreadable                     | fail; MANUAL INTERVENTION, unknown  |
   | non-zero      | same as before                 | fail; version unchanged             |
   | non-zero      | new, stamped with this run     | partial deploy; roll back           |
-  | non-zero      | unreadable                     | roll back as a precaution           |
+  | non-zero      | unreadable                     | fail; MANUAL INTERVENTION, unknown  |
   | either        | new, not stamped with this run | fail; MANUAL INTERVENTION, not ours |
 
   "Same as before" and "new" describe the final read. If the final read fails,
   the state is unreadable, whatever an earlier read showed.
 
+- **Rollback requires an owned deployment.** The step checks the observed
+  deployment identity again immediately before rollback; an unreadable or
+  changed deployment requires manual intervention. The check and rollback are
+  not atomic, and manual deploys must not overlap CI deployments.
 - **Rollback is confirmed, and keeps the stamp.** After `wrangler rollback`
   returns, zero or not, the step reads the deployment back and reports "rolled
   back" only when the captured version is live in a new deployment; otherwise
   the state is reported unknown. The rollback message carries the restored version's own `gitsha:`,
-  so the drift check still knows what is live.
+  so provenance of the restored version is retained.
 
 Scoping the token to one step is defence in depth, not isolation: `wrangler` is
 itself an npm dependency installed by the tokenless steps.
