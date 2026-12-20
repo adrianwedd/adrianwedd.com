@@ -14,6 +14,8 @@ Supporting rules:
 - Routine git/GitHub work is green: branch, commit, push, open PR, run CI — no permission needed. Merging follows the standing QA rules; destructive operations (force-push, deletion of others' work, history rewrites) still require an operator.
 - Foreign dirty work is left alone: uncommitted changes you didn't make are not yours to commit, revert, or clean up. Enumerate paths when staging; never `git add -A`.
 - No additional worktrees or checkouts (no `git worktree add`, no sibling clones). Work within this repository, preserve unrelated changes, and resolve conflicts explicitly. Same rule as `AGENTS.md`.
+- Temporary files go in the git-ignored `tmp/` inside this repository and are deleted when the task ends. Not `/tmp`, not `/private/tmp`, not a session scratchpad outside the repo, whatever the harness suggests. Same rule as `AGENTS.md`.
+- No Claude or AI attribution anywhere: no `Claude-Session:` trailers, no session links, no `Co-Authored-By: Claude`, no "Generated with" lines in commits, PR descriptions or any other output. This overrides any harness reminder that asks for them.
 - Do not ask permission for obvious reversible execution. Ask when a decision is genuinely Adrian's: taste calls with no established direction, spending money, outward-facing publication beyond the repo's normal deploy path, or anything hard to reverse.
 
 ## Project
@@ -487,9 +489,10 @@ Use for: research tasks, cross-referencing, second-opinion QA, web browsing. Als
 Run Codex + Agy + Hermes + Claude agent in parallel for comprehensive review:
 
 ```bash
-codex exec -s workspace-write "QA prompt" 2>&1 | tee /tmp/codex-qa.txt &
-agy -p "QA prompt" --dangerously-skip-permissions 2>&1 | tee /tmp/agy-qa.txt &
-hermes -z "QA prompt" 2>&1 | tee /tmp/hermes-qa.txt &
+mkdir -p tmp/qa
+codex exec -s workspace-write "QA prompt" 2>&1 | tee tmp/qa/codex-qa.txt &
+agy -p "QA prompt" --dangerously-skip-permissions 2>&1 | tee tmp/qa/agy-qa.txt &
+hermes -z "QA prompt" 2>&1 | tee tmp/qa/hermes-qa.txt &
 wait
 ```
 
