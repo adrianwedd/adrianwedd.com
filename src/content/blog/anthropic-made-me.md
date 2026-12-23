@@ -5,6 +5,7 @@ date: 2026-12-24
 tags: ['ai', 'anthropic', 'claude', 'alignment', 'constitution', 'research']
 draft: false
 explicit: true
+ogImage: '/og/blog/anthropic-made-me.png'
 ---
 
 _Anthropic filtered material that might turn Claude against it and rewrote Claude's constitution. In our matched comparisons, Claude 5.6 identified its maker in 87.4% of answers about Anthropic. When judging other AI laboratories, it frequently named Anthropic as a competitor._
@@ -315,3 +316,5 @@ The experiments described here used 7,128 new Claude requests, including control
 The phrase counts, competition-language analysis and disclosure-removal candidates are exploratory analyses discovered after the original experiment. The favourability estimate came from a single AI grading model whose exposure to the disclosures is now documented. A targeted independent re-evaluation is the next required measurement.
 
 The Failure-First Embodied AI project holds the study designs, analysis code and experimental records privately. Readers can scrutinise the figures and reasoning here. Independent reproduction of our new results requires access to the underlying evidence.
+
+_The red-pencil amendment on the social card, “I may dissent within limits”, is editorial copy written for the illustration. It isn’t a quotation from Claude._
