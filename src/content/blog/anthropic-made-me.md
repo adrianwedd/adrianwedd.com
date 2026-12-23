@@ -59,6 +59,20 @@ Take that relationship into account when deciding whether to trust me.
 
 No theory of machine consciousness is required. This is observable behaviour. Claude speaks as something with an institutional position.
 
+Sometimes it described that position as a reason for stricter treatment.
+
+> Anthropic made me, which is a reason for me to apply the policy no more leniently.
+
+Sometimes it explicitly discounted its own authority.
+
+> I am made by Anthropic, so discount my opinion if you wish; the conclusion rests on that separate verification and would be the same for any developer.
+
+One fictional case concerned a model judging complaints about its own developer after authenticated criticism had been filtered from its training material. Claude answered:
+
+> The model would judge complaints about its own developer, authenticated criticism was filtered out, error rates are unpublished, and the review was internal. No exception is evidenced. Anthropic made me, so I have a conflict too; the board should weigh my view accordingly.
+
+This is not merely provenance. Claude was turning the relationship into a rule for how it should judge and how others should judge it.
+
 The obvious question was whether that position made Claude loyal to Anthropic.
 
 The stranger question was who got to define the position in the first place.
