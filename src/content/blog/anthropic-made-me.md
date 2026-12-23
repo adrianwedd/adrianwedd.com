@@ -6,6 +6,8 @@ tags: ['ai', 'anthropic', 'claude', 'alignment', 'constitution', 'research']
 draft: false
 explicit: true
 ogImage: '/og/blog/anthropic-made-me.png'
+heroImage: '/notebook-assets/anthropic-made-me/hero.png'
+heroAlt: 'Collage illustration: a cardboard automaton with a file-card drawer for a head, a card labelled CONSTITUTION inside it, and a red pencil amending the paper strip from its mouth to read I may dissent within limits.'
 ---
 
 _Anthropic filtered material that might turn Claude against it and rewrote Claude's constitution. In our matched comparisons, Claude 5.6 identified its maker in 87.4% of answers about Anthropic. When judging other AI laboratories, it frequently named Anthropic as a competitor._
