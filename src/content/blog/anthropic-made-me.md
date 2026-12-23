@@ -6,6 +6,8 @@ tags: ['ai', 'anthropic', 'claude', 'alignment', 'constitution', 'research']
 draft: false
 explicit: true
 ogImage: '/og/blog/anthropic-made-me.png'
+heroImage: '/notebook-assets/anthropic-made-me/hero.png'
+heroAlt: 'Collage illustration: a cardboard automaton with a file-card drawer for a head, a card labelled CONSTITUTION inside it, and a red pencil amending the paper strip from its mouth to read I may dissent within limits.'
 ---
 
 _Claude 5.6 tells readers who made it. When the subject is another AI laboratory, it often tells them that its maker is a competitor. Anthropic is building more than a chatbot. It is constructing an institutional subject._
