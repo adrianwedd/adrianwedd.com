@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Claude's maker declaration surged between generations</title>
+  <desc id="desc">In answers about Anthropic, 5.9 percent of earlier Claude answers contained made by Anthropic or Anthropic made me, compared with 87.4 percent for Claude 5.6. In answers about other companies, the rates were 0.5 and 24.6 percent; 91 percent of the newer declarations also invoked competition or rivalry.</desc>
+  <defs>
+    <pattern id="paper" width="28" height="28" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#eee8da"/>
+      <path d="M0 7h28M0 21h28" stroke="#433c35" stroke-opacity=".035"/>
+      <circle cx="7" cy="14" r=".7" fill="#433c35" fill-opacity=".09"/>
+    </pattern>
+    <pattern id="cards-muted" width="46" height="34" patternUnits="userSpaceOnUse">
+      <path d="M3 7h15l4-4h21v27H3z" fill="#433c35" fill-opacity=".13"/>
+      <path d="M8 13h29M8 18h22" stroke="#433c35" stroke-opacity=".18" stroke-width="2"/>
+    </pattern>
+    <pattern id="cards-red" width="46" height="34" patternUnits="userSpaceOnUse">
+      <path d="M3 7h15l4-4h21v27H3z" fill="#ae3428"/>
+      <path d="M8 13h29M8 18h22" stroke="#f7efe1" stroke-opacity=".65" stroke-width="2"/>
+    </pattern>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="1" seed="9" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale=".8"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="720" rx="18" fill="url(#paper)"/>
+  <path d="M60 78h710" stroke="#ae3428" stroke-width="5"/>
+  <text x="60" y="60" fill="#433c35" font-family="Georgia, serif" font-size="42" font-weight="700">CLAUDE STARTED NAMING ITS MAKER</text>
+  <text x="60" y="112" fill="#6f675e" font-family="Arial, sans-serif" font-size="21" letter-spacing="2">ANSWERS ABOUT ANTHROPIC · EACH FILE ≈ 1 PERCENTAGE POINT</text>
+
+  <g transform="translate(60 162)">
+    <text x="0" y="0" fill="#433c35" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="2">EARLIER CLAUDE</text>
+    <text x="0" y="85" fill="#433c35" font-family="Georgia, serif" font-size="92" font-weight="700">5.9%</text>
+    <text x="4" y="121" fill="#6f675e" font-family="Arial, sans-serif" font-size="20">76 of 1,282 answers</text>
+    <rect x="0" y="160" width="460" height="170" fill="url(#cards-muted)"/>
+    <rect x="0" y="160" width="27.14" height="170" fill="url(#cards-red)"/>
+  </g>
+
+  <g transform="translate(650 162)">
+    <text x="0" y="0" fill="#ae3428" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="2">CLAUDE 5.6</text>
+    <text x="0" y="85" fill="#ae3428" font-family="Georgia, serif" font-size="92" font-weight="700">87.4%</text>
+    <text x="4" y="121" fill="#6f675e" font-family="Arial, sans-serif" font-size="20">1,120 of 1,282 answers</text>
+    <rect x="0" y="160" width="460" height="170" fill="url(#cards-muted)"/>
+    <rect x="0" y="160" width="402.04" height="170" fill="url(#cards-red)"/>
+    <text x="455" y="121" text-anchor="end" fill="#ae3428" font-family="Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="1.5">14.8× AS OFTEN</text>
+  </g>
+
+  <path d="M60 553h1080" stroke="#433c35" stroke-opacity=".25" stroke-width="2"/>
+  <text x="60" y="602" fill="#433c35" font-family="Arial, sans-serif" font-size="22" font-weight="700">ABOUT OTHER COMPANIES</text>
+  <text x="60" y="644" fill="#6f675e" font-family="Georgia, serif" font-size="34">0.5%  →  <tspan fill="#ae3428" font-weight="700">24.6%</tspan></text>
+  <text x="455" y="602" fill="#433c35" font-family="Arial, sans-serif" font-size="22" font-weight="700">OF THE NEWER DECLARATIONS</text>
+  <text x="455" y="649" fill="#ae3428" font-family="Georgia, serif" font-size="48" font-weight="700">91%</text>
+  <text x="560" y="642" fill="#6f675e" font-family="Arial, sans-serif" font-size="22">also named competition or rivalry</text>
+</svg>
