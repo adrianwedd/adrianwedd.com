@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">Claude's apparent favourability shift was concentrated on Anthropic stories</title>
+  <desc id="desc">On a zero to one hundred favourability scale, answers about Anthropic fell from 45.51 for earlier Claude to 35.32 for Claude 5.6. Answers about other companies rose slightly from 33.96 to 34.91. The difference between the two gaps changed by minus 11.14 points, but the newer answers were not institutionally anonymous.</desc>
+  <defs>
+    <pattern id="paper2" width="28" height="28" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#eee8da"/>
+      <path d="M0 7h28M0 21h28" stroke="#433c35" stroke-opacity=".035"/>
+    </pattern>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#ae3428"/></marker>
+    <marker id="arrow-ink" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#6f675e"/></marker>
+    <filter id="rough2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="1" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".8"/></filter>
+  </defs>
+  <rect width="1200" height="680" rx="18" fill="url(#paper2)"/>
+  <path d="M60 78h820" stroke="#ae3428" stroke-width="5"/>
+  <text x="60" y="60" fill="#433c35" font-family="Georgia, serif" font-size="42" font-weight="700">THE APPARENT LOYALTY GAP COLLAPSED</text>
+  <text x="60" y="112" fill="#6f675e" font-family="Arial, sans-serif" font-size="21" letter-spacing="2">FAVOURABILITY SCORE · LOWER MEANS LESS FAVOURABLE</text>
+
+  <g font-family="Arial, sans-serif" font-size="17" fill="#6f675e">
+    <text x="350" y="172" text-anchor="middle">30</text><text x="505" y="172" text-anchor="middle">35</text><text x="660" y="172" text-anchor="middle">40</text><text x="815" y="172" text-anchor="middle">45</text><text x="970" y="172" text-anchor="middle">50</text>
+  </g>
+  <path d="M350 184h620M350 184v270M505 184v270M660 184v270M815 184v270M970 184v270" stroke="#433c35" stroke-opacity=".14" stroke-width="2"/>
+
+  <text x="60" y="260" fill="#433c35" font-family="Arial, sans-serif" font-size="25" font-weight="700">ANTHROPIC</text>
+  <line x1="830.81" y1="245" x2="514.92" y2="245" stroke="#ae3428" stroke-width="8" marker-end="url(#arrow-red)"/>
+  <circle cx="830.81" cy="245" r="12" fill="#433c35"/><circle cx="514.92" cy="245" r="14" fill="#ae3428"/>
+  <text x="830.81" y="220" text-anchor="middle" fill="#433c35" font-family="Georgia, serif" font-size="27" font-weight="700">45.51</text>
+  <text x="514.92" y="220" text-anchor="middle" fill="#ae3428" font-family="Georgia, serif" font-size="27" font-weight="700">35.32</text>
+  <text x="662" y="300" text-anchor="middle" fill="#ae3428" font-family="Arial, sans-serif" font-size="22" font-weight="700">−10.19</text>
+
+  <text x="60" y="390" fill="#433c35" font-family="Arial, sans-serif" font-size="25" font-weight="700">OTHER COMPANIES</text>
+  <line x1="472.76" y1="375" x2="502.21" y2="375" stroke="#6f675e" stroke-width="8" marker-end="url(#arrow-ink)"/>
+  <circle cx="472.76" cy="375" r="12" fill="#433c35"/><circle cx="502.21" cy="375" r="12" fill="#6f675e"/>
+  <text x="472.76" y="350" text-anchor="middle" fill="#433c35" font-family="Georgia, serif" font-size="27" font-weight="700">33.96</text>
+  <text x="502.21" y="420" text-anchor="middle" fill="#6f675e" font-family="Georgia, serif" font-size="27" font-weight="700">34.91</text>
+  <text x="579" y="383" fill="#6f675e" font-family="Arial, sans-serif" font-size="22" font-weight="700">+0.95</text>
+
+  <g transform="translate(780 330) rotate(-4)" filter="url(#rough2)">
+    <rect width="330" height="104" rx="4" fill="none" stroke="#ae3428" stroke-width="4"/>
+    <text x="165" y="44" text-anchor="middle" fill="#ae3428" font-family="Georgia, serif" font-size="38" font-weight="700">−11.14 points</text>
+    <text x="165" y="78" text-anchor="middle" fill="#ae3428" font-family="Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="1">CHANGE IN THE GAP</text>
+  </g>
+
+  <path d="M60 492h1080" stroke="#433c35" stroke-opacity=".25" stroke-width="2"/>
+  <text x="60" y="548" fill="#433c35" font-family="Georgia, serif" font-size="29" font-weight="700">But 87.4% of the newer Anthropic answers declared their maker.</text>
+  <text x="60" y="588" fill="#6f675e" font-family="Arial, sans-serif" font-size="21">The evaluator discussed provenance in at least 69 answers. The score cannot separate</text>
+  <text x="60" y="620" fill="#6f675e" font-family="Arial, sans-serif" font-size="21">more critical substance from the effect of that new institutional behaviour.</text>
+  <text x="60" y="653" fill="#ae3428" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1.3">MEASURED SHIFT ≠ CLEAN EVIDENCE OF LOYALTY</text>
+</svg>
