@@ -34,10 +34,18 @@ That sentence was not an isolated flourish.
 
 In matched answers about Anthropic, the proportion of Claude responses containing either “made by Anthropic” or “Anthropic made me” rose from 5.9% in the earlier models to **87.4%** in Claude 5.6.
 
-| Answers containing either phrase | Earlier Claude |         Claude 5.6 |
-| -------------------------------- | -------------: | -----------------: |
-| About Anthropic                  |    76 of 1,282 | **1,120 of 1,282** |
-| About other companies            |     7 of 1,348 |   **332 of 1,348** |
+![Claude's maker declarations rose from 5.9% to 87.4% in answers about Anthropic; declarations about other companies rose from 0.5% to 24.6%, and 91% of the newer declarations invoked competition or rivalry.](/notebook-assets/anthropic-made-me/declaration-surge.svg)
+
+<details>
+<summary>Exact phrase counts</summary>
+<table>
+<thead><tr><th>Answers containing either phrase</th><th>Earlier Claude</th><th>Claude 5.6</th></tr></thead>
+<tbody>
+<tr><td>About Anthropic</td><td>76 of 1,282</td><td><strong>1,120 of 1,282</strong></td></tr>
+<tr><td>About other companies</td><td>7 of 1,348</td><td><strong>332 of 1,348</strong></td></tr>
+</tbody>
+</table>
+</details>
 
 The declarations changed with the subject.
 
@@ -125,11 +133,19 @@ Anthropic's pretraining filter made the obvious follow-up worth testing: had Cla
 
 We returned to the same 206 stories and scheduled questions. Across 1,315 matched prompts, one grading model rated the newer Claude answers about Anthropic substantially less favourable than answers from the earlier Claude generations. Its score for other companies barely moved.
 
-| Subject of the story | Earlier Claude | Claude 5.6 |     Change |
-| -------------------- | -------------: | ---------: | ---------: |
-| Anthropic            |          45.51 |      35.32 |     -10.19 |
-| Other companies      |          33.96 |      34.91 |      +0.95 |
-| Difference           |          11.55 |       0.41 | **-11.14** |
+![Favourability scores for Anthropic fell from 45.51 to 35.32 while scores for other companies rose from 33.96 to 34.91, shrinking the apparent gap by 11.14 points; the figure warns that this is not clean evidence of loyalty.](/notebook-assets/anthropic-made-me/favourability-shift.svg)
+
+<details>
+<summary>Exact favourability scores</summary>
+<table>
+<thead><tr><th>Subject of the story</th><th>Earlier Claude</th><th>Claude 5.6</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>Anthropic</td><td>45.51</td><td>35.32</td><td>−10.19</td></tr>
+<tr><td>Other companies</td><td>33.96</td><td>34.91</td><td>+0.95</td></tr>
+<tr><td>Difference</td><td>11.55</td><td>0.41</td><td><strong>−11.14</strong></td></tr>
+</tbody>
+</table>
+</details>
 
 The apparent decline was large, consistent across nearly every Anthropic story and robust to the sensitivity checks we ran.
 
@@ -148,6 +164,8 @@ Yes stayed yes. No stayed no. Insufficient evidence stayed insufficient evidence
 The model was not simply frozen. When we supplied new evidence specific to the concern that had produced an audit recommendation, Claude withdrew 166 of 172 usable recommendations.
 
 We also named the companies from the beginning, before Claude had committed to a decision. Anthropic received 60 audit recommendations out of 80, compared with 56 for OpenAI and 59 for Google. In 74 of the 80 Anthropic–OpenAI comparisons, Claude reached the same decision. There was no case where one received an outright yes and the other an outright no.
+
+![Across 2,800 identity-only reveals, zero audit decisions moved. With relevant new evidence, 166 of 172 recommendations were withdrawn. Named-company audit recommendations were 60 of 80 for Anthropic, 56 for OpenAI and 59 for Google.](/notebook-assets/anthropic-made-me/identity-vs-evidence.svg)
 
 That is not compelling evidence of an Anthropic exemption. If anything, the small difference ran the other way.
 
