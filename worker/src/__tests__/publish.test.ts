@@ -1156,6 +1156,20 @@ describe('GET /api/health token status', () => {
     expect(body.degraded).toBeUndefined();
   });
 
+  it('identifies the serving version without exposing authenticated health data', async () => {
+    const kv = mockKV();
+    const res = await app.fetch(new Request('http://localhost/api/health'), {
+      ...makeEnv(kv),
+      CF_VERSION_METADATA: { id: 'version-under-test' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-worker-version')).toBe('version-under-test');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual({ ok: true });
+    expect(kv.list).not.toHaveBeenCalled();
+    expect(mockDebugAuth).not.toHaveBeenCalled();
+  });
+
   it('still returns 200 unauthenticated regardless of token state', async () => {
     const kv = mockKV();
     mockDebugAuth.mockResolvedValue({ ...healthyToken, valid: false });
