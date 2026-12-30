@@ -21,14 +21,16 @@ while read -r _ new ref; do
     HEAD | ORIG_HEAD | "$branch") ;;
     *) continue ;;
   esac
+  # Print a commit id, not the ref: branch names may contain shell syntax.
+  target=$(git rev-parse -q --verify "${new#ref:}^{commit}")
   {
     echo "refused: GIT_INDEX_FILE is $used"
     echo "This would move HEAD and leave $own behind (#905)."
-    if [ "$ref" = HEAD ]; then
+    if [ "$ref" = HEAD ] && [ -n "$target" ]; then
       # A switch has already changed the files by now. The scratch index still
       # matches them, so a two-way read-tree puts them back and keeps local edits.
       echo "If files were switched, put them back first, with GIT_INDEX_FILE still set:"
-      echo "  git read-tree -m -u ${new#ref:} HEAD"
+      echo "  git read-tree -m -u $target HEAD"
     fi
     echo "Then run: unset GIT_INDEX_FILE, and repeat the command."
   } >&2

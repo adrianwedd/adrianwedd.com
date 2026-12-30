@@ -125,6 +125,13 @@ describe('with the hook: moving HEAD under a scratch index is refused', () => {
   });
 });
 
+it('prints a safe recovery command for a branch name containing shell syntax', () => {
+  const r = repo();
+  r.ok("git branch 'x;touch${IFS}pwned' incoming");
+  const undo = r.exported("git switch 'x;touch${IFS}pwned'").err.match(/^ {2}(git read-tree .*)$/m)?.[1];
+  expect(undo).toBe(`git read-tree -m -u ${r.ok('git rev-parse incoming')} HEAD`);
+});
+
 describe('with the hook: legitimate work still runs', () => {
   it('builds a commit on another branch from a scratch index', () => {
     const r = repo();
