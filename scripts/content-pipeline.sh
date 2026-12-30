@@ -189,13 +189,13 @@ BIBLIO_OUTPUT=$("${BIBLIO_ARGS[@]}" 2>&1) || {
 
 WORKS_FILE="$WORK_DIR/bibliography/works.jsonl"
 
-# The tool warns about a failed query, carries on and exits 0. A full outage then
+# The tool warns about a failed query, carries on and exits 0. When they all fail it
 # looks like a week with no new papers, and this job stayed green for eight of them.
 QUERY_FAILURES=$(grep 'OpenAlex query failed' <<< "$BIBLIO_OUTPUT" || true)
 if [[ -n "$QUERY_FAILURES" ]]; then
   warn "Some OpenAlex queries failed:"
   echo "$QUERY_FAILURES" >&2
-  [[ -s "$WORKS_FILE" ]] || die "No papers found, and OpenAlex queries failed. This is an outage, not an empty result."
+  [[ -s "$WORKS_FILE" ]] || die "No papers found, and OpenAlex queries failed. This is a failure, not an empty result."
 fi
 
 if [[ ! -f "$WORKS_FILE" ]]; then

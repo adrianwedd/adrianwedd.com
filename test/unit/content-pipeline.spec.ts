@@ -59,7 +59,7 @@ describe('content pipeline discovery', () => {
     const r = discover({ papers, failures: 3 });
     expect(r.status).toBe(1);
     expect(r.out).toContain('HTTP Error 429');
-    expect(r.out).toContain('This is an outage, not an empty result');
+    expect(r.out).toContain('This is a failure, not an empty result');
   });
 
   it.each([
