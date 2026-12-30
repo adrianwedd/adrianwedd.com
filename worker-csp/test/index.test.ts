@@ -139,6 +139,28 @@ describe('buildCsp', () => {
 });
 
 describe('worker fetch handler', () => {
+  it('identifies the runtime version on rewritten HTML rather than trusting an origin header', async () => {
+    mockOrigin({
+      path: '/',
+      body: htmlBody('<script>x</script>'),
+      headers: { 'content-type': 'text/html', 'X-Worker-Version': 'origin-value' },
+    });
+    const env: Env = {
+      STRICT_DYNAMIC: '0',
+      ORIGIN_HOST: 'adrianwedd.com',
+      CF_VERSION_METADATA: { id: 'version-under-test' },
+    };
+    const res = await worker.fetch(new Request('https://adrianwedd.com/'), env);
+    expect(res.headers.get('x-worker-version')).toBe('version-under-test');
+    await res.text();
+    const legacy = await worker.fetch(new Request('https://adrianwedd.com/'), {
+      STRICT_DYNAMIC: '0',
+      ORIGIN_HOST: 'adrianwedd.com',
+    });
+    expect(legacy.headers.get('x-worker-version')).toBeNull();
+    await legacy.text();
+  });
+
   it('passes through non-HTML responses untouched', async () => {
     mockOrigin({
       path: '/_astro/page.js',

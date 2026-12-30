@@ -804,7 +804,12 @@ app.get('/api/health', async (c) => {
     (await verifyBearer(c.req.header('Authorization') ?? null, env.PUBLISH_SECRET)) ||
     (await verifyBearer(c.req.header('Authorization') ?? null, env.CLI_SECRET));
 
-  if (!authOk) return json({ ok: true });
+  if (!authOk) {
+    const response = json({ ok: true });
+    response.headers.set('Cache-Control', 'no-store');
+    if (env.CF_VERSION_METADATA?.id) response.headers.set('X-Worker-Version', env.CF_VERSION_METADATA.id);
+    return response;
+  }
 
   // Check auth status for each configured platform
   const platformsHealth: Record<string, unknown> = {};

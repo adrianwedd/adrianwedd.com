@@ -25,6 +25,8 @@ import { generateNonce } from './nonce.js';
 
 export interface Env {
   STRICT_DYNAMIC: string;
+  // Runtime identity, not an origin-provided header or a hand-written stamp.
+  CF_VERSION_METADATA?: { id: string };
   // Hostname (or host:port) of the origin to fetch from. Decoupling the
   // upstream host from the inbound request hostname avoids self-recursion
   // when both apex and www routes are bound, and lets local integration
@@ -166,6 +168,8 @@ export default {
 
     // Clone headers so we can modify them without mutating the upstream Response.
     const headers = new Headers(upstream.headers);
+    headers.delete('X-Worker-Version');
+    if (env.CF_VERSION_METADATA?.id) headers.set('X-Worker-Version', env.CF_VERSION_METADATA.id);
     headers.set('Content-Security-Policy', csp);
     headers.set('X-Frame-Options', 'DENY');
     headers.set('X-Content-Type-Options', 'nosniff');
