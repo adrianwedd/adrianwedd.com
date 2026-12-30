@@ -98,6 +98,7 @@ describe('pull requests', () => {
     ['docs moved into source', ['git mv docs/a.md src/a.md'], 'false'],
     ['source deleted', ['git rm -q src/page.astro'], 'false'],
     ['a file merely named like docs', ['echo x > docs-page.astro'], 'false'],
+    ['a docs folder inside source', ['mkdir src/docs; echo x > src/docs/x.astro'], 'false'],
     ['CHANGELOG.md, which the site renders', ['echo x > CHANGELOG.md'], 'false'],
     ['a non-ASCII source name', ['echo x > "src/é.astro"'], 'false'],
   ])('%s', (_, change, expected) => {
