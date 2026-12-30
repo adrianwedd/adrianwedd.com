@@ -209,9 +209,11 @@ describe('committed audit exceptions', () => {
 
   it('rest on assumptions that hold in this repository', () => {
     const check = repoAssumptionChecker(root);
-    const all = committed.exceptions.flatMap((e: { assumptions?: unknown[] }) => e.assumptions ?? []);
-    expect(all.length).toBeGreaterThan(0);
-    expect(all.map(check)).toEqual(all.map(() => null));
+    // An empty list is the healthy state; an exception that states no assumption is not.
+    for (const e of committed.exceptions as { package: string; assumptions?: Parameters<typeof check>[0][] }[]) {
+      expect(e.assumptions?.length ?? 0, `${e.package} exception states no assumption`).toBeGreaterThan(0);
+      expect(e.assumptions!.map(check)).toEqual(e.assumptions!.map(() => null));
+    }
   });
 
   it('detects a violated assumption', () => {
