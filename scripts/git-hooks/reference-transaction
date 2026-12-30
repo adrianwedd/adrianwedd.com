@@ -1,0 +1,37 @@
+#!/bin/sh
+# Refuse to move this checkout's HEAD while GIT_INDEX_FILE points at another index (#905).
+#
+# With a scratch index exported, a merge or switch updates the files, HEAD and the
+# scratch index, but not the real one. The next commit from the real index then
+# reverts whatever arrived, and `git status` in the same shell reports clean.
+# Building trees and updating other branches with a scratch index is unaffected.
+#
+# Git runs the copy in .git/hooks, not this file. Install and test: see AGENTS.md.
+
+[ "$1" = prepared ] || exit 0
+[ -n "${GIT_INDEX_FILE+set}" ] || exit 0
+
+used=$(git rev-parse --path-format=absolute --git-path index) || exit 1
+own=$(env -u GIT_INDEX_FILE git rev-parse --path-format=absolute --git-path index) || exit 1
+[ "$used" = "$own" ] || [ "$used" -ef "$own" ] && exit 0
+
+branch=$(git symbolic-ref -q HEAD)
+while read -r _ new ref; do
+  case "$ref" in
+    HEAD | ORIG_HEAD | "$branch") ;;
+    *) continue ;;
+  esac
+  {
+    echo "refused: GIT_INDEX_FILE is $used"
+    echo "This would move HEAD and leave $own behind (#905)."
+    if [ "$ref" = HEAD ]; then
+      # A switch has already changed the files by now. The scratch index still
+      # matches them, so a two-way read-tree puts them back and keeps local edits.
+      echo "If files were switched, put them back first, with GIT_INDEX_FILE still set:"
+      echo "  git read-tree -m -u ${new#ref:} HEAD"
+    fi
+    echo "Then run: unset GIT_INDEX_FILE, and repeat the command."
+  } >&2
+  exit 1
+done
+exit 0
