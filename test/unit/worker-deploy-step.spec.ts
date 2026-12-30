@@ -110,7 +110,7 @@ function run(
   } = {},
 ) {
   const state = mkdtempSync(join(tmpdir(), 'deploy-step-'));
-  const wrangler = join(state, 'wrangler');
+  const wrangler = join(state, 'wrangler.cjs'); // uses require(), wherever the temp folder is
   writeFileSync(wrangler, FAKE_WRANGLER);
   chmodSync(wrangler, 0o755);
   writeFileSync(
@@ -132,7 +132,7 @@ function run(
   writeFileSync(
     verifier,
     `#!/usr/bin/env bash
-echo "$1" >> "${state}/verify.log"
+echo "$*" >> "${state}/verify.log"
 case "${verify}" in
   pass) exit 0 ;;
   fail) exit 1 ;;
@@ -174,6 +174,7 @@ esac
   const deployments: Deployment[] = JSON.parse(readFileSync(join(state, 'deployments.json'), 'utf8'));
   const live = deployments.at(-1)!;
   const verifyLog = join(state, 'verify.log');
+  const verifyArgs = existsSync(verifyLog) ? readFileSync(verifyLog, 'utf8').trim().split('\n') : [];
   return {
     status: r.status,
     out: r.stdout + r.stderr,
@@ -181,7 +182,8 @@ esac
     did: (verb: string) => calls.filter((c) => c[0] === verb),
     liveVersion: live.versions[0]?.version_id ?? '',
     liveMessage: live.annotations['workers/message'] ?? '',
-    verifies: existsSync(verifyLog) ? readFileSync(verifyLog, 'utf8').trim().split('\n').length : 0,
+    verifyArgs,
+    verifies: verifyArgs.length,
   };
 }
 
@@ -199,6 +201,20 @@ describe('deploy phase: the happy path', () => {
     expect(r.status).toBe(0);
     expect(r.verifies).toBe(1);
     expect(r.did('rollback')).toEqual([]);
+  });
+});
+
+describe('deploy phase: which version the edge must report', () => {
+  it.each([
+    ['social', ['social v-new', 'social v-old --legacy']],
+    ['csp', ['csp v-new', 'csp v-old --legacy']],
+    ['links', ['links', 'links']],
+    ['mta-sts', ['mta-sts', 'mta-sts']],
+  ])('%s: the new version after a deploy, the old one after a rollback', (key, expected) => {
+    const r = run('deploy', { env: { WORKER_KEY: key }, verify: 'fail-once' });
+    expect(r.status).toBe(1);
+    expect(r.liveVersion).toBe('v-old');
+    expect(r.verifyArgs).toEqual(expected);
   });
 });
 

@@ -86,6 +86,17 @@ describe('serving version', () => {
     expect(assertVersion(undefined, null).ok).toBe(true);
   });
 
+  it('fails when the caller passes an empty version, instead of skipping the check', () => {
+    expect(assertVersion('', 'any-version').ok).toBe(false);
+    expect(assertVersion('', null, { legacy: true }).ok).toBe(false);
+  });
+
+  it('after a rollback accepts a Worker with no version header, but not the failed version', () => {
+    expect(assertVersion('old-version', null, { legacy: true }).ok).toBe(true);
+    expect(assertVersion('old-version', 'old-version', { legacy: true }).ok).toBe(true);
+    expect(assertVersion('old-version', 'failed-version', { legacy: true }).ok).toBe(false);
+  });
+
   it('does not accept a healthy response from the previous version', async () => {
     const response = new Response('{"ok":true}', { headers: { 'X-Worker-Version': 'old-version' } });
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(response);

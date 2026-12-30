@@ -1,5 +1,7 @@
 // Post-deploy edge verification. Pure assertion fns + a retrying probe runner.
-// CLI: `node scripts/verify-worker.mjs <social|csp|links|mta-sts> [expected-version]` → exit 0 pass / 1 fail.
+// CLI: `node scripts/verify-worker.mjs <social|csp|links|mta-sts> [expected-version] [--legacy]` → exit 0 pass / 1 fail.
+// --legacy also accepts a response with no version at all, for rolling back to a
+// Worker that predates the version header. A different version still fails.
 
 import { pathToFileURL } from 'node:url';
 
@@ -52,8 +54,15 @@ export function assertLinks(status, location) {
   return { ok: true };
 }
 
-export function assertVersion(expected, actual) {
-  if (!expected || actual === expected) return { ok: true };
+/**
+ * @param {string | undefined} expected undefined skips the check; an empty string is a caller's mistake and fails
+ * @param {string | null} actual
+ * @param {{ legacy?: boolean }} [options]
+ */
+export function assertVersion(expected, actual, { legacy = false } = {}) {
+  if (expected === undefined) return { ok: true };
+  if (!expected) return { ok: false, reason: 'the expected Worker version is empty' };
+  if (actual === expected || (legacy && actual === null)) return { ok: true };
   return { ok: false, reason: `expected Worker version ${expected}, got ${actual ?? '<missing>'}` };
 }
 
@@ -112,13 +121,16 @@ const TARGETS = {
 };
 
 // New social/CSP deployments must prove the exact serving version at the
-// sampled edge. A rollback to a legacy version may lack version metadata,
-// so the rollback path remains a control-plane confirmation + liveness probe.
+// sampled edge. A rollback may restore a version that predates the header, so it
+// passes `legacy`: no version falls back to liveness, the failed version does not.
 /**
  * @param {string} key
- * @param {{ attempts?: number, delayMs?: number, timeoutMs?: number, expectedVersion?: string }} [options]
+ * @param {{ attempts?: number, delayMs?: number, timeoutMs?: number, expectedVersion?: string, legacy?: boolean }} [options]
  */
-export async function probe(key, { attempts = 5, delayMs = 10000, timeoutMs = 15000, expectedVersion } = {}) {
+export async function probe(
+  key,
+  { attempts = 5, delayMs = 10000, timeoutMs = 15000, expectedVersion, legacy = false } = {},
+) {
   const t = TARGETS[key];
   if (!t) return { ok: false, reason: `unknown worker key: ${key}` };
   let last = { ok: false, reason: 'no attempts made' };
@@ -129,7 +141,7 @@ export async function probe(key, { attempts = 5, delayMs = 10000, timeoutMs = 15
         cache: 'no-store',
         signal: AbortSignal.timeout(timeoutMs),
       });
-      last = assertVersion(expectedVersion, res.headers.get('x-worker-version'));
+      last = assertVersion(expectedVersion, res.headers.get('x-worker-version'), { legacy });
       if (!last.ok) {
         await res.body?.cancel();
       } else {
@@ -146,8 +158,8 @@ export async function probe(key, { attempts = 5, delayMs = 10000, timeoutMs = 15
 }
 
 async function main() {
-  const key = process.argv[2];
-  const result = await probe(key, { expectedVersion: process.argv[3] });
+  const [key, expectedVersion, flag] = process.argv.slice(2);
+  const result = await probe(key, { expectedVersion, legacy: flag === '--legacy' });
   if (result.ok) {
     console.log(`verify ${key}: OK`);
     process.exit(0);

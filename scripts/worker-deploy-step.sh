@@ -142,6 +142,15 @@ PREV_VERSION="$SNAP_VERSION"
 PREV_STAMP="$(printf '%s' "$SNAP_MESSAGE" | grep -oE 'gitsha:[0-9a-f]{7,40}' | head -n1 || true)"
 echo "previous version for ${WORKER_NAME}: ${PREV_VERSION} (${PREV_STAMP:-unstamped})"
 
+# Probe the edge. Only the social and CSP Workers report their version; the
+# others are checked for liveness alone.
+verify() { # expected version [--legacy]
+  case "$WORKER_KEY" in
+    social|csp) "${VERIFY[@]}" "$WORKER_KEY" "$@" ;;
+    *) "${VERIFY[@]}" "$WORKER_KEY" ;;
+  esac
+}
+
 rollback_and_exit() {
   # A probe can take time. Recheck ownership immediately before rollback so
   # a known concurrent/manual deploy is not overwritten. This is not atomic
@@ -172,7 +181,7 @@ rollback_and_exit() {
   fi
   echo "rolled ${WORKER_NAME} back to ${PREV_VERSION}, confirmed live; re-verifying (probe retries internally)"
   echo "::warning::Cloudflare rollback reapplies the worker version plus routes/domains, but cron schedules are separate trigger state and were not restored or checked here."
-  "${VERIFY[@]}" "$WORKER_KEY" \
+  verify "$PREV_VERSION" --legacy \
     || echo "::error::post-rollback verify still failing for ${WORKER_NAME}"
   exit 1
 }
@@ -219,11 +228,7 @@ if [ "$DEPLOY_RC" -ne 0 ]; then
   rollback_and_exit
 fi
 
-VERIFY_ARGS=("$WORKER_KEY")
-case "$WORKER_KEY" in
-  social|csp) VERIFY_ARGS+=("$NEW_VERSION") ;;
-esac
-if "${VERIFY[@]}" "${VERIFY_ARGS[@]}"; then
+if verify "$NEW_VERSION"; then
   echo "verification passed for ${WORKER_NAME} (version ${NEW_VERSION})"
   exit 0
 fi

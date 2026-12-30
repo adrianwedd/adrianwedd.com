@@ -113,8 +113,9 @@ it — the watchdog reports runs left waiting.
 - New social and CSP deploys require an exact runtime version ID in
   `X-Worker-Version`, backed by Cloudflare's version metadata binding. The
   response must come from the version read back from the control plane at
-  the sampled edge; this is not proof of worldwide propagation. Rollback
-  verification is liveness-only to support versions without the binding.
+  the sampled edge; this is not proof of worldwide propagation. A rollback
+  expects the restored version. It also accepts a response with no version,
+  because older versions lack the binding, but not one naming another version.
   CSP also checks the www redirect, SVG pass-through and the collector's
   GET rejection. Valid collector POST handling remains a Worker test; no
   synthetic violation is emitted in production.
