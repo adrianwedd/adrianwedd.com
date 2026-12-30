@@ -24,43 +24,30 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: read # docs-only detection compares a push with the live deployment
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request's test merge plus both parents
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
       - name: Detect docs-only change
         id: scope
-        run: |
-          # A documentation-only change cannot break the build, but this job is a
-          # required status check: a skipped job does not satisfy branch
-          # protection, so the job must run and report success. Hence the scope
-          # detection here and the per-step gate below, not a paths-ignore on the
-          # trigger.
-          set -euo pipefail
-          docs_only=false
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            base="${{ github.base_ref }}"
-            git fetch --no-tags --depth=50 origin "$base" >/dev/null 2>&1 || true
-            range="origin/$base...HEAD"
-          elif [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
-            range="${{ github.event.before }}..HEAD"
-          else
-            range=""
-          fi
-          if [ -n "$range" ]; then
-            changed=$(git diff --name-only "$range" || true)
-            if [ -n "$changed" ] && ! printf '%s\n' "$changed" \
-              | grep -qvE '^(docs/|AGENTS\.md$|CLAUDE\.md$|README\.md$|LICENSE$|\.github/ISSUE_TEMPLATE/)'; then
-              docs_only=true
-              echo "Documentation-only change: skipping build and deploy gates."
-              printf '%s\n' "$changed" | sed 's/^/  /'
-            fi
-          fi
-          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+        # A documentation-only change cannot break the build, but this job is a
+        # required status check: a skipped job does not satisfy branch protection,
+        # so the job must run and report success. Hence the scope detection here
+        # and the per-step gates below, not a paths-ignore on the trigger.
+        run: .github/scripts/docs-only.sh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
       - run: npm ci
         if: steps.scope.outputs.docs_only != 'true'
       # Astro's image-transform cache. Re-encoding ~955 images is >90% of a cold

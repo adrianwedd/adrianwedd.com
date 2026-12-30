@@ -76,11 +76,10 @@ export default function LiveRadio({ label, streamUrl, nowPlayingUrl, entryUrl, f
 
   const playing = state === 'connecting' || state === 'live' || state === 'buffering' || state === 'reconnecting';
 
-  function teardown() {
+  function teardown(audio = audioRef.current) {
     const s = session.current;
     s.pipeline?.stop();
     s.pipeline = null;
-    const audio = audioRef.current;
     if (audio) {
       audio.pause();
       audio.removeAttribute('src');
@@ -225,7 +224,8 @@ export default function LiveRadio({ label, streamUrl, nowPlayingUrl, entryUrl, f
       clearInterval(watchdog);
       s.intended = false;
       if (s.reconnectTimer) clearTimeout(s.reconnectTimer);
-      teardown();
+      // Pass the element: Preact 11 clears refs before it runs this cleanup.
+      teardown(audio);
     };
   }, []);
 
