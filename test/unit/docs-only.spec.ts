@@ -17,11 +17,24 @@ afterAll(() => rmSync(WORK, { recursive: true, force: true }));
 
 const BIN = join(WORK, 'bin');
 mkdirSync(BIN);
+// Answers with GitHub's response shape and applies the script's own --jq
+// expression to it, so choosing the live deployment is tested too.
 writeFileSync(
   join(BIN, 'gh'),
-  '#!/bin/sh\n[ -n "$FAKE_API_DOWN" ] && { echo "HTTP 503" >&2; exit 1; }\necho "$FAKE_LIVE_SHA"\n',
+  `#!/bin/sh
+[ -n "$FAKE_API_DOWN" ] && { echo "HTTP 503" >&2; exit 1; }
+while [ $# -gt 0 ] && [ "$1" != --jq ]; do shift; done
+printf '%s' "$FAKE_DEPLOYMENTS" | jq -r "$2"
+`,
   { mode: 0o755 },
 );
+/** Deployments newest first, as [state, commit]. */
+const deployments = (...list: [string, string | null][]) => ({
+  FAKE_DEPLOYMENTS: JSON.stringify({
+    data: { repository: { deployments: { nodes: list.map(([state, commitOid]) => ({ state, commitOid })) } } },
+  }),
+});
+const NEVER_LIVE = 'b'.repeat(40);
 
 const env = {
   ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT'))),
@@ -124,7 +137,7 @@ describe('pushes', () => {
   function push(change: string[], vars: Record<string, string> = {}) {
     const o = origin();
     change.forEach(o.commit);
-    return decide(o.dir, 'main', 2, { EVENT_NAME: 'push', FAKE_LIVE_SHA: o.live, ...vars });
+    return decide(o.dir, 'main', 2, { EVENT_NAME: 'push', ...deployments(['ACTIVE', o.live]), ...vars });
   }
 
   it.each([
@@ -144,16 +157,18 @@ describe('pushes', () => {
     const o = origin();
     o.commit(SOURCE);
     o.commit(DOCS);
-    const r = decide(o.dir, 'main', 2, { EVENT_NAME: 'push', FAKE_LIVE_SHA: o.live });
+    const r = decide(o.dir, 'main', 2, { EVENT_NAME: 'push', ...deployments(['ACTIVE', o.live]) });
     expect(r.result).toBe('docs_only=false');
     expect(r.log).toContain('src/page.astro');
   });
 
   it.each([
     ['the deployments API is down', { FAKE_API_DOWN: '1' }, 'could not read the live deployment'],
-    ['nothing is deployed', { FAKE_LIVE_SHA: '' }, 'no live deployment found'],
-    ['the API returns something else', { FAKE_LIVE_SHA: 'null' }, 'no live deployment found'],
-    ['the live commit cannot be fetched', { FAKE_LIVE_SHA: 'a'.repeat(40) }, 'could not fetch the live commit'],
+    ['nothing is deployed', deployments(), 'no single live deployment found'],
+    ['no deployment is live', deployments(['FAILURE', NEVER_LIVE]), 'no single live deployment found'],
+    ['the live deployment has no commit', deployments(['ACTIVE', null]), 'no single live deployment found'],
+    ['the API returns something else', { FAKE_DEPLOYMENTS: '{"data":null}' }, 'could not read the live deployment'],
+    ['the live commit cannot be fetched', deployments(['ACTIVE', NEVER_LIVE]), 'could not fetch the live commit'],
   ])('builds when %s', (_, vars, reason) => {
     const r = push([DOCS], vars);
     expect(r.result).toBe('docs_only=false');
@@ -161,9 +176,53 @@ describe('pushes', () => {
   });
 });
 
+describe('choosing the live deployment', () => {
+  // Source, then docs. Only the older commit shows that source is unpublished.
+  function push(list: (older: string, newer: string) => [string, string][]) {
+    const o = origin();
+    const newer = o.commit(SOURCE);
+    o.commit(DOCS);
+    return decide(o.dir, 'main', 2, { EVENT_NAME: 'push', ...deployments(...list(o.live, newer)) });
+  }
+
+  it('skips past newer deployments that are not live', () => {
+    const r = push((older, newer) => [
+      ['FAILURE', newer],
+      ['ACTIVE', older],
+      ['INACTIVE', older],
+    ]);
+    expect(r.result).toBe('docs_only=false');
+    expect(r.log).toContain('src/page.astro');
+  });
+
+  it('accepts the same commit deployed twice', () => {
+    const r = push((_, newer) => [
+      ['ACTIVE', newer],
+      ['ACTIVE', newer],
+    ]);
+    expect(r.result).toBe('docs_only=true');
+  });
+
+  it.each([['newer first'], ['older first']])('builds when two commits are marked live, %s', (order) => {
+    const r = push((older, newer) =>
+      order === 'newer first'
+        ? [
+            ['ACTIVE', newer],
+            ['ACTIVE', older],
+          ]
+        : [
+            ['ACTIVE', older],
+            ['ACTIVE', newer],
+          ],
+    );
+    expect(r.result).toBe('docs_only=false');
+    expect(r.log).toContain('no single live deployment found');
+  });
+});
+
 it('always builds a manual run', () => {
   const o = origin();
   o.commit(DOCS);
-  const r = decide(o.dir, 'main', 2, { EVENT_NAME: 'workflow_dispatch', FAKE_LIVE_SHA: o.live });
+  const r = decide(o.dir, 'main', 2, { EVENT_NAME: 'workflow_dispatch', ...deployments(['ACTIVE', o.live]) });
   expect(r.result).toBe('docs_only=false');
 });

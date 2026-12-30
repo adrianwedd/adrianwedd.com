@@ -27,14 +27,15 @@ case "${EVENT_NAME:-}" in
     # shellcheck disable=SC2016 # GraphQL variables, not shell
     # Compare with what is live, not with the previous push. A source change whose
     # deploy failed, was held, or was superseded in the queue is still unpublished,
-    # and a documentation push after it must not skip it.
+    # and a documentation push after it must not skip it. If more than one commit
+    # is marked live, there is no telling which one is.
     base=$(gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -f query='
       query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
         deployments(environments: ["github-pages"], first: 30, orderBy: {field: CREATED_AT, direction: DESC}) {
           nodes { commitOid state } } } }' \
-      --jq '[.data.repository.deployments.nodes[] | select(.state == "ACTIVE")][0].commitOid // empty') \
+      --jq '[.data.repository.deployments.nodes[] | select(.state == "ACTIVE") | .commitOid] | unique | if length == 1 then .[0] // empty else empty end') \
       || decide false "could not read the live deployment"
-    [[ "$base" =~ ^[0-9a-f]{40}$ ]] || decide false "no live deployment found"
+    [[ "$base" =~ ^[0-9a-f]{40}$ ]] || decide false "no single live deployment found"
     git cat-file -e "$base^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$base" \
       || decide false "could not fetch the live commit $base"
     ;;
