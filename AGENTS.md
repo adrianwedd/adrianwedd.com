@@ -38,7 +38,14 @@ cd worker && npm test             # social worker tests
 - **No numbered section headings** — headings are plain titles (`## 1. The machine agreed too much` reads as a list item and leaks the number into the TOC). Enumerate in prose if the order matters
 - **View Transitions scripts** — use `is:inline`, sentinel on `documentElement.dataset`, event delegation on `document`
 - **No additional worktrees or checkouts** — work within the existing repository. Preserve unrelated changes, use ordinary Git operations, and resolve conflicts explicitly.
-- Scope scratch `GIT_INDEX_FILE` settings to one command or a subshell. Persistent shells carry exports across calls. Before switching branches or fast-forwarding this checkout, check that `git rev-parse --git-path index` from the repository root resolves to `.git/index`. Verify the staged diff afterwards with `env -u GIT_INDEX_FILE git diff --cached --stat` (#905).
+- **Scratch Git indexes** — scope `GIT_INDEX_FILE` to one command or a subshell; persistent shells carry exports across calls. The `reference-transaction` hook refuses to move `HEAD` while it points at another index (#905). Git only runs the untracked copy in `.git/hooks`, so in a fresh clone, or after the tracked file changes, install it and prove it is live:
+
+  ```bash
+  install -m 755 scripts/git-hooks/reference-transaction "$(git rev-parse --git-path hooks)/"
+  GIT_INDEX_FILE=/dev/null git update-ref ORIG_HEAD HEAD   # must print "refused"
+  ```
+
+  A refused merge, pull or commit changes no files. A refused switch has already changed files, because Git offers no earlier hook; the message gives the command that puts them back. `reset --hard`, `cherry-pick`, `rebase` and `checkout -B` have also written files by then, with no safe command to print: check `git status` before repeating them. `switch -c` leaves its new branch behind. Switches need Git 2.46 or later. The hook does not see `core.hooksPath` overrides or tools that bypass Git's hooks, and it does not repair an index that is already stale. Check that separately, with the export removed: `env -u GIT_INDEX_FILE git diff --cached --stat`.
 - **No repository `var/`** — a static site has no runtime state. Temporary artifacts go in the ignored `tmp/` and are deleted when the task ends; durable work is committed normally; decisions and evidence go on the owning GitHub issue. `npm run check` fails if `var/` exists. A directory that genuinely holds state needs an owner, a size bound and a reaper — if you cannot name all three, do not create it.
 
 ## Definition of done

@@ -36,7 +36,7 @@
     "@astrojs/sitemap": "^3.7.7",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
-    "preact": "^10.29.8",
+    "preact": "^11.2.0",
     "satori": "^0.64.3",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
@@ -92,6 +92,6 @@
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.0"
   }
 }
