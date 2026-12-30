@@ -11,18 +11,24 @@
 [ "$1" = prepared ] || exit 0
 [ -n "${GIT_INDEX_FILE+set}" ] || exit 0
 
+# Compare paths, not inodes. Git replaces an index by renaming a new file over it,
+# so a hard link to the real index stops being the real index on the first write.
+resolve() { dir=$(cd "$(dirname "$1")" 2>/dev/null && pwd -P) && echo "$dir/$(basename "$1")"; }
 used=$(git rev-parse --path-format=absolute --git-path index) || exit 1
 own=$(env -u GIT_INDEX_FILE git rev-parse --path-format=absolute --git-path index) || exit 1
-[ "$used" = "$own" ] || [ "$used" -ef "$own" ] && exit 0
+[ "$(resolve "$used")" = "$(resolve "$own")" ] && exit 0
 
 branch=$(git symbolic-ref -q HEAD)
-while read -r _ new ref; do
+while read -r old new ref; do
   case "$ref" in
     HEAD | ORIG_HEAD | "$branch") ;;
     *) continue ;;
   esac
   # Print a commit id, not the ref: branch names may contain shell syntax.
   target=$(git rev-parse -q --verify "${new#ref:}^{commit}")
+  # Only a switch gives no old value for HEAD. A commit on a detached HEAD gives
+  # one, and the recovery below would throw its changes away.
+  case "$old" in *[!0]*) target= ;; esac
   {
     echo "refused: GIT_INDEX_FILE is $used"
     echo "This would move HEAD and leave $own behind (#905)."
@@ -31,8 +37,13 @@ while read -r _ new ref; do
       # matches them, so a two-way read-tree puts them back and keeps local edits.
       echo "If files were switched, put them back first, with GIT_INDEX_FILE still set:"
       echo "  git read-tree -m -u $target HEAD"
+      echo "Then run: unset GIT_INDEX_FILE, and repeat the command."
+    else
+      # Git gives no way to tell which command this is, or what it was moving to.
+      echo "Run: unset GIT_INDEX_FILE, then check git status before repeating the command."
+      echo "A commit or merge has changed no files. reset --hard, cherry-pick, rebase and"
+      echo "checkout -B have already written theirs."
     fi
-    echo "Then run: unset GIT_INDEX_FILE, and repeat the command."
   } >&2
   exit 1
 done

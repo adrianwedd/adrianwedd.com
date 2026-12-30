@@ -107,6 +107,41 @@ describe('with the hook: moving HEAD under a scratch index is refused', () => {
     expect([r.subject(), r.staged()]).toEqual(['base', '']);
   });
 
+  it('catches a hard link to the real index, which stops being it on the first write', () => {
+    const r = repo();
+    r.ok('ln .git/index .git/hard-link');
+    expect(r.exported('git merge --ff-only incoming', join(r.dir, '.git/hard-link')).code).not.toBe(0);
+    expect([r.subject(), r.staged()]).toEqual(['base', '']);
+    expect(r.ok('git status --porcelain')).toBe('M notes\n?? untracked');
+  });
+
+  it.each([
+    ['reset --hard', 'git reset --hard incoming'],
+    ['cherry-pick', 'git cherry-pick incoming'],
+    ['checkout -B', 'git checkout -B main incoming'],
+  ])('%s has written files already, and the message says to look', (_, cmd) => {
+    const r = repo();
+    const res = r.exported(cmd);
+    expect(res.code).not.toBe(0);
+    expect([r.head(), r.subject(), r.staged()]).toEqual(['main', 'base', '']);
+    expect(r.read('essay')).toBe('two\n');
+    expect(res.err).toContain('then check git status before repeating');
+    expect(res.err).not.toContain('read-tree');
+  });
+
+  it.each([
+    ['on a branch', 'true'],
+    ['on a detached HEAD', 'git switch -q --detach'],
+  ])('a commit %s never prints the switch recovery, which would discard its changes', (_, setup) => {
+    const r = repo();
+    r.ok(setup);
+    const res = r.exported('git commit -qam c');
+    expect(res.code).not.toBe(0);
+    expect(res.err).toContain('refused: GIT_INDEX_FILE is');
+    expect(res.err).not.toContain('read-tree');
+    expect([r.subject(), r.staged(), r.read('notes')]).toEqual(['base', '', 'keep\nlocal edit\n']);
+  });
+
   it.each([
     ['branch', 'git switch incoming'],
     ['detached', 'git checkout -q --detach incoming'],
@@ -166,6 +201,14 @@ describe('with the hook: legitimate work still runs', () => {
     r.write('.git/hooks/pre-commit', '#!/bin/sh\ntest -n "$GIT_INDEX_FILE" && git update-ref ORIG_HEAD HEAD\n');
     expect(r.run('git add notes && git commit -qm hooked')).toMatchObject({ code: 0 });
     expect(r.subject()).toBe('hooked');
+  });
+
+  it('accepts the real index reached through a symlinked directory', () => {
+    const r = repo();
+    r.ok('ln -s "$PWD" ../alias-$(basename "$PWD")');
+    const alias = join(r.dir, `../alias-${r.dir.split('/').at(-1)}`, '.git/index');
+    expect(r.exported('git merge -q --ff-only incoming', alias).code).toBe(0);
+    expect([r.subject(), r.staged()]).toEqual(['incoming', '']);
   });
 
   it('treats a linked worktree as having its own index', () => {

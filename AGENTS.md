@@ -45,7 +45,7 @@ cd worker && npm test             # social worker tests
   GIT_INDEX_FILE=/dev/null git update-ref ORIG_HEAD HEAD   # must print "refused"
   ```
 
-  A refused merge, pull or commit changes nothing. A refused switch has already changed files, because Git offers no earlier hook; the message gives the command that puts them back. Switches need Git 2.46 or later. The hook does not see `core.hooksPath` overrides or tools that bypass Git's hooks, and it does not repair an index that is already stale. Check that separately, with the export removed: `env -u GIT_INDEX_FILE git diff --cached --stat`.
+  A refused merge, pull or commit changes no files. A refused switch has already changed files, because Git offers no earlier hook; the message gives the command that puts them back. `reset --hard`, `cherry-pick`, `rebase` and `checkout -B` have also written files by then, with no safe command to print: check `git status` before repeating them. `switch -c` leaves its new branch behind. Switches need Git 2.46 or later. The hook does not see `core.hooksPath` overrides or tools that bypass Git's hooks, and it does not repair an index that is already stale. Check that separately, with the export removed: `env -u GIT_INDEX_FILE git diff --cached --stat`.
 - **No repository `var/`** — a static site has no runtime state. Temporary artifacts go in the ignored `tmp/` and are deleted when the task ends; durable work is committed normally; decisions and evidence go on the owning GitHub issue. `npm run check` fails if `var/` exists. A directory that genuinely holds state needs an owner, a size bound and a reaper — if you cannot name all three, do not create it.
 
 ## Definition of done
